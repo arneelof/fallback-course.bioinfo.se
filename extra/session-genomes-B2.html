@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix B — Genomes B2: What a genome contains – Bioinformatics &amp; Deep Learning — Course Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../extra/session-genomes-B1.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-343830dee7e81009abd9657442190b55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="js/quiz-widget.js?v=21a04112"></script>
+<script src="js/dp-matrix.js?v=c23a9cc4"></script>
+<script src="js/blast-search.js?v=73a2c07b"></script>
+<script src="js/hmm-viterbi.js?v=d6b77363"></script>
+<script src="js/playground-embed.js?v=1083b8dd"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../session-titles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html">Appendices</a></li><li class="breadcrumb-item"><a href="../extra/session-genomes-B2.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Bioinformatics &amp; Deep Learning — Course Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="../KB8029-course-notes.pdf" title="All course pages as one PDF" class="quarto-navigation-tool px-1" aria-label="All course pages as one PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../course-info.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Information &amp; Logistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Setup: VS Code, and Colab when you need a GPU</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session00.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 0: Introduction to the Course</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Session 1: Math Prerequisites</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session01-math-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 1 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Session 2: Working like a computational biologist in Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session02-working-in-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 2 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Session 3: Biological Databases</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session03-databases-in-code.html" class="sidebar-item-text sidebar-link" rel="noopener noreferrer" target="_blank">
+ <span class="menu-text">Session 3 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Session 4: Sequence Alignment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session04-alignment-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 4 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session05-blast-and-profiles-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 5 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session06-protein-structure-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 6 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Session 7: Linear Models, Gradient Descent, the XOR Problem &amp; Secondary Structure Prediction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session07-gradient-descent-xor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 7 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Session 8: Machine Learning Foundations &amp; Practical PyTorch</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session08-ml-foundations-and-pytorch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 8 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 9: How a Neural Network Learns, and Why Training Fails</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session09-backprop-training-regularization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 9 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 10: CNNs, from ImageNet to Biology</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session10-cnns-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 10 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 11: Sequences, Language Models and SignalP</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session11-rnns-lstm-gru-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 11 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Session 12: AlphaFold and Generative Models of Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session12-alphafold-and-generative-models-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 12 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capstone Project: Secondary Structure Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../extra/session-genomes-B1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../extra/session-genomes-B2.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#genomes-part-2-what-a-genome-contains" id="toc-genomes-part-2-what-a-genome-contains" class="nav-link active" data-scroll-target="#genomes-part-2-what-a-genome-contains"><span class="header-section-number">C</span> Genomes, part 2: What a genome contains</a>
+  <ul class="collapse">
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link" data-scroll-target="#learning-goals"><span class="header-section-number">C.1</span> Learning goals</a></li>
+  <li><a href="#sec-b2-sizes" id="toc-sec-b2-sizes" class="nav-link" data-scroll-target="#sec-b2-sizes"><span class="header-section-number">C.2</span> How genomes differ</a>
+  <ul class="collapse">
+  <li><a href="#size" id="toc-size" class="nav-link" data-scroll-target="#size"><span class="header-section-number">C.2.1</span> Size</a></li>
+  <li><a href="#size-does-not-track-complexity" id="toc-size-does-not-track-complexity" class="nav-link" data-scroll-target="#size-does-not-track-complexity"><span class="header-section-number">C.2.2</span> Size does not track complexity</a></li>
+  <li><a href="#what-the-extra-dna-is" id="toc-what-the-extra-dna-is" class="nav-link" data-scroll-target="#what-the-extra-dna-is"><span class="header-section-number">C.2.3</span> What the extra DNA is</a></li>
+  <li><a href="#the-ends-and-the-middles" id="toc-the-ends-and-the-middles" class="nav-link" data-scroll-target="#the-ends-and-the-middles"><span class="header-section-number">C.2.4</span> The ends and the middles</a></li>
+  </ul></li>
+  <li><a href="#sec-b2-genefinding" id="toc-sec-b2-genefinding" class="nav-link" data-scroll-target="#sec-b2-genefinding"><span class="header-section-number">C.3</span> Finding the genes</a>
+  <ul class="collapse">
+  <li><a href="#why-bacteria-are-easy" id="toc-why-bacteria-are-easy" class="nav-link" data-scroll-target="#why-bacteria-are-easy"><span class="header-section-number">C.3.1</span> Why bacteria are easy</a></li>
+  <li><a href="#why-we-are-hard" id="toc-why-we-are-hard" class="nav-link" data-scroll-target="#why-we-are-hard"><span class="header-section-number">C.3.2</span> Why we are hard</a></li>
+  <li><a href="#hidden-markov-models-properly-this-time" id="toc-hidden-markov-models-properly-this-time" class="nav-link" data-scroll-target="#hidden-markov-models-properly-this-time"><span class="header-section-number">C.3.3</span> Hidden Markov models, properly this time</a></li>
+  <li><a href="#and-it-is-still-curated" id="toc-and-it-is-still-curated" class="nav-link" data-scroll-target="#and-it-is-still-curated"><span class="header-section-number">C.3.4</span> And it is still curated</a></li>
+  </ul></li>
+  <li><a href="#sec-b2-tree" id="toc-sec-b2-tree" class="nav-link" data-scroll-target="#sec-b2-tree"><span class="header-section-number">C.4</span> The tree of life</a></li>
+  <li><a href="#sec-b2-human" id="toc-sec-b2-human" class="nav-link" data-scroll-target="#sec-b2-human"><span class="header-section-number">C.5</span> Ourselves</a></li>
+  <li><a href="#the-course-notebook" id="toc-the-course-notebook" class="nav-link" data-scroll-target="#the-course-notebook"><span class="header-section-number">C.6</span> The course notebook</a></li>
+  <li><a href="#check-your-understanding" id="toc-check-your-understanding" class="nav-link" data-scroll-target="#check-your-understanding"><span class="header-section-number">C.7</span> Check your understanding</a></li>
+  <li><a href="#the-lab" id="toc-the-lab" class="nav-link" data-scroll-target="#the-lab"><span class="header-section-number">C.8</span> The lab</a></li>
+  <li><a href="#whats-next" id="toc-whats-next" class="nav-link" data-scroll-target="#whats-next"><span class="header-section-number">C.9</span> What’s next</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html">Appendices</a></li><li class="breadcrumb-item"><a href="../extra/session-genomes-B2.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Appendix B — Genomes B2: What a genome contains</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Extra material, not part of the course
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This chapter is <strong>not</strong> taught in KB8029 and nothing in it is examined. It is an alternative treatment of Session 3, written out in full but never taught: the open checks at the foot of the page are still open, and the notebooks are minimal ones, written to run rather than to teach. It is published so that another teacher can take it further.</p>
+</div>
+</div>
+<!--
+DRAFT CHAPTER, not yet in the book. Version B of Session 3, part two: Arne's points
+3, 5, 4 and 8 of 14 November 2026. See README.md in this directory, and part one
+(session-genomes-B1.qmd), which this continues.
+
+Sources are named for every number. The human-evolution section follows Arne's own
+lecture "Genes, Genomics and evolution"; its dates and percentages are the oldest
+material in this chapter and every one of them needs rechecking against the current
+literature before it is taught. The open checks are at the foot of the file.
+-->
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Sources for this page:</strong> Wikipedia — <a href="https://en.wikipedia.org/wiki/Genome_size">Genome size</a>, <a href="https://en.wikipedia.org/wiki/C-value">C-value</a>, <a href="https://en.wikipedia.org/wiki/Repeated_sequence_(DNA)">Repeated sequence (DNA)</a>, <a href="https://en.wikipedia.org/wiki/Transposable_element">Transposable element</a>, <a href="https://en.wikipedia.org/wiki/Telomere">Telomere</a>, <a href="https://en.wikipedia.org/wiki/Centromere">Centromere</a>, <a href="https://en.wikipedia.org/wiki/Gene_prediction">Gene prediction</a>, <a href="https://en.wikipedia.org/wiki/GENSCAN">GENSCAN</a>, <a href="https://en.wikipedia.org/wiki/Hidden_Markov_model">Hidden Markov model</a>, <a href="https://en.wikipedia.org/wiki/Viterbi_algorithm">Viterbi algorithm</a>, <a href="https://en.wikipedia.org/wiki/Open_reading_frame">Open reading frame</a>, <a href="https://en.wikipedia.org/wiki/RNA_splicing">RNA splicing</a> — all CC BY-SA 4.0, read on 14 November 2026. The genome comparison, the phylogeny examples and the human-evolution section follow Arne Elofsson’s lecture “Genes, Genomics and evolution”, updated; primary sources are cited in the text: Vendrely &amp; Vendrely (1948); Swift (1950); Thomas (1971); Burge &amp; Karlin (1997), <em>J Mol Biol</em> 268:78-94; Krings <em>et al.</em> (1997), <em>Cell</em> 90:19-30; Green <em>et al.</em> (2010), <em>Science</em> 328:710-722; de Koning <em>et al.</em> (2011).</p>
+</div>
+</div>
+<section id="genomes-part-2-what-a-genome-contains" class="level1" data-number="C">
+<h1 data-number="C"><span class="header-section-number">C</span> Genomes, part 2: What a genome contains</h1>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Notebook:</strong> <em>Genomes in code, part 2</em> — the code behind this page.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>The onion test
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<blockquote class="blockquote">
+<p>An onion has a larger genome than you do. So does garlic, and a salamander cell can carry forty times your DNA. Any story about what a genome is <em>for</em> has to survive that first.</p>
+</blockquote>
+</div>
+</div>
+<section id="learning-goals" class="level2" data-number="C.1">
+<h2 data-number="C.1" class="anchored" data-anchor-id="learning-goals"><span class="header-section-number">C.1</span> Learning goals</h2>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>compare genomes by size, gene number and repeat content, and explain why size does not track complexity;</li>
+<li>say what the C-value paradox was and what resolved it;</li>
+<li>say what telomeres and centromeres are made of, and connect that to why they were assembled last;</li>
+<li>describe the structure of a eukaryotic gene, and explain why gene finding is easy in bacteria and hard in us;</li>
+<li>define a hidden Markov model, run the Viterbi algorithm over a short sequence by hand, and say what a modern sequence model does instead;</li>
+<li>read a phylogenetic tree and say what evidence it rests on;</li>
+<li>state what genomes have established about human origins, and where the limits of that evidence lie.</li>
+</ul>
+</section>
+<section id="sec-b2-sizes" class="level2" data-number="C.2">
+<h2 data-number="C.2" class="anchored" data-anchor-id="sec-b2-sizes"><span class="header-section-number">C.2</span> How genomes differ</h2>
+<section id="size" class="level3" data-number="C.2.1">
+<h3 data-number="C.2.1" class="anchored" data-anchor-id="size"><span class="header-section-number">C.2.1</span> Size</h3>
+<p>Genome size is measured in base pairs or in picograms of DNA — <strong>one picogram is 978 megabases</strong>. The human nuclear genome is about <strong>6.4 Gbp per diploid female cell</strong> (<strong>6.51 pg</strong>), roughly 6.3 Gbp in a male cell; the mitochondrial genome is <strong>16,569 bp</strong>; the whole thing is about <strong>41% GC</strong>.</p>
+<p>The range across life is the point of this section:</p>
+<ul>
+<li>The smallest known cellular genome is the insect endosymbiont <em>Nasuia deltocephalinicola</em> at <strong>112 kb</strong>. <em>Buchnera</em>, another endosymbiont, has <strong>643 kb</strong> against <em>E. coli</em>’s <strong>4.6 Mb</strong> — both are bacteria, and the difference is that an endosymbiont has outsourced most of its biology to its host.</li>
+<li>Animals vary <strong>more than 3,300-fold</strong>, land plants about <strong>1,000-fold</strong>, and protists — if the largest claims hold — by <strong>more than 300,000-fold</strong>. Wikipedia’s own page flags the high end as questioned, which is itself worth teaching: the famous “largest genome” figures are old measurements that have not been confirmed by sequencing.</li>
+</ul>
+</section>
+<section id="size-does-not-track-complexity" class="level3" data-number="C.2.2">
+<h3 data-number="C.2.2" class="anchored" data-anchor-id="size-does-not-track-complexity"><span class="header-section-number">C.2.2</span> Size does not track complexity</h3>
+<p>Garlic and onion have genomes larger than ours. Some salamander cells carry forty times the DNA of a human cell. Nobody argues that an onion is forty times less complicated than a newt, or that either outranks us.</p>
+<p>This is the <strong>C-value paradox</strong>. Vendrely &amp; Vendrely (1948) found that nuclear DNA content is nearly constant within a species, which suggested DNA was the genetic material and that its amount should mean something; Hewson Swift named the quantity the <strong>C-value</strong> in 1950, and C. A. Thomas Jr.&nbsp;named the paradox in <strong>1971</strong>.</p>
+<p>The resolution came with the discovery of <strong>repetitive DNA</strong> in the late 1960s: most of the extra DNA is not genes. The relationship between gene number and genome size is close to linear for bacteria, archaea, viruses and organelles, and breaks down entirely for eukaryotes. Because the puzzle now has an answer, T. Ryan Gregory proposed renaming it the <strong>C-value enigma</strong> — the remaining question is not “why so much DNA” but “why <em>this</em> much in <em>this</em> lineage”.</p>
+<!-- FIGURE: genome size against gene number, log-log, bacteria/archaea/eukaryotes in
+different colours, computed in the notebook from the NCBI datasets API. The lesson is
+the straight line for prokaryotes and the cloud for eukaryotes. -->
+</section>
+<section id="what-the-extra-dna-is" class="level3" data-number="C.2.3">
+<h3 data-number="C.2.3" class="anchored" data-anchor-id="what-the-extra-dna-is"><span class="header-section-number">C.2.3</span> What the extra DNA is</h3>
+<p>In humans, <strong>over two-thirds</strong> of the sequence is repetitive (de Koning <em>et al.</em>, 2011), and transposable elements alone are usually quoted at about <strong>45%</strong>. The main classes:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>What it is</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LINEs</td>
+<td>autonomous retrotransposons, copy via RNA</td>
+<td>typically 3–7 kb</td>
+</tr>
+<tr class="even">
+<td>SINEs (e.g.&nbsp;<em>Alu</em>)</td>
+<td>non-autonomous, borrow LINE machinery</td>
+<td>100–300 bp, under 600</td>
+</tr>
+<tr class="odd">
+<td>LTR elements</td>
+<td>retrovirus-like, with long terminal repeats</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>DNA transposons</td>
+<td>cut-and-paste, largely inactive in us</td>
+<td>under 2% of the genome</td>
+</tr>
+<tr class="odd">
+<td>Satellite DNA</td>
+<td>long tandem arrays, centromeric and pericentromeric</td>
+<td>alpha-satellite unit 177 bp</td>
+</tr>
+<tr class="even">
+<td>Microsatellites</td>
+<td>short tandem repeats</td>
+<td>unit 2–10 nt</td>
+</tr>
+<tr class="odd">
+<td>Minisatellites</td>
+<td>longer tandem repeats</td>
+<td>unit 10–60 nt</td>
+</tr>
+</tbody>
+</table>
+<p>Tandem repeats are not merely filler: expansions of <strong>CAG</strong> in <em>HTT</em> cause Huntington’s disease, <strong>CCG</strong> in <em>FMR1</em> fragile X, <strong>GAA</strong> in <em>FXN</em> Friedreich’s ataxia, <strong>CTG</strong> in <em>DM1</em>, and <strong>GGGGCC</strong> in <em>C9orf72</em> ALS/FTD. A class of disease exists because a repeat count changed.</p>
+</section>
+<section id="the-ends-and-the-middles" class="level3" data-number="C.2.4">
+<h3 data-number="C.2.4" class="anchored" data-anchor-id="the-ends-and-the-middles"><span class="header-section-number">C.2.4</span> The ends and the middles</h3>
+<p><strong>Telomeres</strong> are tandem <strong>TTAGGG</strong> repeats in vertebrates, capping each chromosome, with a single-stranded 3′ overhang of roughly 75–300 nucleotides. Cultured human cells lose <strong>50–100 bp</strong> per division, which is the counter behind the <strong>Hayflick limit</strong> of about 50–70 divisions. <strong>Centromeres</strong> are built from <strong>alpha-satellite</strong> arrays, megabases long on the larger chromosomes, packaged as heterochromatin.</p>
+<p>Now put that beside part one. Both structures are long arrays of a short unit repeated thousands of times — exactly the configuration that a read shorter than the array cannot resolve. That is why the Human Genome Project stopped at the euchromatin, why these regions were the last to be finished, and why it took long reads to do it. <strong>The biology of the repeat and the limit of the algorithm are the same fact seen twice.</strong></p>
+</section>
+</section>
+<section id="sec-b2-genefinding" class="level2" data-number="C.3">
+<h2 data-number="C.3" class="anchored" data-anchor-id="sec-b2-genefinding"><span class="header-section-number">C.3</span> Finding the genes</h2>
+<section id="why-bacteria-are-easy" class="level3" data-number="C.3.1">
+<h3 data-number="C.3.1" class="anchored" data-anchor-id="why-bacteria-are-easy"><span class="header-section-number">C.3.1</span> Why bacteria are easy</h3>
+<p>A bacterial gene is one contiguous <strong>open reading frame</strong>, typically hundreds to thousands of bases, with well-understood promoter signals and little space between genes. And the statistics are generous: in random sequence a stop codon turns up about every <strong>21 codons</strong>, so an uninterrupted run of 300 codons is wildly unlikely by chance. Find the long ORFs and you have most of the genes — which is why a prokaryotic gene finder such as GLIMMER is both simple and accurate.</p>
+<p>A caution that matters for the lab: a long ORF is <em>evidence</em>, not proof. Wikipedia’s own page says a minimum length of 100 or 150 codons is often imposed, and that a long ORF alone “is not conclusive evidence for the presence of a gene”.</p>
+</section>
+<section id="why-we-are-hard" class="level3" data-number="C.3.2">
+<h3 data-number="C.3.2" class="anchored" data-anchor-id="why-we-are-hard"><span class="header-section-number">C.3.2</span> Why we are hard</h3>
+<p>A human protein-coding gene is typically broken into <strong>a dozen or so exons, each under 200 bases, some as short as 20–30</strong>, separated by introns that can be orders of magnitude longer, in a genome where genes are sparse. The ORF definition does not even apply: a start-to-stop reading frame is a property of the <strong>spliced mRNA</strong>, not of the genomic DNA, because introns are free to contain stop codons.</p>
+<p>So the signals have to be found instead. Splice sites are nearly invariant at two positions — the intron begins <strong>GU</strong> and ends <strong>AG</strong> — with a branch point 20–50 nucleotides upstream of the acceptor and a polypyrimidine tract before it. That is a very small amount of information to locate an exon boundary in three billion bases, and it is why the problem is hard rather than merely tedious. Most human multi-exon genes are <strong>alternatively spliced</strong> — estimates run to 95% of transcripts — so there is often no single right answer, and roughly a third of disease-causing mutations act through splicing.</p>
+</section>
+<section id="hidden-markov-models-properly-this-time" class="level3" data-number="C.3.3">
+<h3 data-number="C.3.3" class="anchored" data-anchor-id="hidden-markov-models-properly-this-time"><span class="header-section-number">C.3.3</span> Hidden Markov models, properly this time</h3>
+<p>A gene has parts that follow one another in order: intergenic, promoter, 5′ UTR, exon, donor site, intron, acceptor site, exon, … That is a sequence of <strong>states</strong>, and we see not the states but the bases they emit. This is exactly a <strong>hidden Markov model</strong>:</p>
+<ul>
+<li>a set of hidden states;</li>
+<li><strong>transition probabilities</strong> between them (an exon is usually followed by a donor site, rarely by another exon directly);</li>
+<li><strong>emission probabilities</strong>, the distribution over bases in each state (coding sequence has codon-position periodicity; a donor site is almost always GU).</li>
+</ul>
+<p>Given a sequence, the question is which path through the states best explains it, and the answer is the <strong>Viterbi algorithm</strong>: the same dynamic programming as Session 4, with probabilities in place of scores. Keep, for each position and each state, the probability of the best path that arrives there,</p>
+<p><span class="math display">\[P(t, s) = \max_r \; P(t-1, r)\, a_{rs}\, b_s(o_t)\]</span></p>
+<p>with back-pointers, and read the path off at the end. It costs <strong>O(T·|S|²)</strong> for a sequence of length <em>T</em> and <em>|S|</em> states. The model’s own parameters are fitted from annotated genes, usually with Baum–Welch.</p>
+<p><strong>GENSCAN</strong> (Burge &amp; Karlin, 1997) is this idea done properly: a generalised HMM with a three-periodic fifth-order Markov model for coding regions, and a dedicated treatment of donor sites. On the Burset–Guigó benchmark of 570 vertebrate genes it reaches <strong>0.93 nucleotide sensitivity and specificity</strong>, and <strong>0.78 / 0.81 at the exon level</strong> — and, on realistic genomic sequence, predicts only 10–15% of <em>gene structures</em> entirely correctly. Both numbers are true, and the gap between them is the lesson: getting most nucleotides right is not the same as getting a gene right.</p>
+<p>Two things close the gap in practice. <strong>Evidence</strong>: aligned mRNAs, ESTs, proteins from related species and, now, RNA-seq reads, which pin exon boundaries directly — this is what MAKER and AUGUSTUS add to the model. And <strong>learned models</strong>: a convolutional network reading tens of thousands of bases of context around a candidate site rather than a hand-built state machine. That is the same shift this course meets again in Sessions 10 and 11, on protein sequence.</p>
+</section>
+<section id="and-it-is-still-curated" class="level3" data-number="C.3.4">
+<h3 data-number="C.3.4" class="anchored" data-anchor-id="and-it-is-still-curated"><span class="header-section-number">C.3.4</span> And it is still curated</h3>
+<p>Which closes the loop with part one: in RefSeq, <code>NM_</code> is a curated gene model and <code>XM_</code> is one the pipeline produced and nobody checked. An annotation release has a version like everything else. A gene model is a <strong>prediction about an assembly</strong>, made by a program, at a date.</p>
+</section>
+</section>
+<section id="sec-b2-tree" class="level2" data-number="C.4">
+<h2 data-number="C.4" class="anchored" data-anchor-id="sec-b2-tree"><span class="header-section-number">C.4</span> The tree of life</h2>
+<p>Short, because Session 4 already builds a tree from an alignment; the purpose here is to connect that machinery to the largest picture it serves.</p>
+<p>Before sequences, relationships were inferred from anatomy, and anatomy can mislead: the giant panda was argued about for roughly a century — bear or raccoon? — until molecular data settled it. The same logic, applied to ribosomal RNA, gave Carl Woese and George Fox the <strong>archaea</strong> in 1977 and turned two kingdoms into three domains. A tree from sequence is still an inference with assumptions, but it is one whose evidence can be written down.</p>
+<p>What a student needs here is only: leaves are the observed sequences, internal nodes are inferred ancestors, branch lengths carry change rather than time unless the tree says otherwise, and the three families of method — distance, parsimony, likelihood — differ in what they assume about how change happens. The details belong to the comparative genomics course that follows this one.</p>
+</section>
+<section id="sec-b2-human" class="level2" data-number="C.5">
+<h2 data-number="C.5" class="anchored" data-anchor-id="sec-b2-human"><span class="header-section-number">C.5</span> Ourselves</h2>
+<p>The payoff, and the part where a genome stopped being a reference and became a historical document.</p>
+<p><strong>How close are we to the other apes?</strong> Close enough that the interesting questions are about the differences rather than the similarities, and the comparison is a sequence alignment of the kind this course has already taught.</p>
+<p><strong>Ancient DNA is a method before it is a result.</strong> DNA from a fossil is fragmented, chemically damaged in characteristic ways, and vastly outnumbered by DNA from bacteria, from the excavator and from the laboratory. The field became credible when contamination could be told from signal — damage patterns, fragment lengths, independent replication — and that is why the early claims were not believed. Teach this before any conclusion that rests on it.</p>
+<p><strong>What the conclusions became.</strong> Krings <em>et al.</em> (1997) sequenced Neanderthal mitochondrial DNA and found it outside the range of modern human variation, which was read at the time as no interbreeding. The nuclear genome — three billion bases rather than sixteen thousand — said otherwise: Green <em>et al.</em> (2010) published a draft Neanderthal genome and found segments of Neanderthal ancestry in modern non-African genomes, usually quoted as <strong>1–4%</strong>. A <strong>Denisovan</strong> population was then identified in 2008 from a single finger bone in a Siberian cave, and contributes to some living populations too. The paradigm changed because the data got bigger, not because anyone argued better.</p>
+<p><strong>What human genomes say about human variation</strong>, and this is the section to get right:</p>
+<ul>
+<li>Genetic diversity is <strong>highest in African populations</strong>, and diversity elsewhere is largely a subset of it — the signature of an expansion out of Africa.</li>
+<li><strong>Most variation is within populations, not between them.</strong> Fewer than 8% of alleles are continent-specific, and more than half of those are African.</li>
+<li>Allele frequencies differ between populations, but differing frequencies do not make discrete categories. The genetic evidence does not support races as biological divisions, and saying so is a statement about the data, not a sentiment attached to it.</li>
+</ul>
+<p><strong>And what a variant does not tell you.</strong> A C-to-T change in a database is a difference, not a destiny. Interpretation needs evidence — the same question this course keeps asking of every record.</p>
+</section>
+<section id="the-course-notebook" class="level2" data-number="C.6">
+<h2 data-number="C.6" class="anchored" data-anchor-id="the-course-notebook"><span class="header-section-number">C.6</span> The course notebook</h2>
+<p><a href="notebooks/genomes-b2-in-code.ipynb"><code>notebooks/genomes-b2-in-code.ipynb</code></a> — <strong>built and executed</strong>, and minimal: genome size against gene number across the tree of life, pulled from the NCBI datasets API and plotted log-log; repeat content of the same window in three species, from RepeatMasker; a ten-line ORF finder run on a bacterial genome and then on a human region, with the counts compared and the longest human reading frame traced to the transposon it sits in; a two-state HMM run by hand with Viterbi; and every <code>GT</code> in a 190 kb region counted against the splice donors that are really there. Two things this chapter asks for are <strong>not</strong> in it, and the notebook says so: a trained gene-model HMM, which is the lab’s task 4, and a tree, which belongs with Session 4’s alignment code.</p>
+</section>
+<section id="check-your-understanding" class="level2" data-number="C.7">
+<h2 data-number="C.7" class="anchored" data-anchor-id="check-your-understanding"><span class="header-section-number">C.7</span> Check your understanding</h2>
+<div id="genomes-b2-quiz"></div>
+<script>
+renderQuiz("genomes-b2-quiz", [
+  {
+    question: "An onion genome is larger than a human genome. What does that rule out?",
+    choices: [
+      "That genome size measures organismal complexity — most eukaryotic DNA is repetitive, not genes",
+      "That onions have genes",
+      "That genome size can be measured accurately",
+      "That humans have more chromosomes than onions"
+    ],
+    correctIndex: 0,
+    explanation: "This is the C-value paradox, named by Thomas in 1971 and resolved by the discovery of repetitive DNA: gene number tracks genome size for prokaryotes and not for eukaryotes."
+  },
+  {
+    question: "You run a 300-codon ORF finder over a human genomic region and find almost nothing, though the region contains three genes. Why?",
+    choices: [
+      "Human coding sequence is split into exons of under 200 bases, and introns may contain stop codons, so no long ORF exists in the genomic DNA",
+      "The genes are on the other strand",
+      "Human genes do not start with ATG",
+      "The region is repetitive"
+    ],
+    correctIndex: 0,
+    explanation: "The start-to-stop definition of an ORF applies to the spliced mRNA, not to genomic DNA. That is the whole reason eukaryotic gene finding needs a model of gene structure."
+  },
+  {
+    question: "In a hidden Markov model of gene structure, what do the emission probabilities describe?",
+    choices: [
+      "The distribution of bases produced by each state, e.g. that a donor site almost always begins GU",
+      "How likely an exon is to be followed by an intron",
+      "The probability that a gene is real",
+      "The error rate of the sequencer"
+    ],
+    correctIndex: 0,
+    explanation: "Transitions describe the move between hidden states; emissions describe what each state produces. Viterbi then finds the state path that best explains the observed sequence."
+  },
+  {
+    question: "GENSCAN reaches 0.93 nucleotide-level sensitivity but predicts only 10-15% of gene structures entirely correctly. How can both be true?",
+    choices: [
+      "A gene is right only if every exon boundary is right; getting most nucleotides right still leaves most multi-exon genes with at least one wrong boundary",
+      "The benchmark was wrong",
+      "Nucleotide sensitivity is measured on a different species",
+      "The two numbers are from different programs"
+    ],
+    correctIndex: 0,
+    explanation: "With a dozen exons per gene, a per-boundary error rate that looks small compounds. This is why evidence - RNA-seq, proteins, homology - matters so much in annotation."
+  },
+  {
+    question: "Why were centromeres and telomeres the last parts of the human genome to be assembled?",
+    choices: [
+      "They are long tandem arrays of short repeats, and a repeat longer than the read cannot be resolved",
+      "They contain no genes, so nobody tried",
+      "They cannot be cloned",
+      "They are chemically modified"
+    ],
+    correctIndex: 0,
+    explanation: "Alpha-satellite arrays run to megabases and TTAGGG repeats to kilobases. The limit is read length, which is why long-read sequencing finished the job in 2022."
+  },
+  {
+    question: "Fewer than 8% of human alleles are continent-specific. What follows?",
+    choices: [
+      "Most human genetic variation is within populations rather than between them, so allele frequencies do not define discrete biological races",
+      "Human populations are genetically identical",
+      "Ancestry cannot be inferred from genetic data",
+      "Africa has the least genetic diversity"
+    ],
+    correctIndex: 0,
+    explanation: "Frequencies differ between populations, which is why ancestry inference works at all; what they do not do is partition people into discrete categories. African populations carry the greatest diversity."
+  }
+]);
+</script>
+</section>
+<section id="the-lab" class="level2" data-number="C.8">
+<h2 data-number="C.8" class="anchored" data-anchor-id="the-lab"><span class="header-section-number">C.8</span> The lab</h2>
+<p>Three hours, through <a href="notebooks/genomes-b2-lab.ipynb"><code>notebooks/genomes-b2-lab.ipynb</code></a>:</p>
+<ol type="1">
+<li><strong>Compare.</strong> Pull genome size and gene number for a dozen species through the NCBI datasets API, plot them, and say in two sentences what the plot rules out.</li>
+<li><strong>Find genes the easy way.</strong> Run the ORF finder on a bacterial genome; check the hits against the annotation; report precision and recall.</li>
+<li><strong>Fail honestly.</strong> Run the same finder on a human region and explain what happened, with numbers.</li>
+<li><strong>Model it.</strong> Run Viterbi by hand over a short sequence with a two-state model, then run the trained model and compare its exons with the curated annotation. Report one case where the model and the curator disagree, and say which you believe and why.</li>
+<li><strong>Record</strong> every accession, assembly and annotation release used.</li>
+</ol>
+</section>
+<section id="whats-next" class="level2" data-number="C.9">
+<h2 data-number="C.9" class="anchored" data-anchor-id="whats-next"><span class="header-section-number">C.9</span> What’s next</h2>
+<p>Session 4 gives the alignment algorithm that the trees in this session are built from, and Session 5 shows how the annotation of one genome is carried to another by profile methods. Session 11 does to protein sequence what <a href="#sec-b2-genefinding" class="quarto-xref"><span>Section C.3</span></a> does to DNA.</p>
+<!--
+OPEN CHECKS before teaching:
+  * AUGUSTUS and SpliceAI have no usable Wikipedia pages (both 404 on 14 Nov 2026). Cite
+    Stanke & Waack (2003) and Jaganathan et al. (Cell 2019) directly, and get SpliceAI's
+    reported accuracy from the paper rather than from memory.
+  * Human evolution dates and percentages: the 1-4% Neanderthal figure, the Denisova
+    account and the "fewer than 8%" allele statistic come from Arne's lecture slides and
+    are a decade old or more. Recheck each against current literature (Rosenberg et al.
+    2002 for the allele figure; the Reich group's later papers for admixture).
+  * Human genome size: Wikipedia's own pages disagree (6.37 Gbp vs 6.06 Gbp diploid,
+    different reference builds). The text quotes "about 6.4 Gbp per diploid female cell";
+    fix it to one build and name the build.
+  * The "largest genome" claims (Amoeba dubia and friends) are flagged as questioned on
+    Wikipedia itself. The text says so rather than quoting a number -- keep it that way
+    unless a sequenced figure can be cited.
+  * Centromere sizes per chromosome come from a table tagged "citation needed". Not used
+    above; do not add them without a primary source.
+  * The 45% transposable-element figure needs its primary source (the TE page carries
+    maintenance tags); de Koning et al. 2011 supports the "over two-thirds" figure.
+  * Woese & Fox 1977 and the giant panda example come from Arne's slides; verify both
+    before they go on a slide of ours.
+FIGURES still to draw: genome size vs gene number (log-log); gene structure with exons,
+introns, GU-AG and the branch point; the HMM state diagram for a gene; a repeat-class
+pie chart or stacked bar for the human genome.
+
+LICENCE OF THE FIGURES. Decided 16 November 2026, after the book gained its
+"except where otherwise noted" carve-out. That carve-out covers a figure we are
+allowed to show and have credited; it does not make a figure we may not use
+usable. These three are in Arne's own deck and may NOT be copied into a chapter:
+
+  * Kidd 1999, marked (c) Yale.
+  * The Neanderthal ancestry-segment figures from Green et al. 2010, Science.
+  * The sequencing cost curve, Hayden 2013, Nature.
+
+The deck is his and there is no licence question about the lecture; these three
+figures inside it are other people's. Redraw each from public numbers instead:
+the cost curve is the easy one, because NHGRI publishes the underlying
+sequencing-cost data, so our own plot is an afternoon's work and is better
+anyway, being current. For the other two, use the published coordinates or
+percentages and draw our own, or drop the figure. Screenshots of database
+websites are a different and milder case -- see book/index.qmd -- but an
+abstract inside a screenshot belongs to its publisher, not to NCBI, so crop
+above it.
+-->
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../extra/session-genomes-B1.html" class="pagination-link" aria-label="Genomes B1: How a genome is read">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Found an error or something unclear? <a href="https://bioinfo.se/internal/kb8029-feedback/">Send feedback</a> (university login), open an <a href="https://github.com/ElofssonLab/kb8029-book/issues">issue on GitHub</a>, or email arne@bioinfo.se with the subject “KB8029 feedback”. The course is open access, and your feedback improves it.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>
+// Keep the browser tab title consistent with the displayed session title.
+document.title = document.title.replace(/^\d+(?:\.\d+)*\s+(?=Session\s+\d+\b)/i, "");
+
+// Group each session's textbook and notebook beneath one unlinked title.
+const sidebar = document.querySelector("#quarto-sidebar");
+const sidebarLinks = [...(sidebar?.querySelectorAll(".sidebar-item-container > a.sidebar-link") || [])];
+const notebooks = new Map();
+for (const link of sidebarLinks) {
+  const match = link.getAttribute("href")?.match(/(?:^|\/)notebooks\/session(\d+)[^/]*\.html(?:[?#]|$)/);
+  if (match) notebooks.set(Number(match[1]), link);
+}
+for (const textbook of sidebarLinks) {
+  const match = textbook.getAttribute("href")?.match(/(?:^|\/)session(\d+)\.html(?:[?#]|$)/);
+  if (!match) continue;
+  const number = Number(match[1]);
+  const container = textbook.parentElement;
+  const title = document.createElement("span");
+  title.className = "sidebar-item-text menu-text sidebar-session-title";
+  title.id = `sidebar-session-${number}`;
+  title.textContent = (textbook.querySelector(".chapter-title") || textbook.querySelector(".menu-text")).textContent.trim();
+  const links = document.createElement("div");
+  links.className = "sidebar-session-links";
+  links.setAttribute("role", "group");
+  links.setAttribute("aria-labelledby", title.id);
+  container.classList.add("sidebar-session");
+  container.prepend(title);
+  for (const [link, label] of [[textbook, "textbook"], [notebooks.get(number), "notebook"]]) {
+    if (!link) continue;
+    const oldItem = link.closest("li.sidebar-item");
+    const icon = document.createElement("i");
+    icon.className = label === "textbook" ? "bi bi-book" : "bi bi-journal-code";
+    icon.setAttribute("aria-hidden", "true");
+    const resourceLabel = document.createElement("span");
+    resourceLabel.className = "sidebar-resource-label";
+    resourceLabel.textContent = label;
+    link.replaceChildren(icon, resourceLabel);
+    link.setAttribute("aria-label", `Session ${number} ${label}`);
+    if (link.classList.contains("active")) link.setAttribute("aria-current", "page");
+    links.append(link);
+    if (label === "notebook") oldItem.remove();
+  }
+  container.append(links);
+}
+
+// Emphasise the leading labels in the book navigation.
+for (const menu of document.querySelectorAll("#quarto-sidebar .menu-text")) {
+  const title = menu.querySelector(".chapter-title") || menu;
+  const text = title.firstChild;
+  if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+  const prefix = text.textContent.match(/^(Session\s*\d+\s*[:—–-]|Setup\s*:|Capstone Project\s*:)/i);
+  if (!prefix) continue;
+  const label = document.createElement("strong");
+  label.className = "sidebar-label";
+  label.textContent = prefix[0];
+  text.splitText(prefix[0].length);
+  title.replaceChild(label, text);
+  for (const child of [...menu.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) child.remove();
+  }
+}
+
+// Keep the menu at the clicked position across textbook/notebook pages.
+if (sidebar) {
+  const scrollKey = "kb8029-sidebar-position";
+  const currentPage = new URL(window.location.href);
+  currentPage.hash = "";
+  let savedTop = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
+    if (saved?.destination === currentPage.href && Number.isFinite(saved.top) && saved.top >= 0) {
+      savedTop = saved.top;
+      sessionStorage.removeItem(scrollKey);
+    }
+  } catch (_) {
+    // Navigation still works when browser storage is unavailable.
+  }
+
+  sidebar.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a.sidebar-link");
+    if (!link || !sidebar.contains(link) || link.hasAttribute("download")) return;
+    const target = link.getAttribute("target");
+    if (target && target.toLowerCase() !== "_self") return;
+    const destination = new URL(link.href);
+    if (destination.origin !== currentPage.origin) return;
+    const hash = destination.hash;
+    destination.hash = "";
+    if (hash && destination.href === currentPage.href) return;
+    try {
+      sessionStorage.setItem(scrollKey, JSON.stringify({ destination: destination.href, top: sidebar.scrollTop }));
+    } catch (_) {}
+  });
+
+  if (savedTop !== null) {
+    let restorePending = true;
+    const restorePosition = () => {
+      if (restorePending && sidebar.clientHeight > 0) sidebar.scrollTop = savedTop;
+    };
+    // Quarto also scrolls its active item after layout; restore after it.
+    const restoreAfterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restorePosition));
+    restorePosition();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", restoreAfterLayout, { once: true });
+    } else {
+      restoreAfterLayout();
+    }
+    window.addEventListener("load", restoreAfterLayout, { once: true });
+    sidebar.addEventListener("shown.bs.collapse", restoreAfterLayout);
+    document.fonts?.ready.then(restoreAfterLayout);
+    // Late font/image loading must not undo the reader's own scrolling.
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      sidebar.addEventListener(event, () => { restorePending = false; }, { once: true, passive: true });
+    }
+  }
+}
+</script>
+
+
+
+
+</body></html>

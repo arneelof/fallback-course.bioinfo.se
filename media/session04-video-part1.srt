@@ -1,0 +1,1076 @@
+1
+00:00:00,000 --> 00:00:02,325
+Welcome to Session four.
+
+2
+00:00:02,325 --> 00:00:09,975
+This is the session about sequence alignment, and it is where the course stops fetching data and starts drawing conclusions from it.
+
+3
+00:00:09,975 --> 00:00:15,275
+Session three ended with two related sequences pulled out of the databases.
+
+4
+00:00:15,275 --> 00:00:26,625
+Today's question is the obvious next one: which residues in the first sequence correspond to which residues in the second, and how much evidence does that correspondence give for a shared ancestor?
+
+5
+00:00:26,625 --> 00:00:32,050
+That is a harder question than it sounds, and I want to be precise about what we are doing.
+
+6
+00:00:32,050 --> 00:00:34,975
+An alignment is not an observation.
+
+7
+00:00:34,975 --> 00:00:37,300
+It is a hypothesis.
+
+8
+00:00:37,300 --> 00:00:50,850
+It proposes that these residues here descend from the same ancestral position, so that the places where the two sequences differ are substitutions, and the places where one has residues the other lacks are insertions or deletions.
+
+9
+00:00:50,850 --> 00:00:56,875
+The score we then compute says how plausible that proposal is — under the scoring scheme we chose.
+
+10
+00:00:56,875 --> 00:01:00,150
+It does not say we have recovered the true history.
+
+11
+00:01:00,150 --> 00:01:04,200
+That qualification is the thread running through the whole session.
+
+12
+00:01:04,200 --> 00:01:14,400
+Most of what follows is about the choices that go into the score: how to penalise a gap, which substitution matrix to use, and how to tell a good score from a lucky one.
+
+13
+00:01:14,400 --> 00:01:16,800
+The session has three blocks.
+
+14
+00:01:16,800 --> 00:01:23,925
+The first asks why alignment needs an algorithm at all, and builds the dynamic-programming algorithm that answers it.
+
+15
+00:01:23,925 --> 00:01:30,575
+The second is about scoring: gap penalties, substitution matrices, and whether a score means anything.
+
+16
+00:01:30,575 --> 00:01:38,225
+The third moves from two sequences to many — multiple alignment, trees, and what a family tells you that a pair cannot.
+
+17
+00:01:38,825 --> 00:01:42,050
+Here is what we are talking about, concretely.
+
+18
+00:01:42,050 --> 00:01:52,500
+This is the start of an alignment of human beta-globin against human alpha-globin, scored with BLOSUM sixty-two — two proteins we will keep coming back to all session.
+
+19
+00:01:52,500 --> 00:01:54,450
+Read the columns.
+
+20
+00:01:54,450 --> 00:02:02,325
+Where both sequences have a residue, the alignment is claiming those two residues sit at the same position in the common ancestor.
+
+21
+00:02:02,325 --> 00:02:06,200
+If they are the same residue, we call it an identity.
+
+22
+00:02:06,200 --> 00:02:11,900
+If they differ, the alignment is claiming a substitution happened on one of the two lineages.
+
+23
+00:02:11,900 --> 00:02:18,700
+Where one sequence has a residue and the other has a gap, the alignment is claiming an insertion or a deletion.
+
+24
+00:02:18,700 --> 00:02:21,525
+Every one of those claims could be wrong.
+
+25
+00:02:21,525 --> 00:02:27,050
+Shift the gaps by one position and you get a different set of claims, and a different score.
+
+26
+00:02:27,050 --> 00:02:36,400
+That is why the algorithm matters: we want the arrangement that scores highest under our scheme, and we want to find it without being fooled into thinking it is the truth.
+
+27
+00:02:37,000 --> 00:02:38,600
+First block.
+
+28
+00:02:38,600 --> 00:02:45,050
+Why does aligning two sequences need a dedicated algorithm, and what does that algorithm look like?
+
+29
+00:02:45,650 --> 00:02:53,125
+Before the algorithm, the vocabulary, because it gets misused constantly and the misuse causes real confusion.
+
+30
+00:02:53,125 --> 00:02:58,850
+Two sequences are homologous if and only if they share a common evolutionary origin.
+
+31
+00:02:58,850 --> 00:03:01,400
+That is the whole definition.
+
+32
+00:03:01,400 --> 00:03:04,900
+Note what it is not: it is not a percentage.
+
+33
+00:03:04,900 --> 00:03:08,900
+Homology is a yes-or-no property about ancestry.
+
+34
+00:03:08,900 --> 00:03:14,650
+You cannot be eighty per cent homologous any more than you can be eighty per cent someone's cousin.
+
+35
+00:03:14,650 --> 00:03:16,975
+And we never observe it.
+
+36
+00:03:16,975 --> 00:03:27,800
+The common ancestor is long gone, so homology is always inferred, and the evidence we infer it from is usually the similarity of the sequences — which requires an alignment.
+
+37
+00:03:27,800 --> 00:03:36,150
+So there is a dependency to keep straight: we align in order to measure similarity, and we use similarity as evidence for homology.
+
+38
+00:03:36,150 --> 00:03:38,425
+Two measures get used.
+
+39
+00:03:38,425 --> 00:03:43,300
+Identity is the fraction of aligned positions holding the same residue.
+
+40
+00:03:43,300 --> 00:03:51,325
+Similarity is looser and also counts residues sharing physicochemical properties — two hydrophobic residues, say.
+
+41
+00:03:51,325 --> 00:03:53,925
+Both are evidence for homology.
+
+42
+00:03:53,925 --> 00:03:55,825
+Neither is proof.
+
+43
+00:03:55,825 --> 00:04:03,700
+Since homology is defined by a common ancestor, homologs come in two kinds, depending on what event separated them.
+
+44
+00:04:03,700 --> 00:04:09,825
+Orthologs were separated by a speciation: myoglobin in human and myoglobin in mouse.
+
+45
+00:04:09,825 --> 00:04:19,675
+Paralogs were separated by a gene duplication: alpha-globin and beta-globin, which both descend from a single duplicated ancestral globin gene.
+
+46
+00:04:19,675 --> 00:04:22,750
+Here is the subtlety that catches people.
+
+47
+00:04:22,750 --> 00:04:26,650
+Those definitions refer to events, not to genomes.
+
+48
+00:04:26,650 --> 00:04:30,225
+So paralogs need not sit in the same organism.
+
+49
+00:04:30,225 --> 00:04:44,025
+Human alpha-globin and mouse beta-globin are paralogs, even though they are in different species, because the event separating them is the alpha-beta duplication — and that duplication happened before human and mouse diverged.
+
+50
+00:04:44,025 --> 00:04:49,850
+Which means you cannot tell orthologs from paralogs by looking at which species they came from.
+
+51
+00:04:49,850 --> 00:04:53,450
+You need the order of events, and for that you need a tree.
+
+52
+00:04:53,450 --> 00:04:55,975
+We build one in the third block.
+
+53
+00:04:56,575 --> 00:04:58,825
+Now the problem itself.
+
+54
+00:04:58,825 --> 00:05:05,875
+To measure identity we first have to decide which residues to compare, and that turns out to be the hard part.
+
+55
+00:05:05,875 --> 00:05:09,625
+If two sequences are the same length, it is trivial.
+
+56
+00:05:09,625 --> 00:05:13,700
+Put one under the other, walk down the columns, count the matches.
+
+57
+00:05:13,700 --> 00:05:14,700
+Done.
+
+58
+00:05:14,700 --> 00:05:21,750
+Real sequences are not the same length, because insertions and deletions accumulate over evolutionary time.
+
+59
+00:05:21,750 --> 00:05:29,000
+And once lengths differ, where you place one sequence under the other changes the answer — not slightly, but dramatically.
+
+60
+00:05:29,000 --> 00:05:31,525
+Look at the numbers on this slide.
+
+61
+00:05:31,525 --> 00:05:34,700
+These are two real globin sequences.
+
+62
+00:05:34,700 --> 00:05:39,075
+Aligned correctly they are twenty-one and a half per cent identical.
+
+63
+00:05:39,075 --> 00:05:46,900
+Place them naively — just butt the two N-termini together and start counting — and they look as low as four per cent identical.
+
+64
+00:05:46,900 --> 00:05:49,175
+Same two sequences.
+
+65
+00:05:49,175 --> 00:05:51,800
+Same evolutionary history.
+
+66
+00:05:51,800 --> 00:05:56,250
+A five-fold difference in the answer, purely from where you put them.
+
+67
+00:05:56,250 --> 00:05:59,575
+So the real problem is not counting matches.
+
+68
+00:05:59,575 --> 00:06:01,550
+Counting is easy.
+
+69
+00:06:01,550 --> 00:06:07,000
+The problem is finding the right placement, and that is what the rest of this block is about.
+
+70
+00:06:07,600 --> 00:06:13,450
+The obvious idea is to try every possible placement and keep whichever scores best.
+
+71
+00:06:13,450 --> 00:06:15,800
+It is obviously correct.
+
+72
+00:06:15,800 --> 00:06:19,850
+It is also hopeless, and it is worth seeing how hopeless.
+
+73
+00:06:19,850 --> 00:06:27,550
+Allowing gaps, the number of ways to align two sequences of length n grows like the binomial coefficient: two n choose n.
+
+74
+00:06:27,550 --> 00:06:37,275
+For sequences of a hundred residues — which is a small protein, shorter than the globins we have been looking at — that is about nine times ten to the fifty-eighth.
+
+75
+00:06:37,275 --> 00:06:39,775
+Call it ten to the fifty-ninth.
+
+76
+00:06:39,775 --> 00:06:43,050
+There is no useful comparison for that number.
+
+77
+00:06:43,050 --> 00:06:46,625
+It is vastly more than the number of atoms in the Earth.
+
+78
+00:06:46,625 --> 00:06:52,500
+You cannot enumerate it with any computer that will ever exist, and the sequences are short.
+
+79
+00:06:52,500 --> 00:06:55,050
+So exhaustive search is out.
+
+80
+00:06:55,050 --> 00:07:01,350
+But notice we do not actually need to look at most of those alignments, and the reason is the key insight.
+
+81
+00:07:01,350 --> 00:07:05,875
+Enormous numbers of those candidate alignments share the same beginnings.
+
+82
+00:07:05,875 --> 00:07:15,200
+If you have already worked out the best way to align the first ten residues against the first eight, every alignment extending that prefix reuses the same answer.
+
+83
+00:07:15,200 --> 00:07:20,350
+Solve each prefix problem once, store the answer, look it up when you need it again.
+
+84
+00:07:20,350 --> 00:07:28,925
+That is dynamic programming, and it finds the guaranteed-optimal alignment while never examining the overwhelming majority of the possibilities.
+
+85
+00:07:28,925 --> 00:07:38,650
+Before we build it, though, there is something simpler worth seeing — because sometimes you do not need an optimal alignment, you just need to know whether there is anything there at all.
+
+86
+00:07:39,250 --> 00:07:45,600
+A dot plot needs no algorithm whatsoever, and it answers a question the algorithm answers slowly.
+
+87
+00:07:45,600 --> 00:07:53,725
+The construction: put one sequence along each axis of a grid, and put a dot wherever the row residue and the column residue match.
+
+88
+00:07:53,725 --> 00:07:55,400
+That is it.
+
+89
+00:07:55,400 --> 00:08:03,150
+A run of consecutive matches then lines up as a diagonal line, and the human eye picks a diagonal out of noise instantly.
+
+90
+00:08:03,150 --> 00:08:05,350
+Compare the two panels.
+
+91
+00:08:05,350 --> 00:08:08,925
+On the left, every identical pair gets a dot.
+
+92
+00:08:08,925 --> 00:08:19,850
+With twenty amino acids, any two residues match about one time in twenty by chance, so the plot is mostly noise — you can just about convince yourself there is something there.
+
+93
+00:08:19,850 --> 00:08:26,100
+On the right, a dot is drawn only where a window of ten residues contains at least five identities.
+
+94
+00:08:26,100 --> 00:08:30,075
+The noise disappears and the diagonal is unmistakable.
+
+95
+00:08:30,075 --> 00:08:36,375
+What a dot plot gives you is qualitative: is there a relationship here, and roughly whereabouts is it?
+
+96
+00:08:36,375 --> 00:08:39,775
+What it does not give you is a score or an alignment.
+
+97
+00:08:39,775 --> 00:08:43,025
+It will not tell you which residue pairs with which.
+
+98
+00:08:43,025 --> 00:08:46,600
+It is not a historical curiosity, by the way.
+
+99
+00:08:46,600 --> 00:08:54,300
+BLAST's web output still shows you one, because a picture answers "is there anything here" faster than reading a number does.
+
+100
+00:08:54,900 --> 00:09:05,375
+Three patterns are worth learning to recognise, and these three panels are built to show them cleanly — each piece is twenty-five residues of beta-globin, assembled to order.
+
+101
+00:09:05,375 --> 00:09:11,475
+The first is a sequence against itself: A plus B plus C, compared with A plus B plus C.
+
+102
+00:09:11,475 --> 00:09:15,100
+One long unbroken diagonal, corner to corner.
+
+103
+00:09:15,100 --> 00:09:18,825
+That is what a single end-to-end alignment looks like.
+
+104
+00:09:18,825 --> 00:09:22,450
+The second is A plus B plus A against itself.
+
+105
+00:09:22,450 --> 00:09:31,725
+Now there are parallel diagonals off the main one, and they are there because the A piece appears twice: the first copy matches the second copy as well as itself.
+
+106
+00:09:31,725 --> 00:09:34,575
+Parallel diagonals mean a repeat.
+
+107
+00:09:34,575 --> 00:09:39,000
+The third is A plus B plus C against A plus reversed-B plus C.
+
+108
+00:09:39,000 --> 00:09:46,825
+The outer pieces still give diagonals running the usual way, but the middle one runs the other way — perpendicular to the rest.
+
+109
+00:09:46,825 --> 00:09:51,100
+A diagonal with the opposite slope means an inverted segment.
+
+110
+00:09:51,100 --> 00:09:54,875
+Learn these three and you can read most real dot plots.
+
+111
+00:09:54,875 --> 00:10:00,750
+But for a score, and for an actual residue-by-residue alignment, we need dynamic programming.
+
+112
+00:10:01,350 --> 00:10:03,525
+So let us build it.
+
+113
+00:10:03,525 --> 00:10:11,375
+Dynamic programming makes a matrix, called V, with one extra row and one extra column to handle the starts of the sequences.
+
+114
+00:10:11,375 --> 00:10:15,450
+One sequence runs down the side, the other along the top.
+
+115
+00:10:15,450 --> 00:10:18,975
+The meaning of each cell is the thing to hold on to.
+
+116
+00:10:18,975 --> 00:10:28,300
+Cell V at i, j holds the score of the best possible alignment of the first i residues of one sequence against the first j residues of the other.
+
+117
+00:10:28,900 --> 00:10:31,450
+Not an alignment — the best one.
+
+118
+00:10:31,450 --> 00:10:40,025
+If that is true for every cell, then the bottom-right cell holds the score of the best alignment of both sequences entire, which is what we want.
+
+119
+00:10:40,025 --> 00:10:43,700
+Now, how do we fill a cell so that the claim stays true?
+
+120
+00:10:43,700 --> 00:10:48,125
+Think about what the last column of that best alignment can possibly be.
+
+121
+00:10:48,125 --> 00:10:50,425
+There are only three options.
+
+122
+00:10:51,025 --> 00:11:00,625
+Either the two residues are aligned to each other, or the residue from the side sequence is aligned to a gap, or the residue from the top sequence is aligned to a gap.
+
+123
+00:11:00,625 --> 00:11:02,875
+There is no fourth case.
+
+124
+00:11:02,875 --> 00:11:06,425
+Each option points at a cell we have already solved.
+
+125
+00:11:06,425 --> 00:11:18,575
+Align the two residues, and the rest of the alignment is the best alignment of the two shorter prefixes — the cell diagonally up and left — plus the substitution score for this pair, a match or a mismatch.
+
+126
+00:11:18,575 --> 00:11:24,175
+Put a gap against the side residue and you come from the cell above, plus a gap penalty.
+
+127
+00:11:24,775 --> 00:11:30,575
+Put a gap against the top residue and you come from the cell to the left, plus a gap penalty.
+
+128
+00:11:30,575 --> 00:11:35,750
+So: compute all three candidates, keep the largest, and remember which one you kept.
+
+129
+00:11:35,750 --> 00:11:40,600
+That last part matters — the stored choice is what we follow in the traceback.
+
+130
+00:11:41,200 --> 00:11:52,450
+The slide shows this for cell V at one, one, where the first residue of each sequence is an A and the two match, with a gap penalty of one: three candidates computed, the biggest retained.
+
+131
+00:11:52,450 --> 00:11:56,675
+Every other cell in the matrix is filled by exactly this rule.
+
+132
+00:11:56,675 --> 00:12:01,225
+Nothing changes except the numbers going into the three candidates.
+
+133
+00:12:01,825 --> 00:12:03,725
+Now watch it run.
+
+134
+00:12:03,725 --> 00:12:14,500
+The order matters only in that each cell's three neighbours — above, left, and diagonally up-left — must already be done, so filling row by row from the top, left to right, works fine.
+
+135
+00:12:14,500 --> 00:12:19,500
+Let me do a small one completely, because it is worth seeing every number once.
+
+136
+00:12:19,500 --> 00:12:26,000
+Two protein fragments: A-W-G-H-E down the side, against A-W-H-E-A along the top.
+
+137
+00:12:26,000 --> 00:12:30,050
+Match plus one, mismatch minus one, gap minus one.
+
+138
+00:12:30,650 --> 00:12:39,150
+Keep those two sequences in mind, because we are going to run them twice more before this block is over, changing exactly one thing each time.
+
+139
+00:12:39,150 --> 00:12:44,650
+The first row and first column are the base cases: aligning something against nothing.
+
+140
+00:12:45,250 --> 00:12:54,700
+There is only one way to do that, all gaps, so the entries run zero, minus one, minus two, minus three, minus four, minus five across, and the same down.
+
+141
+00:12:54,700 --> 00:12:57,775
+Take the top-left interior cell, A against A.
+
+142
+00:12:57,775 --> 00:13:01,000
+Diagonal: zero plus a match, plus one.
+
+143
+00:13:01,600 --> 00:13:05,025
+From above: minus one plus a gap, minus two.
+
+144
+00:13:05,025 --> 00:13:07,650
+From the left: the same, minus two.
+
+145
+00:13:07,650 --> 00:13:11,500
+The largest is plus one, and it came from the diagonal.
+
+146
+00:13:11,500 --> 00:13:14,850
+Now the cell to its right, A against W.
+
+147
+00:13:14,850 --> 00:13:24,200
+The diagonal gives minus one plus a mismatch, minus two; from above, minus two minus one is minus three; from the left, plus one minus one is zero.
+
+148
+00:13:24,800 --> 00:13:28,475
+Zero wins, and it came from the left — that is a gap.
+
+149
+00:13:28,475 --> 00:13:31,525
+Carry on like that and the matrix fills.
+
+150
+00:13:31,525 --> 00:13:39,225
+The bottom-right corner comes out at plus two, which is the score of the best global alignment of these two sequences under this scoring.
+
+151
+00:13:39,225 --> 00:13:42,925
+And that last qualification is doing a lot of work.
+
+152
+00:13:42,925 --> 00:13:46,375
+Plus two is the best score this scoring can give.
+
+153
+00:13:46,375 --> 00:13:50,775
+It is not necessarily the best alignment these two sequences have.
+
+154
+00:13:51,375 --> 00:13:54,000
+The matrix gives us the score.
+
+155
+00:13:54,000 --> 00:13:59,450
+It does not yet give us the alignment — for that we walk backwards through the choices we stored.
+
+156
+00:13:59,450 --> 00:14:06,625
+Start at the bottom-right corner, because that is the cell holding the score of the best alignment of both sequences in full.
+
+157
+00:14:06,625 --> 00:14:13,750
+Then ask, at each step, which of the three candidates this cell's value actually came from, and step to that neighbour.
+
+158
+00:14:13,750 --> 00:14:19,125
+Each step writes one column of the alignment, and which column depends on the direction.
+
+159
+00:14:19,725 --> 00:14:25,100
+A diagonal step means the two residues were aligned to each other — write them as a pair.
+
+160
+00:14:25,100 --> 00:14:29,275
+A step upwards means the side residue was aligned to a gap.
+
+161
+00:14:29,275 --> 00:14:33,450
+A step to the left means the top residue was aligned to a gap.
+
+162
+00:14:34,050 --> 00:14:37,500
+Keep stepping until you reach the top-left corner.
+
+163
+00:14:37,500 --> 00:14:43,325
+Because you are walking backwards, the alignment comes out backwards too, so reverse it at the end.
+
+164
+00:14:43,325 --> 00:14:50,700
+That is a detail, but it is the kind of detail that costs an hour when you implement this yourself, which you will do in the lab.
+
+165
+00:14:51,300 --> 00:15:03,225
+On our small example, the path runs from the bottom-right back to the top-left and reads out as the side sequence, A-W-G-H-E, against the top sequence, A-W-H-E-A, with one gap in each.
+
+166
+00:15:03,225 --> 00:15:07,050
+Checking it against the score: A matches A, plus one.
+
+167
+00:15:07,050 --> 00:15:09,975
+W matches W, plus one.
+
+168
+00:15:09,975 --> 00:15:13,125
+The G has a gap opposite it, minus one.
+
+169
+00:15:13,125 --> 00:15:15,675
+H matches H, plus one.
+
+170
+00:15:15,675 --> 00:15:18,250
+E matches E, plus one.
+
+171
+00:15:18,850 --> 00:15:23,325
+And the last A of the top sequence has a gap opposite it, minus one.
+
+172
+00:15:23,325 --> 00:15:27,100
+Total: plus two — exactly what the corner cell said.
+
+173
+00:15:27,100 --> 00:15:29,700
+One more thing worth noticing.
+
+174
+00:15:29,700 --> 00:15:37,475
+If two candidates tie, there are two equally optimal alignments, and the algorithm has no principled way to prefer either.
+
+175
+00:15:37,475 --> 00:15:40,575
+Implementations pick by convention.
+
+176
+00:15:40,575 --> 00:15:48,150
+So "the optimal alignment" is sometimes "an optimal alignment", and a tool that shows you one answer may be hiding a tie.
+
+177
+00:15:48,750 --> 00:15:51,475
+Now change exactly one thing.
+
+178
+00:15:51,475 --> 00:15:53,800
+The two sequences stay.
+
+179
+00:15:53,800 --> 00:15:55,850
+The recurrence stays.
+
+180
+00:15:55,850 --> 00:15:58,300
+The three candidates stay.
+
+181
+00:15:58,300 --> 00:16:02,475
+All that changes is the function that scores a pair of residues.
+
+182
+00:16:02,475 --> 00:16:11,875
+Instead of plus one for identical and minus one for different, we use BLOSUM sixty-two: a table with a number for every pair of amino acids.
+
+183
+00:16:11,875 --> 00:16:16,650
+Where those numbers come from is the next block; for now take it as given.
+
+184
+00:16:16,650 --> 00:16:23,825
+And we raise the gap penalty to minus eight, because on BLOSUM's scale a gap is an expensive thing to buy.
+
+185
+00:16:23,825 --> 00:16:27,150
+Look at the same cell as before, V at one, one.
+
+186
+00:16:27,150 --> 00:16:33,200
+A against A is no longer worth plus one; BLOSUM sixty-two scores it plus four.
+
+187
+00:16:33,200 --> 00:16:38,050
+The two gap candidates are no longer minus two; they are minus sixteen.
+
+188
+00:16:38,050 --> 00:16:42,725
+The diagonal still wins, and now it wins by a much wider margin.
+
+189
+00:16:42,725 --> 00:16:45,850
+Same cell, same rule, different numbers.
+
+190
+00:16:46,450 --> 00:16:50,675
+Fill the rest of the grid in exactly the same way and you get this.
+
+191
+00:16:50,675 --> 00:17:01,475
+The numbers are larger, the first row and column fall away far more steeply — minus eight, minus sixteen, minus twenty-four — and a clear ridge of high values runs down the diagonal.
+
+192
+00:17:01,475 --> 00:17:10,675
+I want to be blunt about what has and has not changed, because this is the step where people start to believe that a better scoring scheme means a cleverer algorithm.
+
+193
+00:17:10,675 --> 00:17:12,350
+It does not.
+
+194
+00:17:12,350 --> 00:17:18,000
+It is the same three candidates and the same maximum, cell by cell, in the same order.
+
+195
+00:17:18,000 --> 00:17:20,950
+Only the numbers going in are different.
+
+196
+00:17:21,550 --> 00:17:23,900
+And the answer is different.
+
+197
+00:17:23,900 --> 00:17:32,075
+Under match-and-mismatch scoring we got A-W-G-H-E against A-W-H-E-A with a gap in each sequence, score plus two.
+
+198
+00:17:32,075 --> 00:17:40,075
+Under BLOSUM sixty-two we get the two sequences laid straight against each other, no gaps at all, score plus twelve.
+
+199
+00:17:40,075 --> 00:17:40,900
+Why?
+
+200
+00:17:40,900 --> 00:17:45,075
+Identity scoring knows only two things, same and different.
+
+201
+00:17:45,075 --> 00:17:57,550
+It cannot tell a conservative substitution from a wild one, so the only way it can gain anything is to shuffle the sequences until more letters match exactly — and it will cheerfully pay for two gaps to get there.
+
+202
+00:17:57,550 --> 00:18:00,675
+BLOSUM sixty-two knows better.
+
+203
+00:18:00,675 --> 00:18:10,800
+It scores G against H as minus two, and E against A as minus one: mild penalties, because those are the kind of swap that real proteins make and survive.
+
+204
+00:18:10,800 --> 00:18:14,625
+At minus eight, a gap costs several times either of them.
+
+205
+00:18:14,625 --> 00:18:18,000
+So the matrix leaves the sequences where they are.
+
+206
+00:18:18,000 --> 00:18:25,350
+That is the argument for substitution matrices, made on a grid small enough that you can check every number in it by hand.
+
+207
+00:18:25,950 --> 00:18:35,225
+The algorithm we have just built is Needleman-Wunsch, and it produces a global alignment: both sequences end to end, in their entirety, gaps and all.
+
+208
+00:18:35,225 --> 00:18:41,750
+The traceback starts in the bottom-right corner precisely because that corner means "all of both sequences".
+
+209
+00:18:41,750 --> 00:18:44,275
+Often that is not what we want.
+
+210
+00:18:44,275 --> 00:18:48,700
+We may want only the best-matching sub-region — a local alignment.
+
+211
+00:18:48,700 --> 00:18:53,850
+Smith-Waterman does that, and the remarkable thing is how little has to change.
+
+212
+00:18:53,850 --> 00:18:56,300
+Three changes, all small.
+
+213
+00:18:56,300 --> 00:19:00,625
+First, any negative value in the matrix is reset to zero.
+
+214
+00:19:00,625 --> 00:19:07,275
+Second, the traceback starts not at the bottom-right corner but at the highest-scoring cell anywhere in the matrix.
+
+215
+00:19:07,275 --> 00:19:12,325
+Third, it stops as soon as it reaches a zero, rather than running to the corner.
+
+216
+00:19:12,325 --> 00:19:15,800
+Think about what flooring the matrix at zero does.
+
+217
+00:19:15,800 --> 00:19:21,150
+A cell going negative means the alignment up to that point is worse than nothing.
+
+218
+00:19:21,150 --> 00:19:26,275
+Resetting it to zero says: forget everything before here and start fresh.
+
+219
+00:19:26,275 --> 00:19:32,400
+The alignment is free to begin anywhere and end anywhere, which is exactly what "local" means.
+
+220
+00:19:32,400 --> 00:19:37,275
+One change to the recurrence turns a global algorithm into a local one.
+
+221
+00:19:37,875 --> 00:19:43,275
+So let us make those three changes and run the same two sequences a third time.
+
+222
+00:19:43,275 --> 00:19:48,150
+Same letters, same BLOSUM sixty-two, same gap of minus eight.
+
+223
+00:19:48,150 --> 00:19:51,175
+The only new thing is the floor at zero.
+
+224
+00:19:51,175 --> 00:19:55,075
+Look at the first row and first column before anything else.
+
+225
+00:19:55,075 --> 00:20:02,225
+They are no longer minus eight, minus sixteen, minus twenty-four; they are zeros all the way across and all the way down.
+
+226
+00:20:02,225 --> 00:20:09,975
+That is the floor doing its work before we have filled a single interior cell: starting the alignment late now costs nothing at all.
+
+227
+00:20:09,975 --> 00:20:15,450
+Inside the matrix the same thing happens wherever the running score would go negative.
+
+228
+00:20:15,450 --> 00:20:25,750
+In effect every cell has gained a fourth candidate beside the diagonal, the up and the left — the number zero — and over much of this small grid zero is the one that wins.
+
+229
+00:20:26,350 --> 00:20:29,200
+So where do we start walking back from?
+
+230
+00:20:29,200 --> 00:20:31,475
+Not the bottom-right corner.
+
+231
+00:20:31,475 --> 00:20:37,750
+That corner means all of both sequences, which is precisely the thing we have just stopped insisting on.
+
+232
+00:20:37,750 --> 00:20:41,225
+We start at the largest value anywhere in the grid.
+
+233
+00:20:41,225 --> 00:20:50,325
+Here that is twenty, and it is not in the corner: it sits one row up and one column left of it, where the E of one sequence meets the E of the other.
+
+234
+00:20:50,325 --> 00:20:58,675
+And we stop not at the origin but at the first zero we meet, because a zero is the matrix saying there was nothing worth keeping before this point.
+
+235
+00:20:59,275 --> 00:21:05,875
+Walking back from that twenty gives A-W-G-H-E against A-W-H-E, with a gap where the G is.
+
+236
+00:21:05,875 --> 00:21:15,250
+The last A of the top sequence is simply never reached, and because the traceback stops at a zero instead of running to the corner, never reaching it costs nothing.
+
+237
+00:21:15,250 --> 00:21:19,200
+In the global alignment that same A had to be paid for.
+
+238
+00:21:19,200 --> 00:21:25,850
+Score twenty, against twelve for the global BLOSUM alignment of the very same two sequences.
+
+239
+00:21:25,850 --> 00:21:28,775
+Now step back and look at what we have done.
+
+240
+00:21:28,775 --> 00:21:30,425
+Three runs.
+
+241
+00:21:30,425 --> 00:21:40,375
+The same five residues against the same five residues every time, the same recurrence every time, exactly one thing changed between each run and the next.
+
+242
+00:21:40,375 --> 00:21:44,175
+Match and mismatch, globally: score two, with two gaps.
+
+243
+00:21:44,175 --> 00:21:48,850
+BLOSUM sixty-two, still globally: score twelve, with none.
+
+244
+00:21:48,850 --> 00:21:54,425
+BLOSUM sixty-two, locally: score twenty, with the ragged ends thrown away.
+
+245
+00:21:54,425 --> 00:21:57,675
+If you keep one thing from this block, keep that.
+
+246
+00:21:57,675 --> 00:22:01,550
+The algorithm is not what separates those three answers.
+
+247
+00:22:01,550 --> 00:22:04,975
+The scoring scheme and the boundary conditions are.
+
+248
+00:22:05,575 --> 00:22:14,300
+Which of the two you use is a biological decision, not a technical one, and getting it wrong produces nonsense that still looks like an alignment.
+
+249
+00:22:14,300 --> 00:22:19,400
+Use global when you expect the two sequences to correspond along most of their length.
+
+250
+00:22:19,400 --> 00:22:27,775
+Two myoglobins from different species are the obvious case: same protein, same architecture, same length to within a few residues.
+
+251
+00:22:27,775 --> 00:22:32,950
+Forcing them end to end is right, because end to end is the real relationship.
+
+252
+00:22:32,950 --> 00:22:36,225
+Use local when they may share only a part.
+
+253
+00:22:36,225 --> 00:22:40,625
+One domain shared between two large multidomain proteins.
+
+254
+00:22:40,625 --> 00:22:43,825
+A short motif buried in a long sequence.
+
+255
+00:22:43,825 --> 00:22:47,050
+A fragment against a full-length protein.
+
+256
+00:22:47,050 --> 00:22:51,300
+Here is what happens if you choose wrong in the dangerous direction.
+
+257
+00:22:51,300 --> 00:23:00,075
+Force a global alignment onto two sequences that share only a domain, and the algorithm must account for every residue outside the shared region.
+
+258
+00:23:00,075 --> 00:23:11,475
+It does so with a long tail of meaningless gaps, which cost points, and the genuine shared domain gets buried in the middle of that mess — sometimes scoring worse than an unrelated pair would.
+
+259
+00:23:11,475 --> 00:23:15,175
+The relationship is real and the alignment hides it.
+
+260
+00:23:15,175 --> 00:23:19,425
+So: how much of the two sequences do you expect to correspond?
+
+261
+00:23:19,425 --> 00:23:22,625
+Answer that first, then pick the algorithm.
+
+262
+00:23:22,625 --> 00:23:28,000
+And since the answer depends heavily on how gaps are charged, gaps are where we go next.
+
+263
+00:23:28,600 --> 00:23:31,900
+One last thing before we leave the algorithm.
+
+264
+00:23:31,900 --> 00:23:37,450
+Everything you have just watched is a page you can open yourself — the address is on the slide.
+
+265
+00:23:37,450 --> 00:23:40,500
+It is the same matrix, running live.
+
+266
+00:23:40,500 --> 00:23:49,650
+You can step through the fill one cell at a time, or let it ask you what goes in the next cell and mark what you type, or fill the whole grid yourself and have it checked.
+
+267
+00:23:49,650 --> 00:23:59,500
+You can switch it between global and local, and between match-and-mismatch and BLOSUM sixty-two: the three runs you have just watched are two menus on that page.
+
+268
+00:23:59,500 --> 00:24:04,750
+You can also type in any pair of sequences you like, or have it invent one for you.
+
+269
+00:24:04,750 --> 00:24:11,075
+If any of the last few minutes went past too quickly, that is the place to replay it at your own pace.
+

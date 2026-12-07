@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix A — Genomes B1: How a genome is read – Bioinformatics &amp; Deep Learning — Course Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../extra/session-genomes-B2.html" rel="next">
+<link href="../references.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-343830dee7e81009abd9657442190b55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="js/quiz-widget.js?v=21a04112"></script>
+<script src="js/dp-matrix.js?v=c23a9cc4"></script>
+<script src="js/blast-search.js?v=73a2c07b"></script>
+<script src="js/hmm-viterbi.js?v=d6b77363"></script>
+<script src="js/playground-embed.js?v=1083b8dd"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../session-titles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html">Appendices</a></li><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Bioinformatics &amp; Deep Learning — Course Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="../KB8029-course-notes.pdf" title="All course pages as one PDF" class="quarto-navigation-tool px-1" aria-label="All course pages as one PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../course-info.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Information &amp; Logistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Setup: VS Code, and Colab when you need a GPU</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session00.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 0: Introduction to the Course</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Session 1: Math Prerequisites</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session01-math-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 1 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Session 2: Working like a computational biologist in Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session02-working-in-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 2 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Session 3: Biological Databases</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session03-databases-in-code.html" class="sidebar-item-text sidebar-link" rel="noopener noreferrer" target="_blank">
+ <span class="menu-text">Session 3 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Session 4: Sequence Alignment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session04-alignment-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 4 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session05-blast-and-profiles-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 5 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session06-protein-structure-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 6 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Session 7: Linear Models, Gradient Descent, the XOR Problem &amp; Secondary Structure Prediction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session07-gradient-descent-xor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 7 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Session 8: Machine Learning Foundations &amp; Practical PyTorch</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session08-ml-foundations-and-pytorch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 8 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 9: How a Neural Network Learns, and Why Training Fails</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session09-backprop-training-regularization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 9 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 10: CNNs, from ImageNet to Biology</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session10-cnns-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 10 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 11: Sequences, Language Models and SignalP</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session11-rnns-lstm-gru-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 11 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../session12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Session 12: AlphaFold and Generative Models of Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/session12-alphafold-and-generative-models-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 12 — Notebook</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capstone Project: Secondary Structure Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../extra/session-genomes-B1.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../extra/session-genomes-B2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#genomes-part-1-how-a-genome-is-read" id="toc-genomes-part-1-how-a-genome-is-read" class="nav-link active" data-scroll-target="#genomes-part-1-how-a-genome-is-read"><span class="header-section-number">B</span> Genomes, part 1: How a genome is read</a>
+  <ul class="collapse">
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link" data-scroll-target="#learning-goals"><span class="header-section-number">B.1</span> Learning goals</a></li>
+  <li><a href="#sec-b1-archives" id="toc-sec-b1-archives" class="nav-link" data-scroll-target="#sec-b1-archives"><span class="header-section-number">B.2</span> Where the data lives</a></li>
+  <li><a href="#sec-b1-sequencing" id="toc-sec-b1-sequencing" class="nav-link" data-scroll-target="#sec-b1-sequencing"><span class="header-section-number">B.3</span> Reading DNA: four ways</a>
+  <ul class="collapse">
+  <li><a href="#sanger-sequencing-length-tells-you-the-base" id="toc-sanger-sequencing-length-tells-you-the-base" class="nav-link" data-scroll-target="#sanger-sequencing-length-tells-you-the-base"><span class="header-section-number">B.3.1</span> Sanger sequencing: length tells you the base</a></li>
+  <li><a href="#illumina-a-colour-per-cycle-millions-of-clusters-at-once" id="toc-illumina-a-colour-per-cycle-millions-of-clusters-at-once" class="nav-link" data-scroll-target="#illumina-a-colour-per-cycle-millions-of-clusters-at-once"><span class="header-section-number">B.3.2</span> Illumina: a colour per cycle, millions of clusters at once</a></li>
+  <li><a href="#pacbio-smrt-watch-one-polymerase-work" id="toc-pacbio-smrt-watch-one-polymerase-work" class="nav-link" data-scroll-target="#pacbio-smrt-watch-one-polymerase-work"><span class="header-section-number">B.3.3</span> PacBio SMRT: watch one polymerase work</a></li>
+  <li><a href="#nanopore-read-the-current" id="toc-nanopore-read-the-current" class="nav-link" data-scroll-target="#nanopore-read-the-current"><span class="header-section-number">B.3.4</span> Nanopore: read the current</a></li>
+  <li><a href="#the-trade-off-that-organises-everything-else" id="toc-the-trade-off-that-organises-everything-else" class="nav-link" data-scroll-target="#the-trade-off-that-organises-everything-else"><span class="header-section-number">B.3.5</span> The trade-off that organises everything else</a></li>
+  </ul></li>
+  <li><a href="#sec-b1-hgp" id="toc-sec-b1-hgp" class="nav-link" data-scroll-target="#sec-b1-hgp"><span class="header-section-number">B.4</span> The Human Genome Project</a></li>
+  <li><a href="#sec-b1-assembly" id="toc-sec-b1-assembly" class="nav-link" data-scroll-target="#sec-b1-assembly"><span class="header-section-number">B.5</span> Assembly as an algorithm</a>
+  <ul class="collapse">
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link" data-scroll-target="#the-problem"><span class="header-section-number">B.5.1</span> The problem</a></li>
+  <li><a href="#overlap-layout-consensus" id="toc-overlap-layout-consensus" class="nav-link" data-scroll-target="#overlap-layout-consensus"><span class="header-section-number">B.5.2</span> Overlap-layout-consensus</a></li>
+  <li><a href="#de-bruijn-graphs" id="toc-de-bruijn-graphs" class="nav-link" data-scroll-target="#de-bruijn-graphs"><span class="header-section-number">B.5.3</span> de Bruijn graphs</a></li>
+  <li><a href="#why-repeats-and-not-errors-set-the-limit" id="toc-why-repeats-and-not-errors-set-the-limit" class="nav-link" data-scroll-target="#why-repeats-and-not-errors-set-the-limit"><span class="header-section-number">B.5.4</span> Why repeats, and not errors, set the limit</a></li>
+  <li><a href="#n50-read-critically" id="toc-n50-read-critically" class="nav-link" data-scroll-target="#n50-read-critically"><span class="header-section-number">B.5.5</span> N50, read critically</a></li>
+  </ul></li>
+  <li><a href="#sec-b1-mapping" id="toc-sec-b1-mapping" class="nav-link" data-scroll-target="#sec-b1-mapping"><span class="header-section-number">B.6</span> Mapping reads to a reference</a>
+  <ul class="collapse">
+  <li><a href="#the-burrowswheeler-transform-in-one-paragraph" id="toc-the-burrowswheeler-transform-in-one-paragraph" class="nav-link" data-scroll-target="#the-burrowswheeler-transform-in-one-paragraph"><span class="header-section-number">B.6.1</span> The Burrows–Wheeler transform in one paragraph</a></li>
+  <li><a href="#mapping-quality-and-reads-that-fit-in-two-places" id="toc-mapping-quality-and-reads-that-fit-in-two-places" class="nav-link" data-scroll-target="#mapping-quality-and-reads-that-fit-in-two-places"><span class="header-section-number">B.6.2</span> Mapping quality, and reads that fit in two places</a></li>
+  <li><a href="#the-three-file-formats-as-stages-rather-than-facts" id="toc-the-three-file-formats-as-stages-rather-than-facts" class="nav-link" data-scroll-target="#the-three-file-formats-as-stages-rather-than-facts"><span class="header-section-number">B.6.3</span> The three file formats, as stages rather than facts</a></li>
+  </ul></li>
+  <li><a href="#sec-b1-variants" id="toc-sec-b1-variants" class="nav-link" data-scroll-target="#sec-b1-variants"><span class="header-section-number">B.7</span> Calling a variant</a></li>
+  <li><a href="#sec-b1-assays" id="toc-sec-b1-assays" class="nav-link" data-scroll-target="#sec-b1-assays"><span class="header-section-number">B.8</span> What the newer assays measure</a></li>
+  <li><a href="#the-course-notebook" id="toc-the-course-notebook" class="nav-link" data-scroll-target="#the-course-notebook"><span class="header-section-number">B.9</span> The course notebook</a></li>
+  <li><a href="#check-your-understanding" id="toc-check-your-understanding" class="nav-link" data-scroll-target="#check-your-understanding"><span class="header-section-number">B.10</span> Check your understanding</a></li>
+  <li><a href="#the-lab" id="toc-the-lab" class="nav-link" data-scroll-target="#the-lab"><span class="header-section-number">B.11</span> The lab</a></li>
+  <li><a href="#whats-next" id="toc-whats-next" class="nav-link" data-scroll-target="#whats-next"><span class="header-section-number">B.12</span> What’s next</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html">Appendices</a></li><li class="breadcrumb-item"><a href="../extra/session-genomes-B1.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Appendix A — Genomes B1: How a genome is read</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Extra material, not part of the course
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This chapter is <strong>not</strong> taught in KB8029 and nothing in it is examined. It is an alternative treatment of Session 3, written out in full but never taught: the open checks at the foot of the page are still open, and the notebooks are minimal ones, written to run rather than to teach. It is published so that another teacher can take it further.</p>
+</div>
+</div>
+<!--
+DRAFT CHAPTER, not yet in the book. Version B of Session 3, part one: Arne's points
+9 (trimmed), 1, 2, 6 and 7 of 14 November 2026. See README.md in this directory.
+
+Every number below was taken from a named source on 14 November 2026. Where a source
+disagrees with itself or is out of date, the text says so rather than choosing silently.
+The open checks are listed at the foot of this file; they must be closed before this is
+taught, because a date or a read length quoted wrongly is the kind of error a student
+repeats for years.
+
+No figures are drawn yet. Each place one is needed is marked FIGURE in a comment.
+-->
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Sources for this page:</strong> Wikipedia — <a href="https://en.wikipedia.org/wiki/Sanger_sequencing">Sanger sequencing</a>, <a href="https://en.wikipedia.org/wiki/Illumina_dye_sequencing">Illumina dye sequencing</a>, <a href="https://en.wikipedia.org/wiki/Nanopore_sequencing">Nanopore sequencing</a>, <a href="https://en.wikipedia.org/wiki/Single_molecule_real_time_sequencing">Single molecule real time sequencing</a>, <a href="https://en.wikipedia.org/wiki/Massive_parallel_sequencing">Massive parallel sequencing</a>, <a href="https://en.wikipedia.org/wiki/Human_Genome_Project">Human Genome Project</a>, <a href="https://en.wikipedia.org/wiki/Shotgun_sequencing">Shotgun sequencing</a>, <a href="https://en.wikipedia.org/wiki/Sequence_assembly">Sequence assembly</a>, <a href="https://en.wikipedia.org/wiki/De_Bruijn_graph">De Bruijn graph</a>, <a href="https://en.wikipedia.org/wiki/N50,_L50,_and_related_statistics">N50, L50 and related statistics</a>, <a href="https://en.wikipedia.org/wiki/Burrows%E2%80%93Wheeler_transform">Burrows–Wheeler transform</a>, <a href="https://en.wikipedia.org/wiki/FM-index">FM-index</a>, <a href="https://en.wikipedia.org/wiki/SNV_calling_from_NGS_data">SNV calling from NGS data</a>, <a href="https://en.wikipedia.org/wiki/Variant_Call_Format">Variant Call Format</a>, <a href="https://en.wikipedia.org/wiki/FASTQ_format">FASTQ format</a>, <a href="https://en.wikipedia.org/wiki/SAM_(file_format)">SAM (file format)</a>, <a href="https://en.wikipedia.org/wiki/Phred_quality_score">Phred quality score</a>, <a href="https://en.wikipedia.org/wiki/RNA-Seq">RNA-Seq</a>, <a href="https://en.wikipedia.org/wiki/Single-cell_sequencing">Single-cell sequencing</a>, <a href="https://en.wikipedia.org/wiki/Spatial_transcriptomics">Spatial transcriptomics</a> — all CC BY-SA 4.0, read on 14 November 2026. The database section is condensed from Petras Kundrotas’s KB8029 lecture “Biological Databases” and from Session 3 of this book. The sequencing landmarks and the cost curve follow Arne Elofsson’s lecture “Genes, Genomics and evolution”. Primary sources are cited in the text where a number comes from one: Sanger <em>et al.</em> (1977); Ewing <em>et al.</em> (1998); Ferragina &amp; Manzini (2000); Pevzner <em>et al.</em> (2001); Burrows &amp; Wheeler (1994).</p>
+</div>
+</div>
+<section id="genomes-part-1-how-a-genome-is-read" class="level1" data-number="B">
+<h1 data-number="B"><span class="header-section-number">B</span> Genomes, part 1: How a genome is read</h1>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Notebook:</strong> <em>Genomes in code, part 1</em> — the code behind this page.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Nobody has ever read a chromosome
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<blockquote class="blockquote">
+<p>Every genome you will ever use was broken into fragments, read in pieces, and put back together by an algorithm. The fragments are real measurements. The genome is an inference, and it has a version number.</p>
+</blockquote>
+</div>
+</div>
+<section id="learning-goals" class="level2" data-number="B.1">
+<h2 data-number="B.1" class="anchored" data-anchor-id="learning-goals"><span class="header-section-number">B.1</span> Learning goals</h2>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>say what each of the four main sequencing methods physically measures, and what each one gets wrong;</li>
+<li>explain why shotgun sequencing needs an assembly algorithm, and work a small de Bruijn assembly by hand;</li>
+<li>say why a repeat longer than the read length cannot be resolved, and what that implies about the parts of a genome we learned last;</li>
+<li>read N50 critically;</li>
+<li>map reads to a reference, call a variant, and explain why a variant without an assembly means nothing;</li>
+<li>read a FASTQ record, a SAM line and a VCF line, and convert a Phred score into an error probability;</li>
+<li>say what RNA-seq, single-cell and spatial assays measure, and what they do not.</li>
+</ul>
+</section>
+<section id="sec-b1-archives" class="level2" data-number="B.2">
+<h2 data-number="B.2" class="anchored" data-anchor-id="sec-b1-archives"><span class="header-section-number">B.2</span> Where the data lives</h2>
+<p>This is the short version of Session 3, and it is here because nothing else in this session can be fetched without it.</p>
+<p>Sequence data are deposited in the <strong>International Nucleotide Sequence Database Collaboration</strong> (INSDC): GenBank at NCBI in the United States, the European Nucleotide Archive at EMBL-EBI, and the DNA Data Bank of Japan. The three exchange their records daily, so the same accession resolves at all three. An <strong>archive</strong> keeps what was submitted, errors included; it is a record of what someone claimed to have measured, not a statement of what is true.</p>
+<p>Three habits carry through the rest of this session:</p>
+<ol type="1">
+<li><strong>An accession has a version.</strong> <code>NM_005368.3</code> is the third version of that record. A result quoted without the version cannot be reproduced, because version 4 may differ.</li>
+<li><strong>Curated and predicted records are different claims.</strong> In RefSeq, <code>NM_</code>/<code>NP_</code> records have been looked at by a curator; <code>XM_</code>/<code>XP_</code> records were produced by the annotation pipeline and nobody has checked them.</li>
+<li><strong>Cross-references are the map.</strong> A nucleotide record points to its protein, its gene, its structures and its publications, and following those links is how a question is answered without guessing.</li>
+</ol>
+<p>Session 3’s own chapter has the long version, including how identifiers are built and how to search within one resource rather than across all of them.</p>
+</section>
+<section id="sec-b1-sequencing" class="level2" data-number="B.3">
+<h2 data-number="B.3" class="anchored" data-anchor-id="sec-b1-sequencing"><span class="header-section-number">B.3</span> Reading DNA: four ways</h2>
+<p>Each method below measures something physical and infers bases from it. What is measured determines what goes wrong, and what goes wrong determines everything in the rest of this session.</p>
+<section id="sanger-sequencing-length-tells-you-the-base" class="level3" data-number="B.3.1">
+<h3 data-number="B.3.1" class="anchored" data-anchor-id="sanger-sequencing-length-tells-you-the-base"><span class="header-section-number">B.3.1</span> Sanger sequencing: length tells you the base</h3>
+<p>Frederick Sanger and colleagues published chain termination in <strong>1977</strong>. A polymerase copies the template in the presence of ordinary nucleotides plus a small fraction of <strong>dideoxynucleotides</strong>, which have no 3′-OH. When one is incorporated, extension stops. The result is a population of fragments of every possible length, each ending in a known, labelled base; separating them by size — first on a gel, later by capillary electrophoresis — gives the sequence directly. The first automated instrument was commercialised in <strong>March 1987</strong>.</p>
+<p>Numbers worth remembering: a read reaches <strong>about 800 bases at best, 500–600 typically</strong>, the first <strong>15–40 bases</strong> are poor, and the trace degrades after <strong>700–900 bases</strong>. The per-base accuracy is high — Wikipedia cites Shendure &amp; Ji (2008) for <em>around 99.99%</em>.</p>
+<p>Sanger did the Human Genome Project. It is also still in use today, and not out of nostalgia: it remains the method for small projects and for <strong>validating</strong> a result found by high-throughput sequencing, which is why a clinical laboratory may still confirm a variant this way.</p>
+<!-- FIGURE: chain termination — template, ddNTP stop, fragment ladder, trace. Draw our
+own; Wikipedia's Sanger-sequencing.svg is the model but the file licence needs checking. -->
+</section>
+<section id="illumina-a-colour-per-cycle-millions-of-clusters-at-once" class="level3" data-number="B.3.2">
+<h3 data-number="B.3.2" class="anchored" data-anchor-id="illumina-a-colour-per-cycle-millions-of-clusters-at-once"><span class="header-section-number">B.3.2</span> Illumina: a colour per cycle, millions of clusters at once</h3>
+<p><strong>Sequencing by synthesis with reversible dye terminators.</strong> Fragments are amplified in place into clusters of about a thousand identical copies. Each cycle adds one fluorescent, reversibly blocked nucleotide to every cluster; a camera photographs the flow cell; the block and the dye are removed; the cycle repeats. The base call is the colour of a spot, and the read length is the number of cycles.</p>
+<p>The idea came from Bruno Canard and Simon Sarfati at the Institut Pasteur; the working chemistry came from Shankar Balasubramanian and David Klenerman at Cambridge, who founded Solexa, which Illumina acquired.</p>
+<p>What goes wrong is <strong>substitutions</strong>, particularly towards the 3′ end of the read, as the blocking chemistry falls out of step across a cluster. Reads are short: the Genome Analyzer managed about <strong>35 bases</strong> in 2006, and modern instruments run paired reads of <strong>150 bases or so</strong> at each end. Short reads are cheap and plentiful — this is the platform behind, by one 2023 estimate, <strong>more than 90%</strong> of all sequencing data produced in 2022.</p>
+</section>
+<section id="pacbio-smrt-watch-one-polymerase-work" class="level3" data-number="B.3.3">
+<h3 data-number="B.3.3" class="anchored" data-anchor-id="pacbio-smrt-watch-one-polymerase-work"><span class="header-section-number">B.3.3</span> PacBio SMRT: watch one polymerase work</h3>
+<p>A single polymerase sits at the bottom of a <strong>zero-mode waveguide</strong>, a hole about 70 nm across and 100 nm deep, which confines the light to roughly 20 zeptolitres — a volume small enough that one labelled nucleotide in the active site outshines everything else in solution. Each base carries a dye on its phosphate; incorporation produces a flash, and the dye then diffuses away. Commercialised in <strong>2011</strong>.</p>
+<p>Reads are long — tens of kilobases — and raw accuracy is poor, on the order of <strong>5–15% error</strong>. The trick is to read the same molecule repeatedly: a circularised insert passed around many times gives a consensus, and <strong>HiFi</strong> reads are the ones whose consensus reaches <strong>Q20 or better</strong>, which is one error in a hundred or fewer.</p>
+</section>
+<section id="nanopore-read-the-current" class="level3" data-number="B.3.4">
+<h3 data-number="B.3.4" class="anchored" data-anchor-id="nanopore-read-the-current"><span class="header-section-number">B.3.4</span> Nanopore: read the current</h3>
+<p>A voltage pulls a single strand through a protein pore, and the molecules sitting in the pore partly block an ionic current. The current is sampled continuously and decoded into bases, so the thing measured is not a base at all but a current trace. David Deamer sketched the idea in <strong>1989</strong>; the first paper using the term appeared in <strong>1999</strong>; Oxford Nanopore released its first portable device in <strong>2014</strong>.</p>
+<p>Reads are very long, and the characteristic error is in <strong>homopolymers</strong>: a run of eight identical bases gives a flat current that says only “several”. Pore engineering keeps chipping at this — a dual-constriction pore improved single-read accuracy by 25–70% in homopolymers up to nine nucleotides. The method’s portability is why <strong>a quarter of the world’s SARS-CoV-2 genomes</strong> were sequenced on it.</p>
+</section>
+<section id="the-trade-off-that-organises-everything-else" class="level3" data-number="B.3.5">
+<h3 data-number="B.3.5" class="anchored" data-anchor-id="the-trade-off-that-organises-everything-else"><span class="header-section-number">B.3.5</span> The trade-off that organises everything else</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Sanger</th>
+<th>Illumina</th>
+<th>PacBio HiFi</th>
+<th>Nanopore</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Measures</td>
+<td>fragment length + terminal label</td>
+<td>colour per cycle</td>
+<td>fluorescence pulse</td>
+<td>ionic current</td>
+</tr>
+<tr class="even">
+<td>Read length</td>
+<td>500–800 b</td>
+<td>~35–300 b</td>
+<td>10–30 kb</td>
+<td>very long</td>
+</tr>
+<tr class="odd">
+<td>Characteristic error</td>
+<td>—</td>
+<td>substitutions, 3′ end</td>
+<td>raw 5–15%, consensus fixes it</td>
+<td>homopolymers</td>
+</tr>
+<tr class="even">
+<td>Where it wins</td>
+<td>validation, small projects</td>
+<td>depth and price</td>
+<td>assembly</td>
+<td>portability, repeats</td>
+</tr>
+</tbody>
+</table>
+<p>Read length against accuracy against cost. Every section that follows is a consequence of that trade: assembly is hard because reads are short, mapping is possible because a reference exists, and the last 8% of the human genome stayed unread for twenty years because it is repetitive and the reads were short.</p>
+</section>
+</section>
+<section id="sec-b1-hgp" class="level2" data-number="B.4">
+<h2 data-number="B.4" class="anchored" data-anchor-id="sec-b1-hgp"><span class="header-section-number">B.4</span> The Human Genome Project</h2>
+<p>Planning began in the mid-1980s; the project <strong>launched in 1990</strong> under the NIH and the Department of Energy, with James Watson as its first head and <strong>Francis Collins from 1993</strong>. The work was spread over twenty sequencing centres in the International Human Genome Sequencing Consortium. It was budgeted at <strong>$3 billion</strong> and cost about <strong>$2.7 billion</strong> (roughly $5 billion in 2021 money).</p>
+<p>Two strategies ran against each other:</p>
+<ul>
+<li>The consortium used <strong>hierarchical shotgun</strong> sequencing: cut the genome into 50–200 kb pieces, clone them into BAC or PAC vectors, map them onto the chromosome, choose a minimum tiling path, and shotgun-sequence one clone at a time. Slower, and less dependent on computation, because the map tells you where each piece belongs.</li>
+<li><strong>Celera</strong>, founded in 1998, used <strong>whole-genome shotgun</strong>: shred the whole genome, sequence everything, and let the assembler work it out. Celera had demonstrated the approach on <em>Drosophila</em> in 2000.</li>
+</ul>
+<p>A joint draft was announced on <strong>26 June 2000</strong>, published in <strong>February 2001</strong>, and the project was <strong>declared complete on 14 April 2003</strong>, two years ahead of plan.</p>
+<p>“Complete” needs reading carefully, and this is the part worth teaching. The target was the <strong>euchromatin</strong>, stated as 92.1% of the genome; the remaining ~8% is heterochromatin — centromeres, telomeres, and other repeat-rich regions. The 2004 quality assessment found over 92% of sampled sequence exceeded 99.99% accuracy. The gaps closed slowly: more than <strong>300 gaps in March 2009</strong>, <strong>160 in 2015</strong>, and <strong>79 unresolved gaps in May 2020</strong>, accounting for as much as 5% of the genome. In <strong>April 2022</strong> the telomere-to-telomere consortium published a complete sequence of all the non-Y chromosomes — the 8% the project had never read — and found <strong>over two million additional variants</strong> when they re-analysed existing data against it. The <strong>Y chromosome followed in August 2023</strong>; about 30 Mb of it, roughly half its length, is repeats.</p>
+<p>Twenty years, and the reason for the delay is in the previous section: short reads cannot cross long repeats.</p>
+</section>
+<section id="sec-b1-assembly" class="level2" data-number="B.5">
+<h2 data-number="B.5" class="anchored" data-anchor-id="sec-b1-assembly"><span class="header-section-number">B.5</span> Assembly as an algorithm</h2>
+<section id="the-problem" class="level3" data-number="B.5.1">
+<h3 data-number="B.5.1" class="anchored" data-anchor-id="the-problem"><span class="header-section-number">B.5.1</span> The problem</h3>
+<p>Shotgun sequencing gives you fragments in no particular order. Assembly is the reconstruction of the original sequence from their overlaps, and it is the first genuinely hard computational problem in this course.</p>
+<p><strong>Coverage</strong> is the quantity that makes it possible: with <em>N</em> reads of length <em>L</em> from a genome of size <em>G</em>, coverage is <em>N·L/G</em>. The Human Genome Project worked at <strong>12× or greater</strong>. Coverage is not a luxury: at 1× you would expect to miss a large part of the genome by chance alone, and every base needs to be seen several times before its disagreements can be resolved.</p>
+</section>
+<section id="overlap-layout-consensus" class="level3" data-number="B.5.2">
+<h3 data-number="B.5.2" class="anchored" data-anchor-id="overlap-layout-consensus"><span class="header-section-number">B.5.2</span> Overlap-layout-consensus</h3>
+<p>The Sanger-era approach, and the obvious one: compare every read with every other read, build a graph whose nodes are reads and whose edges are overlaps, find a path through it, and take the consensus of the reads along the path.</p>
+<p>The cost is the problem. Comparing all pairs is <strong>O(n²)</strong> alignments, and each alignment is the dynamic programming of Session 4. With the 35 million reads of a Sanger-era human assembly that is already enormous; with the <strong>~100 million reads of a single Illumina run</strong> it is hopeless.</p>
+</section>
+<section id="de-bruijn-graphs" class="level3" data-number="B.5.3">
+<h3 data-number="B.5.3" class="anchored" data-anchor-id="de-bruijn-graphs"><span class="header-section-number">B.5.3</span> de Bruijn graphs</h3>
+<p>The short-read answer, from Pevzner <em>et al.</em> (2001), turns the problem inside out. Instead of comparing reads, chop every read into overlapping <strong>k-mers</strong>. Build a graph in which each (k−1)-mer is a node and each k-mer is an edge from its prefix to its suffix. An assembly is then a walk that uses every observed edge once — an <strong>Eulerian path</strong> — and Eulerian paths can be found in linear time, while the Hamiltonian path that overlap-layout-consensus is really looking for cannot.</p>
+<p>The classical de Bruijn graph B(m, n) over an alphabet of <em>m</em> symbols has <em>mⁿ</em> vertices, one per length-<em>n</em> word, and every vertex has <em>m</em> edges in and <em>m</em> out; it is named after N. G. de Bruijn, who described it in 1946, as did I. J. Good independently. An assembler uses only the <strong>subgraph of k-mers actually observed</strong> in the data.</p>
+<p>Worked small, in the notebook: take a 30-base sequence, cut it into all 7-mers, build the graph, walk it, and recover the original.</p>
+<!-- FIGURE: the de Bruijn construction on a short sequence — reads, k-mers, nodes and
+edges, the Eulerian walk. Ours; no Wikipedia figure shows assembly from reads. -->
+</section>
+<section id="why-repeats-and-not-errors-set-the-limit" class="level3" data-number="B.5.4">
+<h3 data-number="B.5.4" class="anchored" data-anchor-id="why-repeats-and-not-errors-set-the-limit"><span class="header-section-number">B.5.4</span> Why repeats, and not errors, set the limit</h3>
+<p>Now plant a repeat in that 30-base sequence and run it again. The two copies produce identical k-mers, so they become <strong>the same node</strong>. The walk enters the repeat, leaves by the wrong exit, and the assembly comes out rearranged or collapsed — and nothing in the data says which exit was right.</p>
+<div id="fig-b1-repeat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-b1-repeat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/genomes-b1-repeat-vs-k.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-b1-repeat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;B.1: Assembly of a 145-base test genome containing one repeat, against the length of the k-mers used. Below the threshold the graph has a branch point and two different genomes explain the data equally well; above it the walk is forced and the reconstruction is exact. The switch is at <em>k</em> − 1 &gt; <em>r</em>, because the nodes of the graph are (k−1)-mers and the node has to be longer than the repeat. Raising coverage from 4× to 1,655× moves this line not at all. Computed in the notebook.
+</figcaption>
+</figure>
+</div>
+<p>This is not an implementation weakness. As Wikipedia’s assembly page puts it, <em>it is impossible to assemble through a perfect repeat that is longer than the maximum read length</em>. The information is simply absent. That single sentence explains the centromeres and telomeres missing from the 2003 human genome, why the Y chromosome was last, and why long reads — even at 85% raw accuracy — changed what could be assembled.</p>
+</section>
+<section id="n50-read-critically" class="level3" data-number="B.5.5">
+<h3 data-number="B.5.5" class="anchored" data-anchor-id="n50-read-critically"><span class="header-section-number">B.5.5</span> N50, read critically</h3>
+<p>The usual summary statistic. Sort the contigs by length, add them up from the longest, and the <strong>N50</strong> is the length of the contig at which you pass half the total assembly length. Wikipedia’s worked example: contigs of 2…10 sum to 54, half is 27, and 10 + 9 + 8 = 27, so N50 = 8. <strong>L50</strong> is how many contigs that took: 3.</p>
+<p>Two cautions, and the second is the useful one:</p>
+<ul>
+<li>N50 is relative to the assembly’s own total length, so comparing N50 between assemblies of different total size says little. <strong>NG50</strong> — half of the <em>estimated genome</em> size — is the comparable version.</li>
+<li>You can improve N50 by <strong>throwing away your shortest contigs</strong>. Nothing about the assembly got better. Any statistic that rewards deleting data deserves suspicion.</li>
+</ul>
+</section>
+</section>
+<section id="sec-b1-mapping" class="level2" data-number="B.6">
+<h2 data-number="B.6" class="anchored" data-anchor-id="sec-b1-mapping"><span class="header-section-number">B.6</span> Mapping reads to a reference</h2>
+<p>Assembly builds a genome from nothing. <strong>Mapping</strong> is the opposite problem: a reference already exists, and the question is where each read came from. It is the more common task, because most sequencing today is resequencing — the species is known, and what is wanted is the difference between this sample and the reference.</p>
+<p>The scale is brutal. Millions of reads of 30–500 bases, against a reference of three billion. Early mappers hashed the reads; the generation that made resequencing routine indexes the genome with the <strong>Burrows–Wheeler transform</strong> instead.</p>
+<section id="the-burrowswheeler-transform-in-one-paragraph" class="level3" data-number="B.6.1">
+<h3 data-number="B.6.1" class="anchored" data-anchor-id="the-burrowswheeler-transform-in-one-paragraph"><span class="header-section-number">B.6.1</span> The Burrows–Wheeler transform in one paragraph</h3>
+<p>Take the string, form every rotation of it, sort them, and read off the last column. Wikipedia’s example: <code>^BANANA$</code> transforms to <code>BNN^AA$A</code>. The transform is reversible, it can be computed in linear time from the suffix array, and it brings similar contexts together — which is why it was invented for compression (David Wheeler, 1983; published with Michael Burrows in 1994, and used in bzip2).</p>
+<p>The <strong>FM-index</strong> (Ferragina &amp; Manzini, 2000 — “Full-text index in Minute space”) adds two small tables to the transform: <em>C[c]</em>, how many characters are lexicographically smaller than <em>c</em>, and <em>Occ(c, k)</em>, how many times <em>c</em> occurs in the first <em>k</em> positions. With them, the <strong>LF mapping</strong> LF(i) = C[L[i]] + Occ(L[i], i) steps backwards through the text, and a pattern of length <em>p</em> can be counted in <strong>O(p)</strong> time — independent of the size of the genome. That is the whole trick: a compressed index that answers “where does this string occur” in time proportional to the <em>query</em>, not the reference.</p>
+</section>
+<section id="mapping-quality-and-reads-that-fit-in-two-places" class="level3" data-number="B.6.2">
+<h3 data-number="B.6.2" class="anchored" data-anchor-id="mapping-quality-and-reads-that-fit-in-two-places"><span class="header-section-number">B.6.2</span> Mapping quality, and reads that fit in two places</h3>
+<p>A mapper reports, per read, where it put it and how sure it is. <strong>MAPQ</strong> in the SAM format is defined exactly as a Phred score of being wrong:</p>
+<p><span class="math display">\[\mathrm{MAPQ} = -10 \log_{10} \Pr\{\text{mapping position is wrong}\}\]</span></p>
+<p>rounded to an integer, with 255 meaning “unavailable”. A read that matches two places equally well is the awkward case — it is not a bad read, but its position is a coin toss, and a low MAPQ is how that is recorded. SAM marks secondary alignments with flag 256 and supplementary ones with 2048, and the <code>NH</code> tag counts how many places a read was reported in.</p>
+<p>A read that maps nowhere is a nuisance. A read that maps in two places and is treated as though it mapped in one is a <strong>false variant</strong>, and repeats are exactly where this happens.</p>
+</section>
+<section id="the-three-file-formats-as-stages-rather-than-facts" class="level3" data-number="B.6.3">
+<h3 data-number="B.6.3" class="anchored" data-anchor-id="the-three-file-formats-as-stages-rather-than-facts"><span class="header-section-number">B.6.3</span> The three file formats, as stages rather than facts</h3>
+<ul>
+<li><strong>FASTQ</strong> — the reads as they came off the instrument. Four lines per read: <code>@</code> identifier, sequence, <code>+</code>, and one ASCII character of quality per base, in the printable range <code>!</code> (0x21) to <code>~</code> (0x7e). Modern files are <strong>Phred+33</strong>; files from Illumina 1.3 to 1.7 are Phred+64, which is the classic way to get quality scores silently wrong.</li>
+<li><strong>SAM/BAM</strong> — the reads after mapping: position, MAPQ, CIGAR, flags.</li>
+<li><strong>VCF</strong> — what differs from the reference. Eight mandatory columns: CHROM, POS, ID, REF, ALT, QUAL, FILTER, INFO, then an optional FORMAT column and one column per sample. Wikipedia’s example line reads <code>20 14370 rs6054257 G A 29 PASS NS=3;DP=14;AF=0.5;DB;H2</code>. The format came out of the 1000 Genomes Project in 2010 and is at version 4.5 (October 2024).</li>
+</ul>
+<p><strong>Phred scores</strong> (Ewing <em>et al.</em>, 1998, written for the Human Genome Project) are the common currency of all three: Q = −10 log₁₀ P, so <strong>Q20 is one error in 100</strong> and <strong>Q30 is one in 1000</strong>. Converting between a score and a probability should be automatic by the end of this session.</p>
+</section>
+</section>
+<section id="sec-b1-variants" class="level2" data-number="B.7">
+<h2 data-number="B.7" class="anchored" data-anchor-id="sec-b1-variants"><span class="header-section-number">B.7</span> Calling a variant</h2>
+<p>With reads mapped, the pipeline is five steps:</p>
+<ol type="1">
+<li>filter the reads;</li>
+<li>align them to the reference;</li>
+<li>at each position, estimate the probability of each genotype from the base calls, their quality scores and the allele counts;</li>
+<li>filter the called variants;</li>
+<li>annotate what they might do.</li>
+</ol>
+<p>Step 3 is the statistics of Session 1 in its natural habitat. For genotype <em>G</em> and data <em>D</em>, Bayes gives</p>
+<p><span class="math display">\[P(G \mid D) = \frac{P(D \mid G)\,P(G)}{\sum_i P(D \mid G_i)\,P(G_i)}\]</span></p>
+<p>and the call is usually the most probable genotype. The <strong>prior</strong> P(G) comes from population allele frequencies, often under Hardy–Weinberg equilibrium; the <strong>likelihood</strong> P(D | G) comes from the per-base error model, which is where the Phred scores enter. With no errors it is a binomial: a heterozygote should give about half reference and half alternate reads.</p>
+<div id="fig-b1-pileup" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-b1-pileup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/genomes-b1-pileup.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-b1-pileup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;B.2: A pile-up at one position of a simulated diploid sample, 129 reads deep: 68 carry the reference base and 61 the alternate, which is the signature of a heterozygote. The genotype is called from these counts and their quality scores by Bayes’ theorem, in the notebook, and the same call is shown there collapsing to the wrong answer at six-read depth when the quality scores are not trusted.
+</figcaption>
+</figure>
+</div>
+<p>The error sources are the interesting part, because each one has a signature:</p>
+<ul>
+<li><strong>Strand bias</strong> — the variant is seen on reads from one strand only.</li>
+<li><strong>PCR duplication</strong> — one early amplification error, copied, looks like many independent observations of the same variant.</li>
+<li><strong>Mapping error</strong> — reads from a repeat elsewhere, piled on the wrong locus.</li>
+<li><strong>Depth</strong> — more reads help, and cost money; this is the whole economics of the field.</li>
+</ul>
+<p>And the discipline from <a href="#sec-b1-archives" class="quarto-xref"><span>Section B.2</span></a> returns in its most expensive form: a variant is a difference <em>from a particular assembly</em>. <code>chr1:1,000,000 G&gt;A</code> in hg19 and in hg38 are different places in the genome. A variant quoted without its assembly is not a result.</p>
+</section>
+<section id="sec-b1-assays" class="level2" data-number="B.8">
+<h2 data-number="B.8" class="anchored" data-anchor-id="sec-b1-assays"><span class="header-section-number">B.8</span> What the newer assays measure</h2>
+<p>A short survey, so that an experiment met in a later session or in the capstone is recognisable. In each case the question to ask is <em>what was actually counted?</em></p>
+<p><strong>RNA-seq</strong> counts transcript fragments, not genes, and gives a snapshot of one tissue at one moment. The workflow matters because it shapes the data: ribosomal RNA is <strong>over 90%</strong> of the RNA in a cell and has to be removed, usually by selecting poly(A) tails — which discards non-polyadenylated RNAs and biases coverage towards the 3′ end. Bulk RNA-seq averages over whatever cell types were in the tube, so a change in expression and a change in cell composition look identical.</p>
+<p><strong>Single-cell sequencing</strong> asks the same question per cell. The material is tiny — picograms — so it must be amplified heavily, and amplification is uneven: whole-genome amplification by MDA reaches under 80% of the genome with a high rate of allele dropout, and the transcriptomic version loses transcripts the same way. Droplet methods tag each cell with a barcode and each original molecule with a <strong>UMI</strong>, so that amplification can be divided back out. A zero in a single-cell matrix means “not detected”, which is not the same as “not expressed”.</p>
+<p><strong>Spatial transcriptomics</strong> keeps the coordinates. Imaging-based methods such as MERFISH label transcripts with combinatorial barcodes read over several hybridisation rounds; capture-based methods such as Visium lay the tissue on an array of barcoded spots. The trade is resolution against breadth: an array spot may hold several cells, while an imaging method with single-molecule resolution covers fewer genes.</p>
+</section>
+<section id="the-course-notebook" class="level2" data-number="B.9">
+<h2 data-number="B.9" class="anchored" data-anchor-id="the-course-notebook"><span class="header-section-number">B.9</span> The course notebook</h2>
+<p><a href="notebooks/genomes-b1-in-code.ipynb"><code>notebooks/genomes-b1-in-code.ipynb</code></a> — <strong>built and executed</strong>; it runs everything above: the sequencing cost curve redrawn from public data; a de Bruijn assembler in about forty lines, first on a clean sequence and then with a planted repeat; N50 computed on the result, including the trick of improving it by deleting contigs; a Burrows–Wheeler transform and its inversion on a short string; a handful of reads mapped to a small reference, piled up and called by hand before a tool does it; and the Phred conversions.</p>
+</section>
+<section id="check-your-understanding" class="level2" data-number="B.10">
+<h2 data-number="B.10" class="anchored" data-anchor-id="check-your-understanding"><span class="header-section-number">B.10</span> Check your understanding</h2>
+<div id="genomes-b1-quiz"></div>
+<script>
+renderQuiz("genomes-b1-quiz", [
+  {
+    question: "An assembly of a bacterial genome has a 12 kb perfect repeat. The reads are 150 bp Illumina pairs. What will the assembler do?",
+    choices: [
+      "Collapse the two copies and break the assembly there, because no read spans the repeat",
+      "Resolve it correctly if coverage is high enough",
+      "Resolve it correctly, because paired ends always span repeats",
+      "Report the repeat as a variant"
+    ],
+    correctIndex: 0,
+    explanation: "A perfect repeat longer than the read length cannot be resolved: the k-mers are identical, so the graph has no information about which exit belongs to which copy. Depth does not help; read length does."
+  },
+  {
+    question: "Two assemblies of the same genome: A has N50 = 40 kb, B has N50 = 65 kb. What follows?",
+    choices: [
+      "Nothing yet — N50 depends on total assembly length, and B's may simply be shorter or have had short contigs dropped",
+      "B is the better assembly",
+      "B has fewer errors than A",
+      "B used longer reads"
+    ],
+    correctIndex: 0,
+    explanation: "N50 is measured against the assembly's own length, so removing short contigs can raise it. NG50, against the estimated genome size, is the comparable statistic."
+  },
+  {
+    question: "A base has a Phred quality of 20. What is the probability that the base call is wrong?",
+    choices: ["1 in 100", "1 in 20", "1 in 1000", "1 in 10,000"],
+    correctIndex: 0,
+    explanation: "Q = -10 log10 P, so P = 10^(-Q/10). Q20 is 1 in 100; Q30 is 1 in 1000."
+  },
+  {
+    question: "A clinical report lists a variant as chr7:117,199,646 G>A and does not name an assembly. Why is that a problem?",
+    choices: [
+      "Coordinates are defined by an assembly, and the same position is a different base in hg19, hg38 and T2T-CHM13",
+      "It is not a problem; chromosome coordinates are absolute",
+      "Because G>A substitutions are always ambiguous",
+      "Because clinical variants must be given as rs numbers"
+    ],
+    correctIndex: 0,
+    explanation: "An assembly is a model with a version. Coordinates only mean something relative to one, which is the same discipline as a record version in Session 3."
+  },
+  {
+    question: "Why does mapping reads to a reference use an FM-index rather than dynamic programming against the whole genome?",
+    choices: [
+      "Backward search finds exact substrings in time proportional to the read length, independent of genome size",
+      "Dynamic programming cannot handle mismatches",
+      "The FM-index is more accurate",
+      "Because the genome does not fit in memory in any other form"
+    ],
+    correctIndex: 0,
+    explanation: "LF mapping steps through the BWT, so counting occurrences of a pattern of length p costs O(p). Dynamic programming against three billion bases, per read, for a hundred million reads, is not an option."
+  },
+  {
+    question: "In a single-cell RNA-seq matrix, a gene shows zero counts in a cell. What does that mean?",
+    choices: [
+      "Not detected — which may be absence, or may be dropout during amplification",
+      "The gene is not expressed in that cell",
+      "The cell was damaged",
+      "The gene is not in the reference"
+    ],
+    correctIndex: 0,
+    explanation: "Tiny inputs need heavy amplification, which loses molecules unevenly. A zero is a measurement, not a biological statement."
+  }
+]);
+</script>
+</section>
+<section id="the-lab" class="level2" data-number="B.11">
+<h2 data-number="B.11" class="anchored" data-anchor-id="the-lab"><span class="header-section-number">B.11</span> The lab</h2>
+<p>Three hours, through <a href="notebooks/genomes-b1-lab.ipynb"><code>notebooks/genomes-b1-lab.ipynb</code></a> — minimal, four tasks — with every answer fetched or computed rather than clicked:</p>
+<ol type="1">
+<li><strong>Assemble.</strong> Build the de Bruijn graph of a short sequence and recover it; then plant a repeat longer than the read length and report what the assembly becomes. Report contig count and N50 both times, and then raise the N50 by deleting contigs.</li>
+<li><strong>Map and call.</strong> Map a small read set to a small reference, inspect the pile-up at one position, and call the genotype by hand from the base counts and their Phred scores before letting a caller do it. Explain any disagreement.</li>
+<li><strong>Versions.</strong> Fetch the same gene’s coordinates from two assemblies through the UCSC API and explain the difference.</li>
+<li><strong>Record.</strong> Every accession, assembly and annotation release used, with versions.</li>
+</ol>
+</section>
+<section id="whats-next" class="level2" data-number="B.12">
+<h2 data-number="B.12" class="anchored" data-anchor-id="whats-next"><span class="header-section-number">B.12</span> What’s next</h2>
+<p>Part two takes the assembled genome and asks what is in it: how genomes differ across the tree of life, how the genes are found, and what our own genome has said about where we came from. Session 4’s alignment algorithm is the one underneath both the assembler and the mapper.</p>
+<!--
+OPEN CHECKS before teaching. None of these is in the text above as a fact:
+  * T2T-CHM13: how many new bases, which regions, which technologies, how many new genes.
+    Wikipedia's telomere-to-telomere URL redirects to Whole genome sequencing and gives
+    no numbers. Use Nurk et al., Science 2022, directly.
+  * AUGUSTUS and SpliceAI: both Wikipedia pages 404. Cite the primary papers instead
+    (Stanke & Waack 2003; Jaganathan et al., Cell 2019) -- part two needs these.
+  * BWA and Bowtie: years, authors and the 1.3 GB human index figure came from a page
+    summary rather than verbatim text. Check against Li & Durbin 2009 and Langmead 2009.
+  * Illumina read lengths: the Illumina page says "around 90 bp" for HiSeq, which
+    contradicts the platform tables elsewhere. The text above says "150 bases or so",
+    which needs a current citation, not a 2014 table.
+  * Nanopore speed: the page gives both ~450 nt/s and "1 to 5 us per base", which are
+    inconsistent. The text above avoids the number.
+  * The sequencing cost figures ($1000 genome 2014/2017, $200 claim 2023) are vendor
+    claims reported by Wikipedia. Attribute them as claims or drop them.
+FIGURES: the repeat-vs-k plot and the pile-up are drawn by the notebook (figs/). Still
+to draw: chain termination, the de Bruijn construction itself (nodes, edges, the walk),
+and the cost curve from public data.
+
+LICENCE OF THE FIGURES. Decided 16 November 2026, after the book gained its
+"except where otherwise noted" carve-out. That carve-out covers a figure we are
+allowed to show and have credited; it does not make a figure we may not use
+usable. These three are in Arne's own deck and may NOT be copied into a chapter:
+
+  * Kidd 1999, marked (c) Yale.
+  * The Neanderthal ancestry-segment figures from Green et al. 2010, Science.
+  * The sequencing cost curve, Hayden 2013, Nature.
+
+The deck is his and there is no licence question about the lecture; these three
+figures inside it are other people's. Redraw each from public numbers instead:
+the cost curve is the easy one, because NHGRI publishes the underlying
+sequencing-cost data, so our own plot is an afternoon's work and is better
+anyway, being current. For the other two, use the published coordinates or
+percentages and draw our own, or drop the figure. Screenshots of database
+websites are a different and milder case -- see book/index.qmd -- but an
+abstract inside a screenshot belongs to its publisher, not to NCBI, so crop
+above it.
+-->
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../references.html" class="pagination-link" aria-label="References">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">References</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../extra/session-genomes-B2.html" class="pagination-link" aria-label="Genomes B2: What a genome contains">
+        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Found an error or something unclear? <a href="https://bioinfo.se/internal/kb8029-feedback/">Send feedback</a> (university login), open an <a href="https://github.com/ElofssonLab/kb8029-book/issues">issue on GitHub</a>, or email arne@bioinfo.se with the subject “KB8029 feedback”. The course is open access, and your feedback improves it.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>
+// Keep the browser tab title consistent with the displayed session title.
+document.title = document.title.replace(/^\d+(?:\.\d+)*\s+(?=Session\s+\d+\b)/i, "");
+
+// Group each session's textbook and notebook beneath one unlinked title.
+const sidebar = document.querySelector("#quarto-sidebar");
+const sidebarLinks = [...(sidebar?.querySelectorAll(".sidebar-item-container > a.sidebar-link") || [])];
+const notebooks = new Map();
+for (const link of sidebarLinks) {
+  const match = link.getAttribute("href")?.match(/(?:^|\/)notebooks\/session(\d+)[^/]*\.html(?:[?#]|$)/);
+  if (match) notebooks.set(Number(match[1]), link);
+}
+for (const textbook of sidebarLinks) {
+  const match = textbook.getAttribute("href")?.match(/(?:^|\/)session(\d+)\.html(?:[?#]|$)/);
+  if (!match) continue;
+  const number = Number(match[1]);
+  const container = textbook.parentElement;
+  const title = document.createElement("span");
+  title.className = "sidebar-item-text menu-text sidebar-session-title";
+  title.id = `sidebar-session-${number}`;
+  title.textContent = (textbook.querySelector(".chapter-title") || textbook.querySelector(".menu-text")).textContent.trim();
+  const links = document.createElement("div");
+  links.className = "sidebar-session-links";
+  links.setAttribute("role", "group");
+  links.setAttribute("aria-labelledby", title.id);
+  container.classList.add("sidebar-session");
+  container.prepend(title);
+  for (const [link, label] of [[textbook, "textbook"], [notebooks.get(number), "notebook"]]) {
+    if (!link) continue;
+    const oldItem = link.closest("li.sidebar-item");
+    const icon = document.createElement("i");
+    icon.className = label === "textbook" ? "bi bi-book" : "bi bi-journal-code";
+    icon.setAttribute("aria-hidden", "true");
+    const resourceLabel = document.createElement("span");
+    resourceLabel.className = "sidebar-resource-label";
+    resourceLabel.textContent = label;
+    link.replaceChildren(icon, resourceLabel);
+    link.setAttribute("aria-label", `Session ${number} ${label}`);
+    if (link.classList.contains("active")) link.setAttribute("aria-current", "page");
+    links.append(link);
+    if (label === "notebook") oldItem.remove();
+  }
+  container.append(links);
+}
+
+// Emphasise the leading labels in the book navigation.
+for (const menu of document.querySelectorAll("#quarto-sidebar .menu-text")) {
+  const title = menu.querySelector(".chapter-title") || menu;
+  const text = title.firstChild;
+  if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+  const prefix = text.textContent.match(/^(Session\s*\d+\s*[:—–-]|Setup\s*:|Capstone Project\s*:)/i);
+  if (!prefix) continue;
+  const label = document.createElement("strong");
+  label.className = "sidebar-label";
+  label.textContent = prefix[0];
+  text.splitText(prefix[0].length);
+  title.replaceChild(label, text);
+  for (const child of [...menu.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) child.remove();
+  }
+}
+
+// Keep the menu at the clicked position across textbook/notebook pages.
+if (sidebar) {
+  const scrollKey = "kb8029-sidebar-position";
+  const currentPage = new URL(window.location.href);
+  currentPage.hash = "";
+  let savedTop = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
+    if (saved?.destination === currentPage.href && Number.isFinite(saved.top) && saved.top >= 0) {
+      savedTop = saved.top;
+      sessionStorage.removeItem(scrollKey);
+    }
+  } catch (_) {
+    // Navigation still works when browser storage is unavailable.
+  }
+
+  sidebar.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a.sidebar-link");
+    if (!link || !sidebar.contains(link) || link.hasAttribute("download")) return;
+    const target = link.getAttribute("target");
+    if (target && target.toLowerCase() !== "_self") return;
+    const destination = new URL(link.href);
+    if (destination.origin !== currentPage.origin) return;
+    const hash = destination.hash;
+    destination.hash = "";
+    if (hash && destination.href === currentPage.href) return;
+    try {
+      sessionStorage.setItem(scrollKey, JSON.stringify({ destination: destination.href, top: sidebar.scrollTop }));
+    } catch (_) {}
+  });
+
+  if (savedTop !== null) {
+    let restorePending = true;
+    const restorePosition = () => {
+      if (restorePending && sidebar.clientHeight > 0) sidebar.scrollTop = savedTop;
+    };
+    // Quarto also scrolls its active item after layout; restore after it.
+    const restoreAfterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restorePosition));
+    restorePosition();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", restoreAfterLayout, { once: true });
+    } else {
+      restoreAfterLayout();
+    }
+    window.addEventListener("load", restoreAfterLayout, { once: true });
+    sidebar.addEventListener("shown.bs.collapse", restoreAfterLayout);
+    document.fonts?.ready.then(restoreAfterLayout);
+    // Late font/image loading must not undo the reader's own scrolling.
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      sidebar.addEventListener(event, () => { restorePending = false; }, { once: true, passive: true });
+    }
+  }
+}
+</script>
+
+
+
+
+</body></html>
