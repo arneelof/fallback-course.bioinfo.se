@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Session 4 — Live quiz answer key</title>
+<style>
+  body { font: 1rem/1.55 system-ui, sans-serif; max-width: 1080px; margin: 2.5rem auto; padding: 0 1.25rem; color: #1b1f2a; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin-bottom: 0.25rem; }
+  .subtitle { color: #5c6572; margin-top: 0; }
+  a { color: #216686; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.25rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 0.5rem; }
+  th, td { padding: 0.65rem 0.8rem; border-bottom: 1px solid #e0e3e8; text-align: left; vertical-align: top; }
+  thead th { background: #f3f4f6; }
+  @media print { body { max-width: none; margin: 0; font-size: 10pt; } .table-wrap { overflow: visible; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="Teacher resources"><a href="index.html#session04">Session 4 teacher resources</a> · <a href="../session04.html">Student reading</a></nav>
+<h1>Session 4 live quiz answer key</h1>
+<p class="subtitle">2027 review · Ten quick checks</p>
+<p>Open <strong>Session 4: Sequence Alignment (2027 review)</strong> in Quizbinf. Run each question once in the final ten minutes. Show the class results and use the explanations below for votes that split. <a href="live-quiz/session04.md" download>Download the Quizbinf source</a>.</p>
+<div class="table-wrap">
+<table>
+<caption>Answers and teaching explanations</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Explanation</th><th scope="col">Learning goal</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Globin relationships</th><td><strong>C</strong> · Paralogs separated by the earlier duplication</td><td>The duplication separates the α- and β-globin lineages. A later speciation can place the paralogs in different species.</td><td>1</td></tr>
+<tr><th scope="row">2. Global and local alignment</th><td><strong>A</strong> · Local alignment, which can leave the flanks outside the aligned region</td><td>Smith–Waterman can start and stop within the sequences. Needleman–Wunsch accounts for both input sequences from end to end.</td><td>1</td></tr>
+<tr><th scope="row">3. A traceback predecessor</th><td><strong>D</strong> · Diagonal, giving 7</td><td>Compare 5 + 2 = 7, 8 − 2 = 6, and 4 − 2 = 2. The winning predecessor is the diagonal.</td><td>1</td></tr>
+<tr><th scope="row">4. Affine gaps</th><td><strong>B</strong> · −10 and −16</td><td>The four-residue gap pays one opening and three extensions (−7 − 3 = −10). The two separate gaps each score −7 − 1 = −8, for a total of −16.</td><td>2</td></tr>
+<tr><th scope="row">5. PAM and BLOSUM numbering</th><td><strong>A</strong> · A higher PAM number and a lower BLOSUM number</td><td>Higher PAM numbers represent greater evolutionary distance. Lower BLOSUM numbers use a lower identity cutoff when clustering sequences in the blocks.</td><td>2</td></tr>
+<tr><th scope="row">6. Log-odds in bits</th><td><strong>D</strong> · +2 bits</td><td>The observed-to-expected ratio is 12/3 = 4. Its base-2 logarithm is +2 bits. The positive sign reflects enrichment relative to the background.</td><td>2</td></tr>
+<tr><th scope="row">7. The shuffle tail</th><td><strong>C</strong> · The fraction of shuffled alignments at least as high-scoring as the observed one</td><td>The empirical upper-tail fraction is 3% under this shuffle procedure and scoring rule. It includes scores tied with the observed one.</td><td>2</td></tr>
+<tr><th scope="row">8. Using the guide tree</th><td><strong>B</strong> · Align A with B and C with D, then join the two aligned groups</td><td>A progressive algorithm follows the joins in the guide tree. The tree orders the construction of the alignment.</td><td>3</td></tr>
+<tr><th scope="row">9. Iterative refinement</th><td><strong>A</strong> · Keep the new alignment and use it for the next trial</td><td>In the refinement rule used in class, an improving trial becomes the current alignment for the next split and rejoin.</td><td>3</td></tr>
+<tr><th scope="row">10. Entropy and stack height</th><td><strong>B</strong> · The all-K stack, because its entropy is zero</td><td>Under a uniform protein background, stack height equals log₂ 20 minus the column entropy. A single observed residue type has zero entropy; the mixed column has positive entropy.</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Learning goals in the student reading: <a href="../session04.html#sec-s04-dp">1 · Align two sequences</a>, <a href="../session04.html#sec-s04-matrices">2 · Explain scoring choices and significance</a>, and <a href="../session04.html#multiple-sequence-alignment">3 · Build and interpret a multiple alignment</a>.</p>
+</body>
+</html>

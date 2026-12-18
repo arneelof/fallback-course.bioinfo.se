@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Session 5 — Live quiz answer key</title>
+<style>
+  body { font: 1rem/1.55 system-ui, sans-serif; max-width: 1080px; margin: 2.5rem auto; padding: 0 1.25rem; color: #1b1f2a; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin-bottom: 0.25rem; }
+  .subtitle { color: #5c6572; margin-top: 0; }
+  a { color: #216686; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.25rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 0.5rem; }
+  th, td { padding: 0.65rem 0.8rem; border-bottom: 1px solid #e0e3e8; text-align: left; vertical-align: top; }
+  thead th { background: #f3f4f6; }
+  @media print { body { max-width: none; margin: 0; font-size: 10pt; } .table-wrap { overflow: visible; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="Teacher resources"><a href="index.html#session05">Session 5 teacher resources</a> · <a href="../session05.html">Student reading</a></nav>
+<h1>Session 5 live quiz answer key</h1>
+<p class="subtitle">2027 review · Ten quick checks</p>
+<p>Open <strong>Session 5: Advanced Database Search and Profile Methods (2027 review)</strong> in Quizbinf. Run each question once in the final ten minutes. Show the class results and use the explanations below when votes split. <a href="live-quiz/session05.md" download>Download the Quizbinf source</a>.</p>
+<div class="table-wrap">
+<table>
+<caption>Answers and teaching explanations</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Explanation</th><th scope="col">Learning goal</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Two-hit BLAST</th><td><strong>C</strong> · (15, 21)</td><td>The offset is 14 − 8 = 6. At (15, 21) the offset is also 6, and the starts are seven residues apart. The pair at (10, 16) overlaps the first word. The other choices change the offset or exceed the window.</td><td>1</td></tr>
+<tr><th scope="row">2. Interpreting an E-value</th><td><strong>A</strong> · We expect two chance alignments at least this good in a search of this size</td><td>An E-value is an expected count. A repeat search against unrelated sequences might produce zero, one, two or more such alignments. A count can exceed one.</td><td>1</td></tr>
+<tr><th scope="row">3. Reusing an index</th><td><strong>D</strong> · Which targets contain the word and where it occurs</td><td>The index records word locations in the target sequences. Each new query can look up these locations directly. The search still has to score the candidates.</td><td>1</td></tr>
+<tr><th scope="row">4. PSI-BLAST iterations</th><td><strong>B</strong> · A PSSM built from the aligned regions of included hits</td><td>Included matches reveal which amino acids the family favours at each query position. Together, several moderate matches to these preferences can bring a distant relative into view.</td><td>2</td></tr>
+<tr><th scope="row">5. Background frequencies</th><td><strong>B</strong> · W, because its frequency is four times its background frequency</td><td>For A the ratio is 12/6 = 2, worth +1 bit. For W it is 8/2 = 4, worth +2 bits. The log-odds score measures enrichment as a ratio.</td><td>2</td></tr>
+<tr><th scope="row">6. Pseudocounts</th><td><strong>D</strong> · A finite score at this position</td><td>The adjusted frequency is positive, so its logarithm is finite. The sign of the log-odds score still depends on how the adjusted frequency compares with the background.</td><td>2</td></tr>
+<tr><th scope="row">7. Reading a path</th><td><strong>C</strong> · Four</td><td>Each Match visit emits one residue and each visit to the Insert state emits another. The two Match visits and two Insert visits give four residues. Delete, Begin and End are silent.</td><td>3</td></tr>
+<tr><th scope="row">8. Emissions and transitions</th><td><strong>A</strong> · 4/6</td><td>All six visits to M₄ contribute to its emission counts. Four emit G, giving 4/6. The separate fraction 3/6 estimates the transition probability from M₄ to M₅.</td><td>3</td></tr>
+<tr><th scope="row">9. Viterbi and traceback</th><td><strong>D</strong> · 0.06, the larger probability</td><td>Both paths have the same options from this cell onwards. The better path can use any continuation available to the other, so Viterbi keeps 0.06 and records its predecessor for traceback.</td><td>3</td></tr>
+<tr><th scope="row">10. Beyond profiles</th><td><strong>A</strong> · A three-way interaction among sites 8, 32 and 60</td><td>Site 32 changes how two other sites interact. A sum of independent position scores cannot capture this effect. In a standard profile HMM, each emitting state has a fixed residue distribution.</td><td>2, 3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Revisit each learning goal in the student reading. See <a href="../session05.html#sec-s05-scaling">1 · database search and significance</a>, <a href="../session05.html#from-one-sequence-to-many-psi-blast-and-the-pssm">2 · PSSMs and PSI-BLAST</a>, and <a href="../session05.html#sec-s05-hmm">3 · profile HMMs and Viterbi</a>. Question 10 brings goals 2 and 3 together in <a href="../session05.html#what-neither-a-pssm-nor-a-profile-hmm-can-represent">Beyond PSSMs and HMMs</a>.</p>
+</body>
+</html>

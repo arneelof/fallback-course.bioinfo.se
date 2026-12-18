@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>11&nbsp; Session 6: Protein Structure – Bioinformatics &amp; Deep Learning — Course Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./notebooks/session06-protein-structure-in-code.html" rel="next">
+<link href="./notebooks/session05-blast-and-profiles-in-code.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-343830dee7e81009abd9657442190b55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="js/quiz-widget.js?v=21a04112"></script>
+<script src="js/dp-matrix.js?v=c23a9cc4"></script>
+<script src="js/blast-search.js?v=73a2c07b"></script>
+<script src="js/hmm-viterbi.js?v=d6b77363"></script>
+<script src="js/playground-embed.js?v=1083b8dd"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="session-titles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./session06.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bioinformatics &amp; Deep Learning — Course Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="./KB8029-course-notes.pdf" title="All course pages as one PDF" class="quarto-navigation-tool px-1" aria-label="All course pages as one PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course-info.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Information &amp; Logistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Setup: VS Code, and Colab when you need a GPU</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session00.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 0: Introduction to the Course</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Session 1: Math Prerequisites</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session01-math-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Session 1 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Session 2: Working like a computational biologist in Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session02-working-in-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Session 2 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Session 3: Biological Databases</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session03-databases-in-code.html" class="sidebar-item-text sidebar-link" rel="noopener noreferrer" target="_blank">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Session 3 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Session 4: Sequence Alignment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session04-alignment-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Session 4 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session05-blast-and-profiles-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 5 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session06.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session06-protein-structure-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Session 6 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Session 7: Linear Models, Gradient Descent, the XOR Problem &amp; Secondary Structure Prediction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session07-gradient-descent-xor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Session 7 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Session 8: Machine Learning Foundations &amp; Practical PyTorch</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session08-ml-foundations-and-pytorch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Session 8 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Session 9: How a Neural Network Learns, and Why Training Fails</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session09-backprop-training-regularization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Session 9 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Session 10: CNNs, from ImageNet to Biology</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session10-cnns-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Session 10 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Session 11: Sequences, Language Models and SignalP</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session11-rnns-lstm-gru-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Session 11 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Session 12: AlphaFold and Generative Models of Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session12-alphafold-and-generative-models-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Session 12 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capstone Project: Secondary Structure Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra/session-genomes-B1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra/session-genomes-B2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals"><span class="header-section-number">11.1</span> Learning goals</a></li>
+  <li><a href="#sec-s06-atoms" id="toc-sec-s06-atoms" class="nav-link" data-scroll-target="#sec-s06-atoms"><span class="header-section-number">11.2</span> From atoms to structure</a>
+  <ul class="collapse">
+  <li><a href="#which-protein-is-bigger-read-the-small-print" id="toc-which-protein-is-bigger-read-the-small-print" class="nav-link" data-scroll-target="#which-protein-is-bigger-read-the-small-print"><span class="header-section-number">11.2.1</span> Five elements, twenty amino acids</a></li>
+  <li><a href="#what-the-backbone-can-and-cannot-do" id="toc-what-the-backbone-can-and-cannot-do" class="nav-link" data-scroll-target="#what-the-backbone-can-and-cannot-do"><span class="header-section-number">11.2.2</span> A backbone with two ways to turn</a></li>
+  <li><a href="#sec-s06-side-chains" id="toc-sec-s06-side-chains" class="nav-link" data-scroll-target="#sec-s06-side-chains"><span class="header-section-number">11.2.3</span> What did the skeleton leave out?</a></li>
+  <li><a href="#sec-s06-charge" id="toc-sec-s06-charge" class="nav-link" data-scroll-target="#sec-s06-charge"><span class="header-section-number">11.2.4</span> How can a neutral side chain carry charge?</a></li>
+  <li><a href="#does-the-sequence-determine-the-structure" id="toc-does-the-sequence-determine-the-structure" class="nav-link" data-scroll-target="#does-the-sequence-determine-the-structure"><span class="header-section-number">11.2.5</span> Water has a say in the fold</a></li>
+  <li><a href="#sec-s06-interactions" id="toc-sec-s06-interactions" class="nav-link" data-scroll-target="#sec-s06-interactions"><span class="header-section-number">11.2.6</span> Close enough, but how close?</a></li>
+  <li><a href="#sec-s06-atoms-reading" id="toc-sec-s06-atoms-reading" class="nav-link" data-scroll-target="#sec-s06-atoms-reading"><span class="header-section-number">11.2.7</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s06-levels" id="toc-sec-s06-levels" class="nav-link" data-scroll-target="#sec-s06-levels"><span class="header-section-number">11.3</span> Four levels of organization</a>
+  <ul class="collapse">
+  <li><a href="#sec-s06-primary" id="toc-sec-s06-primary" class="nav-link" data-scroll-target="#sec-s06-primary"><span class="header-section-number">11.3.1</span> Primary structure · Same ingredients, different order</a></li>
+  <li><a href="#sec-s06-helix" id="toc-sec-s06-helix" class="nav-link" data-scroll-target="#sec-s06-helix"><span class="header-section-number">11.3.2</span> Secondary structure · Why does ten pair with fourteen?</a></li>
+  <li><a href="#sec-s06-sheet" id="toc-sec-s06-sheet" class="nav-link" data-scroll-target="#sec-s06-sheet"><span class="header-section-number">11.3.3</span> Three arrows, how many chains?</a></li>
+  <li><a href="#sec-s06-tertiary" id="toc-sec-s06-tertiary" class="nav-link" data-scroll-target="#sec-s06-tertiary"><span class="header-section-number">11.3.4</span> Tertiary structure · Where did the rest of the chain go?</a></li>
+  <li><a href="#sec-s06-quaternary" id="toc-sec-s06-quaternary" class="nav-link" data-scroll-target="#sec-s06-quaternary"><span class="header-section-number">11.3.5</span> Quaternary structure · Can four penguins catch one fish?</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">11.3.6</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s06-compare" id="toc-sec-s06-compare" class="nav-link" data-scroll-target="#sec-s06-compare"><span class="header-section-number">11.4</span> Comparing proteins in 3D</a>
+  <ul class="collapse">
+  <li><a href="#sec-s06-structure-evidence" id="toc-sec-s06-structure-evidence" class="nav-link" data-scroll-target="#sec-s06-structure-evidence"><span class="header-section-number">11.4.1</span> Read the evidence behind the coordinates</a></li>
+  <li><a href="#sequence-alignment-versus-structure-alignment" id="toc-sequence-alignment-versus-structure-alignment" class="nav-link" data-scroll-target="#sequence-alignment-versus-structure-alignment"><span class="header-section-number">11.4.2</span> Sequence alignment versus structure alignment</a></li>
+  <li><a href="#measuring-structural-similarity-rmsd-and-tm-score" id="toc-measuring-structural-similarity-rmsd-and-tm-score" class="nav-link" data-scroll-target="#measuring-structural-similarity-rmsd-and-tm-score"><span class="header-section-number">11.4.3</span> Measuring structural similarity: RMSD and TM-score</a></li>
+  <li><a href="#sec-s06-superposition" id="toc-sec-s06-superposition" class="nav-link" data-scroll-target="#sec-s06-superposition"><span class="header-section-number">11.4.4</span> The arithmetic underneath</a></li>
+  <li><a href="#a-structure-as-a-matrix-distance-and-contact-maps" id="toc-a-structure-as-a-matrix-distance-and-contact-maps" class="nav-link" data-scroll-target="#a-structure-as-a-matrix-distance-and-contact-maps"><span class="header-section-number">11.4.5</span> Turn the protein into a map</a></li>
+  <li><a href="#dali-comparing-distance-maps" id="toc-dali-comparing-distance-maps" class="nav-link" data-scroll-target="#dali-comparing-distance-maps"><span class="header-section-number">11.4.6</span> DALI: comparing distance maps</a></li>
+  <li><a href="#foldseek-structure-search-at-sequence-search-speed" id="toc-foldseek-structure-search-at-sequence-search-speed" class="nav-link" data-scroll-target="#foldseek-structure-search-at-sequence-search-speed"><span class="header-section-number">11.4.7</span> Foldseek: structure search at sequence-search speed</a></li>
+  <li><a href="#further-reading-1" id="toc-further-reading-1" class="nav-link" data-scroll-target="#further-reading-1"><span class="header-section-number">11.4.8</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s06-states" id="toc-sec-s06-states" class="nav-link" data-scroll-target="#sec-s06-states"><span class="header-section-number">11.5</span> Domains, complexes and conformational states</a>
+  <ul class="collapse">
+  <li><a href="#structural-domains" id="toc-structural-domains" class="nav-link" data-scroll-target="#structural-domains"><span class="header-section-number">11.5.1</span> Structural domains</a></li>
+  <li><a href="#quaternary-structure-interfaces-and-ligands" id="toc-quaternary-structure-interfaces-and-ligands" class="nav-link" data-scroll-target="#quaternary-structure-interfaces-and-ligands"><span class="header-section-number">11.5.2</span> Quaternary structure, interfaces and ligands</a></li>
+  <li><a href="#predicting-a-complex-docking" id="toc-predicting-a-complex-docking" class="nav-link" data-scroll-target="#predicting-a-complex-docking"><span class="header-section-number">11.5.3</span> Predicting a complex: docking</a></li>
+  <li><a href="#judging-a-predicted-complex" id="toc-judging-a-predicted-complex" class="nav-link" data-scroll-target="#judging-a-predicted-complex"><span class="header-section-number">11.5.4</span> Judging a predicted complex</a></li>
+  <li><a href="#one-protein-more-than-one-structure-haemoglobin-t-and-r" id="toc-one-protein-more-than-one-structure-haemoglobin-t-and-r" class="nav-link" data-scroll-target="#one-protein-more-than-one-structure-haemoglobin-t-and-r"><span class="header-section-number">11.5.5</span> One protein, more than one structure: haemoglobin T and R</a></li>
+  <li><a href="#further-reading-2" id="toc-further-reading-2" class="nav-link" data-scroll-target="#further-reading-2"><span class="header-section-number">11.5.6</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s06-predict" id="toc-sec-s06-predict" class="nav-link" data-scroll-target="#sec-s06-predict"><span class="header-section-number">11.6</span> From structure back to sequence prediction</a>
+  <ul class="collapse">
+  <li><a href="#secondary-structure-as-a-prediction-target" id="toc-secondary-structure-as-a-prediction-target" class="nav-link" data-scroll-target="#secondary-structure-as-a-prediction-target"><span class="header-section-number">11.6.1</span> Secondary structure as a prediction target</a></li>
+  <li><a href="#predicting-the-whole-fold" id="toc-predicting-the-whole-fold" class="nav-link" data-scroll-target="#predicting-the-whole-fold"><span class="header-section-number">11.6.2</span> Predicting the whole fold</a></li>
+  <li><a href="#further-reading-3" id="toc-further-reading-3" class="nav-link" data-scroll-target="#further-reading-3"><span class="header-section-number">11.6.3</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#the-course-notebook" id="toc-the-course-notebook" class="nav-link" data-scroll-target="#the-course-notebook"><span class="header-section-number">11.7</span> The course notebook</a></li>
+  <li><a href="#check-your-understanding" id="toc-check-your-understanding" class="nav-link" data-scroll-target="#check-your-understanding"><span class="header-section-number">11.8</span> Check your understanding</a></li>
+  <li><a href="#the-lab" id="toc-the-lab" class="nav-link" data-scroll-target="#the-lab"><span class="header-section-number">11.9</span> The lab</a>
+  <ul class="collapse">
+  <li><a href="#submitting-this-lab" id="toc-submitting-this-lab" class="nav-link" data-scroll-target="#submitting-this-lab"><span class="header-section-number">11.9.1</span> Submitting this lab</a></li>
+  </ul></li>
+  <li><a href="#whats-next" id="toc-whats-next" class="nav-link" data-scroll-target="#whats-next"><span class="header-section-number">11.10</span> What’s next</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Notebook:</strong> <a href="notebooks/session06-protein-structure-in-code.html" target="_blank">Session 6 — Protein Structure in code</a> — the code behind this page. <a href="./notebooks/session06-protein-structure-in-code.ipynb" download="">Download it</a> to run it yourself.</p>
+<!-- video-links: generated by tools/builders/make_video_links.py -->
+<p><strong>Lecture video:</strong> the slides read aloud, with captions — <a href="watch.html?v=session06-video-part1" target="_blank">block 1</a> (32 min) · <a href="watch.html?v=session06-video-part2" target="_blank">block 2</a> (17 min) · <a href="watch.html?v=session06-video-part3" target="_blank">block 3</a> (22 min). <!-- /video-links --></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Sources and figure provenance
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Sections 6.2 and 6.3 follow Petras Kundrotas’s March 2027 KB8029 lecture <em>Protein Structure</em>, slides 3–24. The molecular views were rendered for the book from <a href="https://www.rcsb.org/structure/1YKF">1YKF</a>, <a href="https://www.rcsb.org/structure/2G4M">2G4M</a> and <a href="https://www.rcsb.org/structure/2HHB">2HHB</a>. Hydrogens shown in the molecular views were added by modelling. The backbone, serine and hydration diagrams are original schematics. The optional PyMOL views use the coordinates bundled with the Session 6 lab. The penguins and the whispering beads are AI-generated illustrations for this chapter.</p>
+<p>The remainder of the chapter draws on the February 2026 lecture and on Wikipedia’s articles on <a href="https://en.wikipedia.org/wiki/Protein_structure">Protein structure</a>, <a href="https://en.wikipedia.org/wiki/Alpha_helix">Alpha helix</a>, <a href="https://en.wikipedia.org/wiki/Beta_sheet">Beta sheet</a>, <a href="https://en.wikipedia.org/wiki/Anfinsen%27s_dogma">Anfinsen’s dogma</a>, <a href="https://en.wikipedia.org/wiki/Homology_modeling">Homology modeling</a>, <a href="https://en.wikipedia.org/wiki/Threading_(protein_sequence)">Threading (protein sequence)</a>, <a href="https://en.wikipedia.org/wiki/Root-mean-square_deviation_of_atomic_positions">Root-mean-square deviation of atomic positions</a>, <a href="https://en.wikipedia.org/wiki/Template_modeling_score">Template modeling score</a>, <a href="https://en.wikipedia.org/wiki/CASP">CASP</a> — CC BY-SA 4.0; RCSB <a href="https://pdb101.rcsb.org/">PDB-101</a> — CC BY 4.0; Baldwin &amp; Chothia (1979), “Haemoglobin: the structural changes related to ligand binding and its allosteric mechanism,” <em>Journal of Molecular Biology</em> 129:175-220 (<a href="https://pubmed.ncbi.nlm.nih.gov/39173/">PubMed</a>). Structural-classification and structural-alignment sources: Murzin, Brenner, Hubbard &amp; Chothia (1995), “SCOP: a structural classification of proteins database for the investigation of sequences and structures,” <em>J. Mol. Biol.</em> 247:536-540 (<a href="https://pubmed.ncbi.nlm.nih.gov/7723011/">PubMed</a>); Orengo, Michie, Jones, Jones, Swindells &amp; Thornton (1997), “CATH — a hierarchic classification of protein domain structures,” <em>Structure</em> 5:1093-1108 (<a href="https://pubmed.ncbi.nlm.nih.gov/9309224/">PubMed</a>); Cheng, Schaeffer, Liao et al.&nbsp;(2014), “ECOD: an evolutionary classification of protein domains,” <em>PLoS Computational Biology</em> 10:e1003926 (<a href="https://pubmed.ncbi.nlm.nih.gov/25474468/">PubMed</a>); Lau, Bordin, Kandathil et al.&nbsp;(2024), “Exploring structural diversity across the protein universe with The Encyclopedia of Domains,” <em>Science</em> 386:eadq4946 (<a href="https://pubmed.ncbi.nlm.nih.gov/39480926/">PubMed</a>); Holm &amp; Sander (1993), “Protein structure comparison by alignment of distance matrices” (DALI), <em>J. Mol. Biol.</em> 233:123-138 (<a href="https://pubmed.ncbi.nlm.nih.gov/8377180/">PubMed</a>); Zhang &amp; Skolnick (2005), “TM-align: a protein structure alignment algorithm based on the TM-score,” <em>Nucleic Acids Research</em> 33:2302-2309 (<a href="https://pubmed.ncbi.nlm.nih.gov/15849316/">PubMed</a>); van Kempen, Kim, Tumescheit, Mirdita, Lee, Gilchrist, Söding &amp; Steinegger (2024), “Fast and accurate protein structure search with Foldseek,” <em>Nature Biotechnology</em> 42:243-246 (<a href="https://pubmed.ncbi.nlm.nih.gov/37156916/">PubMed</a>) — CC BY 4.0 (Foldseek paper). Two of the crystal structures used below and in the notebook, PDB entries <a href="https://www.rcsb.org/structure/2HHB">2HHB</a> (deoxy hemoglobin) and <a href="https://www.rcsb.org/structure/1HHO">1HHO</a> (oxy hemoglobin), were fetched live from the PDB archive — structure coordinate data is <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> (public domain), as is a third real structure used below, <a href="https://www.rcsb.org/structure/1EMA">1EMA</a> (green fluorescent protein), as are <a href="https://www.rcsb.org/structure/3RGK">3RGK</a> (human myoglobin, a K45R variant), <a href="https://www.rcsb.org/structure/1OJ6">1OJ6</a> (human neuroglobin) and <a href="https://www.rcsb.org/structure/1IDR">1IDR</a> (<em>M. tuberculosis</em> truncated hemoglobin N). The globin calculations, distance maps and structural comparisons in the course notebook and the figures derived from them use <a href="https://biopython.org/">Biopython</a>, open-source <a href="https://pymol.org/">PyMOL</a>, TM-align through <a href="https://pypi.org/project/tmtools/">tmtools</a>, and <a href="https://github.com/steineggerlab/foldseek">Foldseek</a>. The CATH and Pfam classifications come from PDBe and InterPro.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Tense and relaxed
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<blockquote class="blockquote">
+<p>Haemoglobin walks into a bar. The bartender says: “You look tense.”</p>
+<p>Haemoglobin: “Give me some oxygen and I’ll relax.”</p>
+</blockquote>
+</div>
+</div>
+<section id="learning-goals" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="learning-goals"><span class="header-section-number">11.1</span> Learning goals</h2>
+<p>Throughout Sessions 3–5, we have looked at proteins mainly as sequences of amino acids. We have learned how to retrieve these sequences from databases, align them, search for their relatives and construct profiles describing protein families.</p>
+<p>At the end of Session 5, we asked how amino acids far apart in a sequence could influence each other. Consider human β-globin, our familiar example. Walk along the chain from threonine 12 to leucine 75 and you take <strong>63 steps</strong>. Yet in the folded protein, their α-carbon (Cα) atoms are <strong>less than 8 Å apart</strong>. How do these two residues become neighbours in space?</p>
+<div id="fig-s06-whisper" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Two cartoon beads labelled 12 and 75 whisper to each other where a long string doubles back on itself.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-whisper-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-whisper.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;11.1: “I could have sent a message along the chain, but it was quicker to whisper.” The numbers mark positions in β-globin. The drawing is schematic."><img src="figs/session06-whisper.webp" class="img-fluid figure-img" style="width:72.0%" alt="Two cartoon beads labelled 12 and 75 whisper to each other where a long string doubles back on itself."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-whisper-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.1: “I could have sent a message along the chain, but it was quicker to whisper.” The numbers mark positions in β-globin. The drawing is schematic.
+</figcaption>
+</figure>
+</div>
+<p>Knowing the three-dimensional structure of a protein opens up new possibilities. Can we recognise relationships between proteins whose sequences have diverged beyond recognition? Can we understand how haemoglobin changes its shape when it binds oxygen? And what can we do if the experimental structure of a protein is unknown?</p>
+<p>In this session, we will focus on classical approaches to protein structure prediction that do not rely on machine learning. We will consider both the prediction of the three-dimensional structure of an individual polypeptide chain (tertiary structure) and the prediction of the mutual arrangement of several chains in a protein complex (quaternary structure). We will return to structure prediction using deep learning in <a href="./session12.html#sec-s12-start">Session 12</a>.</p>
+<p>By the end of this session, you should be able to:</p>
+<ul>
+<li><strong>Describe how proteins are organised in three dimensions</strong>, from the geometry of individual amino acids and interactions between them to the folding of polypeptide chains and their assembly into protein complexes.</li>
+<li><strong>Compare and classify protein structures</strong>, using structural alignments and measures of structural similarity to identify common folds, structural domains and conformational changes.</li>
+<li><strong>Explain how tertiary and quaternary protein structures can be predicted using classical, non-machine-learning approaches</strong>, and assess the quality of the resulting models.</li>
+</ul>
+</section>
+<section id="sec-s06-atoms" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="sec-s06-atoms"><span class="header-section-number">11.2</span> From atoms to structure</h2>
+<section id="which-protein-is-bigger-read-the-small-print" class="level3" data-number="11.2.1">
+<h3 data-number="11.2.1" class="anchored" data-anchor-id="which-protein-is-bigger-read-the-small-print"><span class="header-section-number">11.2.1</span> Five elements, twenty amino acids</h3>
+<p>Just five chemical elements make up the twenty standard amino acids. You can find all five in two amino acids from insulin. Start with the two gold spheres in <a href="#fig-s06-zoom" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>. Each is a <strong>sulphur</strong> atom (S) from a different cysteine. The bond between them joins two chains of insulin.</p>
+<div id="fig-s06-zoom" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Two cysteines linked through gold sulphur atoms. Grey carbon, white hydrogen, blue nitrogen and red oxygen complete the two residues.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-zoom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-cysteines.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;11.2: Two cysteines in insulin. Cysteine 20 of chain A is on the left and cysteine 19 of chain B is on the right. The rest of each chain is omitted."><img src="figs/session06-cysteines.webp" class="img-fluid figure-img" style="width:58.0%" alt="Two cysteines linked through gold sulphur atoms. Grey carbon, white hydrogen, blue nitrogen and red oxygen complete the two residues."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-zoom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.2: Two cysteines in insulin. Cysteine 20 of chain A is on the left and cysteine 19 of chain B is on the right. The rest of each chain is omitted.
+</figcaption>
+</figure>
+</div>
+<p>From either sulphur, follow the bonds through two grey <strong>carbon</strong> atoms (C). The second carbon has a blue <strong>nitrogen</strong> atom (N) as a neighbour. Follow the other branch to a carbon bonded to a red <strong>oxygen</strong> atom (O). The small white spheres are <strong>hydrogen</strong> atoms (H).</p>
+<p>Why does hydrogen disappear in the next picture? Most hydrogens are difficult to locate by routine X-ray crystallography. We added them to the first model to show the chemistry. When we count atoms in the two structures below, we count only the <strong>non-hydrogen atoms of the protein</strong>.</p>
+<div id="fig-s06-size" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Space-filling models at a common scale. One alcohol dehydrogenase chain is about twice as tall as the two insulin chains together.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-common-scale.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;11.3: Each sphere represents one non-hydrogen atom. Alcohol dehydrogenase, chain A (left), and insulin, chains A and B (right), are drawn at the same scale."><img src="figs/session06-common-scale.webp" class="img-fluid figure-img" style="width:94.0%" alt="Space-filling models at a common scale. One alcohol dehydrogenase chain is about twice as tall as the two insulin chains together."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.3: Each sphere represents one non-hydrogen atom. Alcohol dehydrogenase, chain A (left), and insulin, chains A and B (right), are drawn at the same scale.
+</figcaption>
+</figure>
+</div>
+<p>How much space do these atoms occupy? Imagine a box that just fits around each model in <a href="#fig-s06-size" class="quarto-xref">Figure&nbsp;<span>11.3</span></a>. We can describe its width, height and depth in <strong>ångströms</strong> (Å). Ten ångströms make one nanometre.</p>
+<ul>
+<li><strong>Alcohol dehydrogenase</strong> (<a href="https://www.rcsb.org/structure/1YKF">1YKF</a>, chain A) has 2,643 non-hydrogen atoms and spans about <strong>67 × 55 × 59 Å</strong> in this view.</li>
+<li><strong>Insulin</strong> (<a href="https://www.rcsb.org/structure/2G4M">2G4M</a>, chains A and B) has 403 non-hydrogen atoms and spans about <strong>27 × 29 × 34 Å</strong>.</li>
+</ul>
+<p>The four-character codes identify entries in the Protein Data Bank (PDB). The letters A and B identify chains within an entry. Rotating a model can change the dimensions of a box aligned with the page. Zooming in changes only the magnification. Neither operation changes the distance between two atoms.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Why do 411 coordinate records describe 403 atoms?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In the insulin model, eight atoms of tyrosine 14 in chain A each have two possible positions. Counting both positions would count each of these atoms twice. We use one position per atom and exclude water, ions and other bound molecules from both protein counts.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="what-the-backbone-can-and-cannot-do" class="level3" data-number="11.2.2">
+<h3 data-number="11.2.2" class="anchored" data-anchor-id="what-the-backbone-can-and-cannot-do"><span class="header-section-number">11.2.2</span> A backbone with two ways to turn</h3>
+<p>How do we get from a collection of atoms to a chain? Start at the blue nitrogen above the left end of the bracket in <a href="#fig-s06-backbone" class="quarto-xref">Figure&nbsp;<span>11.4</span></a>. Follow the bonds to the <strong>α carbon</strong> (Cα), then to the <strong>carbonyl carbon</strong> (C′), which has a double bond to oxygen. What comes next? Another nitrogen.</p>
+<div id="fig-s06-backbone" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="A bracket marks one residue from nitrogen to carbonyl carbon. Phi describes rotation around N–Cα, psi around Cα–C′ and omega around the next C′–N bond.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-backbone-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-peptide-path.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;11.4: The path N–Cα–C′ repeats along the backbone. R stands for the side chain. The two teal bonds allow most of the rotation. The orange peptide bond has much less freedom to turn."><img src="figs/session06-peptide-path.svg" class="img-fluid figure-img" style="width:98.0%" alt="A bracket marks one residue from nitrogen to carbonyl carbon. Phi describes rotation around N–Cα, psi around Cα–C′ and omega around the next C′–N bond."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-backbone-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.4: The path N–Cα–C′ repeats along the backbone. R stands for the side chain. The two teal bonds allow most of the rotation. The orange peptide bond has much less freedom to turn.
+</figcaption>
+</figure>
+</div>
+<p>A <strong>peptide bond</strong> joins the carbonyl carbon of one amino acid to the nitrogen of the next. We call each amino acid unit in the chain a <strong>residue</strong>. The bracket marks one residue, including its part of the backbone and its side chain.</p>
+<p>How can a chain of strong covalent bonds bend? Hold three consecutive atoms still and let the fourth swing around the middle bond. The lengths of all three bonds can stay the same. What changes is the angle between the plane through the first three atoms and the plane through the last three. This is a <strong>dihedral angle</strong>.</p>
+<ul>
+<li><strong>φ (phi)</strong> describes rotation about N–Cα.</li>
+<li><strong>ψ (psi)</strong> describes rotation about Cα–C′. In the example N–Cα–C′–N, the last nitrogen belongs to the next residue.</li>
+<li><strong>ω (omega)</strong> describes rotation about C′–N. The peptide bond has partial double-bond character, so the peptide group is nearly planar. Most peptide bonds are <em>trans</em> (ω near 180°). The <em>cis</em> form (ω near 0°) is uncommon and occurs more often when the next residue is proline.</li>
+</ul>
+<p>Imagine a hundred more residues attached to that moving nitrogen. A small change in ψ can move the far end of the chain a considerable distance. But atoms occupy space. Some combinations of φ and ψ bring atoms so close that they clash. A <strong>Ramachandran plot</strong> places one point for each residue with both angles defined, with φ on the horizontal axis and ψ on the vertical. Clusters of points tell us that different residues have adopted similar backbone conformations.</p>
+</section>
+<section id="sec-s06-side-chains" class="level3" data-number="11.2.3">
+<h3 data-number="11.2.3" class="anchored" data-anchor-id="sec-s06-side-chains"><span class="header-section-number">11.2.3</span> What did the skeleton leave out?</h3>
+<p>Keep just one point per residue, its Cα, and join successive points within each chain. This <strong>Cα trace</strong> takes only 21 points for insulin chain A and 30 for chain B. You can follow the path of a chain with so few points. Can you recognise a valine from the trace alone?</p>
+<div id="fig-s06-skeleton" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Gold side chains project from two teal traces through the alpha carbons of insulin. A six-membered ring is visible at lower left.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-skeleton-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-insulin-trace.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;11.5: Insulin in the same orientation as in Figure&nbsp;fig-s06-size, enlarged to show the side chains. Follow a gold branch back to the teal trace to find the Cα where it begins."><img src="figs/session06-insulin-trace.webp" class="img-fluid figure-img" style="width:50.0%" alt="Gold side chains project from two teal traces through the alpha carbons of insulin. A six-membered ring is visible at lower left."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-skeleton-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.5: Insulin in the same orientation as in <a href="#fig-s06-size" class="quarto-xref">Figure&nbsp;<span>11.3</span></a>, enlarged to show the side chains. Follow a gold branch back to the teal trace to find the Cα where it begins.
+</figcaption>
+</figure>
+</div>
+<p>The bond pointing down from Cα in <a href="#fig-s06-backbone" class="quarto-xref">Figure&nbsp;<span>11.4</span></a> leads to a <strong>side chain</strong>. These groups, shown in gold in <a href="#fig-s06-skeleton" class="quarto-xref">Figure&nbsp;<span>11.5</span></a>, give the residues their chemical identities. They also affect the backbone. <strong>Glycine</strong> has just a hydrogen for a side chain, so it can fit into some tight turns. <strong>Proline</strong> closes a ring back onto its backbone nitrogen. That ring restricts φ. Two residues with the same repeating backbone can therefore have quite different options for bending it.</p>
+<p>How will each side chain interact with water? <a href="#tbl-s06-side-chains" class="quarto-xref">Table&nbsp;<span>11.1</span></a> groups the twenty standard residues using their usual behaviour near pH 7. The letters in parentheses are the codes you have used in sequence alignments.</p>
+<style>
+#tbl-s06-side-chains table { margin-left: 0; margin-right: auto; width: 100%; }
+#tbl-s06-side-chains tbody td, #tbl-s06-side-chains figcaption, #tbl-s06-side-chains caption { text-align: left !important; vertical-align: top; }
+#tbl-s06-side-chains thead th { text-align: center !important; vertical-align: middle; }
+@media (max-width: 600px) {
+  #tbl-s06-side-chains col { width: auto !important; }
+  #tbl-s06-side-chains table { font-size: clamp(12px, 3.6vw, 16px); line-height: 1.45; }
+  #tbl-s06-side-chains :is(th,td) { padding: .5em .28em; overflow-wrap: normal; word-break: normal; }
+}
+</style>
+<div id="tbl-s06-side-chains" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-s06-side-chains-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.1: Side-chain properties in the lecture examples. The surroundings of a residue can change its behaviour.
+</figcaption>
+<div aria-describedby="tbl-s06-side-chains-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 41%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Side chain near pH 7</th>
+<th style="text-align: left;">Residues</th>
+<th style="text-align: left;">What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Hydrophobic</td>
+<td style="text-align: left;">Alanine (A), valine (V), leucine (L), isoleucine (I), methionine (M), phenylalanine (F), tryptophan (W), proline (P), glycine (G)</td>
+<td style="text-align: left;">Little capacity to hydrogen-bond to water for the size of the group. Glycine is a small special case.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Polar, usually neutral</td>
+<td style="text-align: left;">Tyrosine (Y), serine (S), threonine (T), asparagine (N), glutamine (Q), cysteine (C), histidine (H)</td>
+<td style="text-align: left;">An uneven distribution of charge. Histidine can readily switch protonation state in some environments.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Usually negative</td>
+<td style="text-align: left;">Aspartate (D), glutamate (E)</td>
+<td style="text-align: left;">A carboxylate group with net charge −1.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Usually positive</td>
+<td style="text-align: left;">Lysine (K), arginine (R)</td>
+<td style="text-align: left;">A protonated nitrogen-containing group with net charge +1.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The boundaries are worth exploring. Tryptophan has a large hydrophobic ring system, yet its N–H group can donate a hydrogen bond. Compare phenylalanine with tyrosine. Replace one hydrogen on the aromatic ring with an –OH group and you have added just one oxygen atom. You have also given that end of the ring a way to hydrogen-bond to water.</p>
+</section>
+<section id="sec-s06-charge" class="level3" data-number="11.2.4">
+<h3 data-number="11.2.4" class="anchored" data-anchor-id="sec-s06-charge"><span class="header-section-number">11.2.4</span> How can a neutral side chain carry charge?</h3>
+<p>Look at serine’s O–H bond in <a href="#fig-s06-serine" class="quarto-xref">Figure&nbsp;<span>11.6</span></a>. Oxygen attracts the shared electrons more strongly than hydrogen does. The oxygen therefore carries a <strong>partial negative charge</strong> (δ−) and the hydrogen a <strong>partial positive charge</strong> (δ+). A nearby water oxygen can accept a hydrogen bond from that hydrogen. The net charge of the serine side chain is still zero.</p>
+<div id="fig-s06-serine" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="The partially positive hydroxyl hydrogen of serine points towards the partially negative oxygen of water. Both groups are neutral overall.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-serine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-serine-donor.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;11.6: Serine donates a hydrogen bond to water. The solid line joins O and H within serine. The dotted line runs from that H to the oxygen of a water molecule."><img src="figs/session06-serine-donor.svg" class="img-fluid figure-img" style="width:82.0%" alt="The partially positive hydroxyl hydrogen of serine points towards the partially negative oxygen of water. Both groups are neutral overall."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-serine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.6: Serine donates a hydrogen bond to water. The solid line joins O and H within serine. The dotted line runs from that H to the oxygen of a water molecule.
+</figcaption>
+</figure>
+</div>
+<p>A <strong>net charge</strong> belongs to the group as a whole. What happens to it when the group takes up a proton (H⁺)? Try adding one unit of positive charge to a carboxylate group (–COO⁻) and to an amino group (–NH₂).</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Which group becomes neutral and which becomes positive?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>In aspartate and glutamate, <strong>–COO⁻ becomes –COOH</strong>. The net charge goes from −1 to 0.</li>
+<li>In lysine, <strong>–NH₂ becomes –NH₃⁺</strong>. The net charge goes from 0 to +1.</li>
+</ul>
+<p>Near pH 7, aspartate and glutamate usually carry the negative carboxylate and lysine usually carries the positive ammonium group. Arginine also usually carries a positive charge, in a group called guanidinium.</p>
+</div>
+</div>
+</div>
+<p>The pH and nearby groups in the folded protein both influence protonation. The ring of histidine, for instance, can accept a proton and go from neutral to +1. A change in the environment can therefore change which neighbours a side chain attracts.</p>
+</section>
+<section id="does-the-sequence-determine-the-structure" class="level3" data-number="11.2.5">
+<h3 data-number="11.2.5" class="anchored" data-anchor-id="does-the-sequence-determine-the-structure"><span class="header-section-number">11.2.5</span> Water has a say in the fold</h3>
+<p>Read <code>AQV…</code> from the amino end (<strong>N-terminus</strong>) towards the carboxyl end (<strong>C-terminus</strong>). Alanine comes first, then glutamine, then valine. Changing a backbone angle moves these residues in space while leaving their order, the <strong>primary structure</strong>, intact. What makes one arrangement more favourable than another?</p>
+<p>A chain folds in water. As it folds, side chains lose some contacts with water and gain new neighbours in the protein. The balance of these interactions helps determine which shapes the chain adopts and whether it can do its job. A glutamine side chain can form hydrogen bonds with water. The two methyl groups of valine offer few such opportunities. What happens to the surrounding water when two nonpolar groups meet?</p>
+<div id="fig-s06-water" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Two separate methyl groups have water between them. The same groups in contact share a shorter outline and exclude water from the contact.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-water-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-hydration.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;11.7: The teal outlines show how much of two methyl groups is accessible to water. Bringing the groups together leaves less surface exposed."><img src="figs/session06-hydration.svg" class="img-fluid figure-img" style="width:96.0%" alt="Two separate methyl groups have water between them. The same groups in contact share a shorter outline and exclude water from the contact."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-water-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.7: The teal outlines show how much of two methyl groups is accessible to water. Bringing the groups together leaves less surface exposed.
+</figcaption>
+</figure>
+</div>
+<p>Water molecules continually exchange hydrogen-bond partners. Near a nonpolar surface their options are more limited. When the groups in <a href="#fig-s06-water" class="quarto-xref">Figure&nbsp;<span>11.7</span></a> come together, some of the water in the gap returns to the surrounding liquid. The water can then adopt more arrangements. This can increase its entropy and lower the free energy of the chain and water together.</p>
+<p>This tendency of nonpolar groups to associate in water is the <strong>hydrophobic effect</strong>. It helps explain the densely packed, nonpolar interior of many soluble proteins. Of our two side chains, valine is more likely to be buried. Glutamine can also be buried if it finds suitable hydrogen-bond partners inside.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Optional reading · Can a protein find its way back?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Christian Anfinsen and colleagues unfolded ribonuclease and reduced its disulphide bonds. Under suitable conditions the chain refolded, the correct bonds reformed and enzyme activity returned. For this protein, the sequence contained enough information to recover a functional fold in the right environment.</p>
+<p>Other proteins need help from chaperones to fold efficiently, or a cofactor or binding partner to function. Haemoglobin changes shape when it binds oxygen. Some regions remain <strong>intrinsically disordered</strong>, sampling many conformations. A sequence can therefore give rise to several biologically relevant structures.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s06-interactions" class="level3" data-number="11.2.6">
+<h3 data-number="11.2.6" class="anchored" data-anchor-id="sec-s06-interactions"><span class="header-section-number">11.2.6</span> Close enough, but how close?</h3>
+<p>If burying nonpolar surface is favourable, why not squeeze the interior still tighter? The electrons around two neutral atoms fluctuate. A temporary imbalance in one atom can induce an imbalance in the other, producing a weak attraction called <strong>London dispersion</strong>. At very short distances the electron clouds overlap and repulsion rises steeply. The distance at which the interaction energy reaches its minimum is the preferred separation for this pair of atoms. These <strong>van der Waals interactions</strong> favour close packing with room for each atom.</p>
+<p>Now put a negative carboxylate near a positive ammonium group. In chain A of alcohol dehydrogenase, an oxygen of Glu60 lies <strong>2.84 Å</strong> from the terminal nitrogen of Lys346. The attraction between the oppositely charged groups helps form a <strong>salt bridge</strong>. Could we have predicted that contact by looking at a short window of sequence around residue 60?</p>
+<div id="fig-s06-pairs" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-pairs" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-salt" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Glu60 carboxylate and Lys346 ammonium with an oxygen-to-nitrogen separation of 2.84 Å.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-salt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-glu-lys.png" class="lightbox" data-gallery="fig-s06-pairs" title="Figure&nbsp;11.8&nbsp;(a): Glu60 (left) and Lys346 (right) in chain A of alcohol dehydrogenase."><img src="figs/session06-glu-lys.webp" class="img-fluid figure-img" data-ref-parent="fig-s06-pairs" alt="Glu60 carboxylate and Lys346 ammonium with an oxygen-to-nitrogen separation of 2.84 Å."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-salt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Glu60 (left) and Lys346 (right) in chain A of alcohol dehydrogenase.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-pairs" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-hbond" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="The N–H group of Ala14 donates a hydrogen bond to the carbonyl oxygen of His10 in insulin chain B.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-hbond-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-his-ala.png" class="lightbox" data-gallery="fig-s06-pairs" title="Figure&nbsp;11.8&nbsp;(b): His10 (left) and Ala14 (right) in insulin chain B."><img src="figs/session06-his-ala.webp" class="img-fluid figure-img" data-ref-parent="fig-s06-pairs" alt="The N–H group of Ala14 donates a hydrogen bond to the carbonyl oxygen of His10 in insulin chain B."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-hbond-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) His10 (left) and Ala14 (right) in insulin chain B.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.8: A salt bridge and a backbone hydrogen bond. The dotted lines end at modelled hydrogens. The 2.84 Å distance in panel (a) is measured between the red oxygen and the blue nitrogen.
+</figcaption>
+</figure>
+</div>
+<p>A <strong>hydrogen bond</strong> has a direction. In panel (b) of <a href="#fig-s06-pairs" class="quarto-xref">Figure&nbsp;<span>11.8</span></a>, the N–H group of alanine 14 donates a hydrogen bond to the carbonyl oxygen of histidine 10. Both groups belong to the backbone of insulin’s B chain. The donor, hydrogen and acceptor must be close together and suitably aligned. A short distance alone cannot establish that a hydrogen bond forms. The two categories can overlap. An N–H group of lysine, for example, can donate a hydrogen bond to a carboxylate oxygen within a salt bridge.</p>
+<p>Cysteine offers another way to connect parts of a protein. Oxidation can join the sulphur atoms of two cysteine side chains in a <strong>covalent disulphide bond</strong> (S–S). The <a href="notebooks/session06-protein-structure-in-code.html#insulin-three-bonds-two-different-jobs">insulin exercise in the course notebook</a> uses chain letters to distinguish bonds within one chain from those between chains.</p>
+<p>Return to the backbone in panel (b). Nearly every residue supplies an N–H donor and each supplies a carbonyl oxygen. What shapes could a chain form by using these groups over and over again?</p>
+</section>
+<section id="sec-s06-atoms-reading" class="level3" data-number="11.2.7">
+<h3 data-number="11.2.7" class="anchored" data-anchor-id="sec-s06-atoms-reading"><span class="header-section-number">11.2.7</span> Further reading</h3>
+<ul>
+<li>EMBL-EBI, <a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/fundamentals-of-protein-composition/the-building-blocks-amino-acids/general-structure/">Side chain chemistry</a> and <a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/tertiary-structure/stabilisation-forces/">Stabilisation forces</a>.</li>
+<li>Pace, Grimsley and Scholtz, <a href="https://pubmed.ncbi.nlm.nih.gov/19164280/">Protein ionizable groups</a>, on the effects of a residue’s surroundings.</li>
+<li>Christian Anfinsen, <a href="https://www.nobelprize.org/uploads/2018/06/anfinsen-lecture.pdf">Principles that govern the folding of protein chains</a>, Nobel lecture.</li>
+</ul>
+</section>
+</section>
+<section id="sec-s06-levels" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-s06-levels"><span class="header-section-number">11.3</span> Four levels of organization</h2>
+<p>When you say that you know the structure of a protein, how much do you know? You might know which residues follow one another, how the backbone bends, how a whole chain folds or how several chains fit together. We will use the same few residues to see what each description adds. A view of the folded molecule can show several levels at once. Folding and assembly can overlap in time.</p>
+<section id="sec-s06-primary" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="sec-s06-primary"><span class="header-section-number">11.3.1</span> Primary structure · Same ingredients, different order</h3>
+<p>Take one aspartate, one glutamate, one lysine and one arginine. Make two short peptides, <code>DEKR</code> and <code>DKER</code>. A chemical analysis that reports only the number of each amino acid would give the same answer for both peptides. So would a measurement of their mass. What would distinguish them?</p>
+<p>Read from the N-terminus. In the first peptide the two acidic residues are neighbours. In the second, a lysine separates them. The <strong>primary structure</strong> specifies which residue occupies each position. It tells us the order in which the chain presents its different chemical groups.</p>
+<p>Here are residues 160–183 of alcohol dehydrogenase chain A. The spaces separate blocks of four letters for readability. All three lines form one continuous sequence.</p>
+<pre class="text"><code>160  ELAD IELG  167
+168  ATVA VLGI  175
+176  GPVG LMAV  183</code></pre>
+<p>Find residues <strong>170–173</strong>. The first is a valine. Two positions later there is another valine. The four letters read <code>VAVL</code>. Will the two valine side chains point in the same direction? To answer that, we need to see what the backbone does.</p>
+</section>
+<section id="sec-s06-helix" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="sec-s06-helix"><span class="header-section-number">11.3.2</span> Secondary structure · Why does ten pair with fourteen?</h3>
+<p>A repeating arrangement of the backbone is called <strong>secondary structure</strong>. To see how one such pattern arises, return to the hydrogen bond in insulin. The carbonyl oxygen of His10 accepts a hydrogen bond from the N–H group of Ala14. Now follow the next carbonyl, the one on Leu11. If the backbone repeats the same arrangement, which residue should supply its partner?</p>
+<div id="fig-s06-helix" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Insulin helix with a gold dotted line from the His10 carbonyl oxygen to the Ala14 amide hydrogen and a magenta line between Leu11 and Leu15.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-helix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-insulin-helix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;11.9: An α-helix in insulin chain B, residues 9–19. The translucent ribbon follows the backbone. Find the gold hydrogen bond, then check whether the magenta one follows the same rule."><img src="figs/session06-insulin-helix.webp" class="img-fluid figure-img" style="width:88.0%" alt="Insulin helix with a gold dotted line from the His10 carbonyl oxygen to the Ala14 amide hydrogen and a magenta line between Leu11 and Leu15."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-helix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.9: An α-helix in insulin chain B, residues 9–19. The translucent ribbon follows the backbone. Find the gold hydrogen bond, then check whether the magenta one follows the same rule.
+</figcaption>
+</figure>
+</div>
+<p>The answer is <strong>Leu15</strong>. In an <strong>α-helix</strong>, the carbonyl of residue <span class="math inline">\(i\)</span> accepts a hydrogen bond from the backbone N–H of residue <span class="math inline">\(i+4\)</span>. That leaves three residues between the two partners. With about 3.6 residues per turn, four steps along the sequence bring the next donor just over one turn away. In <a href="#fig-s06-helix" class="quarto-xref">Figure&nbsp;<span>11.9</span></a>, moving from the gold bond to the magenta one advances both partners by one residue.</p>
+<p>The side chains project outwards. The histidine ring and the alanine methyl group take no part in the hydrogen bond marked in gold. The regular spacing comes from the backbone, which explains how many different sequences can form helices. Successive residues in a regular helix have similar φ and ψ angles, so their points cluster on a Ramachandran plot. A large change in one part of the helix can disturb several hydrogen bonds. This gives the helix some stiffness, even in a chain that can bend.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>What if Ala14 became proline?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Return to the ring of proline. Inside a chain, its backbone nitrogen is already bonded to three carbon atoms. It has no hydrogen to donate to the carbonyl oxygen of His10. That particular hydrogen bond would be lost. The ring also restricts the backbone angles, so a proline can introduce a kink in a helix.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s06-sheet" class="level3" data-number="11.3.3">
+<h3 data-number="11.3.3" class="anchored" data-anchor-id="sec-s06-sheet"><span class="header-section-number">11.3.3</span> Three arrows, how many chains?</h3>
+<p>Follow a different stretch of backbone. This time it takes an extended, zigzag path called a <strong>β-strand</strong>. An arrow shows the direction from the N-terminus towards the C-terminus. In <a href="#fig-s06-sheet" class="quarto-xref">Figure&nbsp;<span>11.10</span></a>, start at the middle arrow and follow the residue numbers. Which of the other two arrows would you reach next along the chain?</p>
+<div id="fig-s06-sheet" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Three parallel arrows are numbered 238–241, 170–173 and 194–197 from top to bottom. Val170 pairs with Ile195 below and Ala171 pairs with Ile240 above.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-sheet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-adh-sheet.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11.10: Three strands from the same β-sheet in alcohol dehydrogenase, 1YKF chain A. The arrows point from N to C. The connecting stretches are omitted. Two hydrogen bonds link the middle strand to its neighbours."><img src="figs/session06-adh-sheet.webp" class="img-fluid figure-img" style="width:96.0%" alt="Three parallel arrows are numbered 238–241, 170–173 and 194–197 from top to bottom. Val170 pairs with Ile195 below and Ala171 pairs with Ile240 above."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-sheet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.10: Three strands from the same β-sheet in alcohol dehydrogenase, 1YKF chain A. The arrows point from N to C. The connecting stretches are omitted. Two hydrogen bonds link the middle strand to its neighbours.
+</figcaption>
+</figure>
+</div>
+<p>All three belong to <strong>one chain</strong>. In sequence order we reach the middle strand (170–173), the bottom strand (194–197) and finally the top strand (238–241). They all run in the same direction, so the strands are <strong>parallel</strong>. Neighbouring strands that run in opposite directions are <strong>antiparallel</strong>. A sheet can contain both arrangements.</p>
+<p>A <strong>β-sheet</strong> forms when strands lie alongside one another and hydrogen bonds link their backbones. Each arrow represents a pleated backbone. You can see the zigzag if you follow the backbone atoms along the coral arrow. The carbonyl oxygen of Val170 accepts a hydrogen bond from the N–H of Ile195. That is a separation of 25 positions. Should we add 25 to the next residue number as well?</p>
+<p>Look at the carbonyl of Ala171. It points towards the other neighbouring strand. Its partner is Ile240, <strong>69 positions</strong> away. Both this bond and the <span class="math inline">\(i\)</span> to <span class="math inline">\(i+4\)</span> bond in the helix contribute to <strong>secondary structure</strong>. A regular backbone pattern can involve residues very far apart in sequence.</p>
+<p>Now we can answer our question about <code>VAVL</code>. Successive side chains project towards alternating faces of the strand. The two orange side chains, Val170 and Val172, point towards the same face. Ala171 and Leu173 point towards the other. Now imagine alternating polar and nonpolar residues. One face of the strand could pack against the nonpolar core while the other faced water.</p>
+</section>
+<section id="sec-s06-tertiary" class="level3" data-number="11.3.4">
+<h3 data-number="11.3.4" class="anchored" data-anchor-id="sec-s06-tertiary"><span class="header-section-number">11.3.4</span> Tertiary structure · Where did the rest of the chain go?</h3>
+<p>Put the missing stretches back. Some form helices, others form strands, and turns and loops connect them. Knowing the start and end of every helix and strand still leaves a puzzle. Which helix lies against which face of the sheet? Where do the connecting loops run? How do the side chains fit into the space between them?</p>
+<div id="fig-s06-chain" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-chain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-chain" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-full" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="A coral helix and a teal strand within the grey fold of alcohol dehydrogenase chain A.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-full-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-adh-fold.png" class="lightbox" data-gallery="fig-s06-chain" title="Figure&nbsp;11.11&nbsp;(a): The fold of chain A."><img src="figs/session06-adh-fold.webp" class="img-fluid figure-img" data-ref-parent="fig-s06-chain" alt="A coral helix and a teal strand within the grey fold of alcohol dehydrogenase chain A."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-full-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) The fold of chain A.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-chain" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-valines" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Gold side chains of Val183 on a coral helix at left and Val172 on a teal strand at right pack together.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-valines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-valines.png" class="lightbox" data-gallery="fig-s06-chain" title="Figure&nbsp;11.11&nbsp;(b): The contact between Val183 and Val172."><img src="figs/session06-valines.webp" class="img-fluid figure-img" data-ref-parent="fig-s06-chain" alt="Gold side chains of Val183 on a coral helix at left and Val172 on a teal strand at right pack together."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-valines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) The contact between Val183 and Val172.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-chain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.11: From a whole chain to a single contact. The two views of alcohol dehydrogenase use the same orientation. The gold side chains belong to a helix and a strand.
+</figcaption>
+</figure>
+</div>
+<p>The <strong>tertiary structure</strong> describes the three-dimensional arrangement of the whole polypeptide chain, including its side chains. In <a href="#fig-s06-chain" class="quarto-xref">Figure&nbsp;<span>11.11</span></a>, the side chain of Val172 on the strand packs against that of Val183 on a helix. Find them in the three lines of sequence above. They are eleven positions apart. The closest side-chain carbon atoms are about <strong>4 Å</strong> apart.</p>
+<p>Their packing reduces the nonpolar surface exposed to water. A salt bridge between Glu60 and Lys346 helps bring two other parts of this same chain together. The hydrophobic effect, van der Waals contacts, electrostatic interactions and hydrogen bonds can all contribute to the stability of a fold. In some proteins, disulphide bonds give additional constraints.</p>
+</section>
+<section id="sec-s06-quaternary" class="level3" data-number="11.3.5">
+<h3 data-number="11.3.5" class="anchored" data-anchor-id="sec-s06-quaternary"><span class="header-section-number">11.3.5</span> Quaternary structure · Can four penguins catch one fish?</h3>
+<p>Imagine a fishing game with one rule. The penguins can catch the fish <strong>only if all four face the hole and reach in together</strong>. Each penguin guards one side. Leave even one side open and the fish slips past.</p>
+<div id="fig-s06-penguins" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Three penguins face the fishing hole. A fourth looks away, leaving the right side unguarded.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-penguins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-penguins.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Figure&nbsp;11.12: Four penguins, one fish. Which side would you escape through?"><img src="figs/session06-penguins.webp" class="img-fluid figure-img" style="width:78.0%" alt="Three penguins face the fishing hole. A fourth looks away, leaving the right side unguarded."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-penguins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.12: Four penguins, one fish. Which side would you escape through?
+</figcaption>
+</figure>
+</div>
+<p>In <a href="#fig-s06-penguins" class="quarto-xref">Figure&nbsp;<span>11.12</span></a> all four penguins are present, yet the fish has a way out on the right. Rotate the whole picture and the gap stays open. Turn just the fourth penguin towards the hole and the four can catch the fish together.</p>
+<p>Now think of each penguin as one folded protein chain. Turning one penguin leaves its own shape unchanged. What changes is the way it fits alongside its neighbours. In a protein, two subunits can each contribute part of a binding site. Only when they fit together correctly do the groups that bind the molecule come into position. <strong>An assembly can perform a function that none of its subunits can perform alone.</strong></p>
+<p><strong>Quaternary structure</strong> describes the positions and orientations of the polypeptide chains relative to one another in an assembly. In the alcohol dehydrogenase shown below, each chain is a <strong>subunit</strong>. Two subunits make a dimer, three a trimer and four a tetramer. The four chains of alcohol dehydrogenase in <a href="#fig-s06-interface" class="quarto-xref">Figure&nbsp;<span>11.13</span></a> have identical sequences, so this enzyme is a <strong>homotetramer</strong>. Knowing the fold of one chain tells us its shape. We still need to know which surfaces of the four copies meet.</p>
+<div id="fig-s06-interface" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="Four interlocking protein surfaces. The teal and coral subunits meet along the seam between the two lower subunits.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-interface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-adh-assembly.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Figure&nbsp;11.13: The four subunits of alcohol dehydrogenase, 1YKF. Start with chain A in teal at the lower left. Moving clockwise, the other chains are B in gold, C in lavender and D in coral."><img src="figs/session06-adh-assembly.webp" class="img-fluid figure-img" style="width:67.0%" alt="Four interlocking protein surfaces. The teal and coral subunits meet along the seam between the two lower subunits."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-interface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.13: The four subunits of alcohol dehydrogenase, 1YKF. Start with chain A in teal at the lower left. Moving clockwise, the other chains are B in gold, C in lavender and D in coral.
+</figcaption>
+</figure>
+</div>
+<p>The patch where two subunits meet is an <strong>interface</strong>. Follow the seam between the two lower subunits in <a href="#fig-s06-interface" class="quarto-xref">Figure&nbsp;<span>11.13</span></a>. Inspecting the atoms along this seam reveals that Leu166 of chain D packs against Phe156 of chain A. Glu165 of D forms a salt bridge with Arg304 of A. Compare that pair with Glu60 and Lys346. The chemistry is familiar. To decide which level the contact helps stabilise, look at the <strong>chain identifiers</strong>.</p>
+<p>A protein that functions as a single chain has no quaternary structure in that state. And several chains need not be identical. In adult haemoglobin, two α chains and two β chains form a <strong>heterotetramer</strong>.</p>
+<p>In the course notebook, <a href="notebooks/session06-protein-structure-in-code.html#insulin-three-bonds-two-different-jobs">trace the three disulphide bonds in insulin</a> and <a href="notebooks/session06-protein-structure-in-code.html#one-enzyme-four-questions">follow one residue through all four levels of protein structure</a>.</p>
+<div id="looking-at-structures-pymol" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Optional reading · Seeing a protein through PyMOL
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="https://pymol.org/">PyMOL</a> is a molecular viewer. It reads a model containing the identities and three-dimensional coordinates of atoms, for example from the Protein Data Bank. The same coordinates can answer different questions depending on what we choose to display.</p>
+<ul>
+<li><strong>Where does the chain go?</strong> A cartoon traces the fold and makes helices and strands easy to recognise.</li>
+<li><strong>Which groups are close enough to interact?</strong> Sticks show individual bonds. Displaying just a few side chains makes the orientations of their chemical groups easier to see.</li>
+<li><strong>How tightly do the atoms pack?</strong> Spheres show the space occupied by individual atoms.</li>
+<li><strong>Where could another molecule bind?</strong> A molecular surface reveals grooves, pockets and the shape of an interface.</li>
+</ul>
+<p>A selection lets us focus on one chain, a group of residues or a few atoms. In <a href="#fig-s06-pymol-views" class="quarto-xref">Figure&nbsp;<span>11.14</span></a>, the grey cartoon shows how the β chain of haemoglobin folds to bring threonine 12 and leucine 75 close together. Hiding the cartoon makes the ends of the ruler easier to see.</p>
+<div id="fig-s06-pymol-views" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s06-pymol-views-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-pymol-views" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-pymol-chain" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="A grey ribbon follows the fold of beta-globin. Two side chains on neighbouring helices are shown as coloured sticks.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-pymol-chain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-pymol-chain.png" class="lightbox" data-gallery="fig-s06-pymol-views" title="Figure&nbsp;11.14&nbsp;(a): Thr12 in blue and Leu75 in orange."><img src="figs/session06-pymol-chain.png" class="img-fluid figure-img" data-ref-parent="fig-s06-pymol-views" alt="A grey ribbon follows the fold of beta-globin. Two side chains on neighbouring helices are shown as coloured sticks."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-pymol-chain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Thr12 in blue and Leu75 in orange.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-s06-pymol-views" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-s06-pymol-ruler" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="A dashed line marked 7.7 joins the alpha carbons of the two residues.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-s06-pymol-ruler-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-pymol-ruler.png" class="lightbox" data-gallery="fig-s06-pymol-views" title="Figure&nbsp;11.14&nbsp;(b): The distance between their α carbons."><img src="figs/session06-pymol-ruler.png" class="img-fluid figure-img" data-ref-parent="fig-s06-pymol-views" alt="A dashed line marked 7.7 joins the alpha carbons of the two residues."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-s06-pymol-ruler-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) The distance between their α carbons.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-pymol-views-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.14: Two views of the same coordinates in haemoglobin chain B. The dashed line is a measurement in ångströms.
+</figcaption>
+</figure>
+</div>
+<p>PyMOL can also measure angles and superpose structures for comparison. Rotating or magnifying the view leaves the model unchanged. To interpret a distance, always ask which two atoms were measured.</p>
+<p>The <a href="./notebooks/session06-lab.ipynb" download="">Session 6 lab notebook</a> ends with an optional, ungraded example, <em>Two ways to measure one pair of residues</em>. It contains the code for both views. The notebook runs PyMOL in the hosted Colab environment, so you can use it without installing PyMOL on your laptop.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="further-reading" class="level3" data-number="11.3.6">
+<h3 data-number="11.3.6" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">11.3.6</span> Further reading</h3>
+<ul>
+<li>EMBL-EBI, <a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/secondary-structure-%CE%B1-helices-and-%CE%B2-sheets/">Secondary structure, α-helices and β-sheets</a>.</li>
+<li>RCSB PDB-101, <a href="https://pdb101.rcsb.org/motm/14">Insulin</a>, on the two chains and their larger assemblies.</li>
+</ul>
+<p>We can already align amino acid sequences. Could two chains with very different sequences still fold into similar shapes? How would we put a number on that similarity? We will start with the tertiary structures of two individual chains and then consider whole complexes.</p>
+</section>
+</section>
+<section id="sec-s06-compare" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="sec-s06-compare"><span class="header-section-number">11.4</span> Comparing proteins in 3D</h2>
+<section id="sec-s06-structure-evidence" class="level3" data-number="11.4.1">
+<h3 data-number="11.4.1" class="anchored" data-anchor-id="sec-s06-structure-evidence"><span class="header-section-number">11.4.1</span> Read the evidence behind the coordinates</h3>
+<p>An experimental structure and a predicted model both give us coordinates. For an X-ray crystal structure, <strong>resolution</strong> describes the level of detail in the diffraction data used to build the model. It is reported in ångströms (Å). Smaller values indicate finer detail in the data. <a href="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/crystallographic-structure-factors-and-electron-density-resolution-and-r-value">PDB-101 guide to crystallographic resolution</a></p>
+<p>An AlphaFold model reports <strong>pLDDT</strong> on a scale from 0 to 100 for each residue. A higher value means the model is more confident in the local shape around that residue. To see how closely a prediction matches an experimental structure, compare their coordinates using the methods below. Session 12 returns to AlphaFold confidence scores in more detail. <a href="https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/plddt-understanding-local-confidence/">EMBL-EBI guide to pLDDT</a></p>
+</section>
+<section id="sequence-alignment-versus-structure-alignment" class="level3" data-number="11.4.2">
+<h3 data-number="11.4.2" class="anchored" data-anchor-id="sequence-alignment-versus-structure-alignment"><span class="header-section-number">11.4.2</span> Sequence alignment versus structure alignment</h3>
+<p>Session 4 defined an alignment as a hypothesis about which residues correspond. A <strong>sequence alignment</strong> decides this from the sequences alone, using substitution scores. A <strong>structure alignment</strong> decides it from the 3D coordinates, by asking which residues occupy the same position in the two folds. The notebook compares β-globin both ways with five proteins, ranging from a close paralog to an unrelated fold:</p>
+<div class="table-responsive">
+<div id="tbl-s06-globins" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-s06-globins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.2: Five proteins compared with β-globin, by sequence and by structure.
+</figcaption>
+<div aria-describedby="tbl-s06-globins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Compared with β-globin</th>
+<th>Sequence identity*</th>
+<th>Sequence-only score (shuffled max)</th>
+<th>Residue pairs agreeing</th>
+<th>TM-score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>α-globin (human, 2HHB)</td>
+<td>43%</td>
+<td>288 (43)</td>
+<td>95%</td>
+<td>0.88</td>
+</tr>
+<tr class="even">
+<td>myoglobin (human, 3RGK)</td>
+<td>25%</td>
+<td>111 (46)</td>
+<td>97%</td>
+<td>0.91</td>
+</tr>
+<tr class="odd">
+<td>neuroglobin (human, 1OJ6)</td>
+<td>22%</td>
+<td>89 (41)</td>
+<td>66%</td>
+<td>0.82</td>
+</tr>
+<tr class="even">
+<td>truncated haemoglobin N (<em>M. tuberculosis</em>, 1IDR)</td>
+<td>16%</td>
+<td>28 (49)</td>
+<td>0%</td>
+<td>0.57</td>
+</tr>
+<tr class="odd">
+<td>GFP (jellyfish, 1EMA)</td>
+<td>6%</td>
+<td>25 (50)</td>
+<td>—</td>
+<td>0.33</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<p>*Identity over the structurally aligned residues. “Sequence-only score” is the best Smith–Waterman alignment with BLOSUM62, and the number in brackets is the highest score among 200 alignments against shuffled versions of the same sequence. “Residue pairs agreeing” is the fraction of structurally aligned pairs that the sequence alignment also pairs up. TM-scores are normalised by the length of β-globin.</p>
+<p>The table is best read from top to bottom. For α-globin and myoglobin, the sequence alignment has a strong signal and pairs up almost exactly the same residues as the structure alignment. (Session 5 showed that BLAST, with default settings, nevertheless missed myoglobin, because a heuristic search can skip an alignment that an exhaustive one finds.) For neuroglobin the sequence signal is still clear, but a third of the pairs are wrong, because the gaps are in the wrong places. For the bacterial truncated haemoglobin, the sequence alignment does no better than shuffled sequences and pairs up none of the right residues. The structure alignment nevertheless finds a shared globin fold over more than 100 residues. This is the central lesson: <strong>structure is more conserved than sequence.</strong> When the sequence evidence fades, structure can still reveal a relationship.</p>
+</section>
+<section id="measuring-structural-similarity-rmsd-and-tm-score" class="level3" data-number="11.4.3">
+<h3 data-number="11.4.3" class="anchored" data-anchor-id="measuring-structural-similarity-rmsd-and-tm-score"><span class="header-section-number">11.4.3</span> Measuring structural similarity: RMSD and TM-score</h3>
+<p>To compare structures, we need a number for how similar they are. <strong>RMSD</strong> (root-mean-square deviation) is the most direct measure. It is the root-mean-square distance between corresponding atoms after the two structures have been optimally superimposed. RMSD is simple, but it grows with protein length, and one badly placed loop can inflate it even when the rest of the fold matches. RMSD also depends on <em>which</em> atoms are compared. A superposition can be restricted to the residues that fit well, and a very low RMSD over a short fragment says nothing about the rest of the proteins. An RMSD should therefore always be given together with the number of aligned residues, for example “1.5 Å over 140 residues”. The <strong>TM-score</strong> avoids these problems. It weights each residue pair by how close it is, so that small deviations count fully and large ones hardly at all, and it normalises by protein length. It runs from 0 to 1 (identical). Unrelated proteins typically score around 0.2–0.3, and scores above about 0.5 usually mean the same overall fold. This is a rule of thumb, not a law. The truncated haemoglobin above (0.57) and GFP (0.33) are clear cases, but scores in between need other evidence.</p>
+<p>To superimpose two structures, move one chain by a <strong>rigid-body transformation</strong>. A rotation and a translation change its position and orientation while preserving every distance inside it. A 3 × 3 matrix describes the rotation. Three Euler angles can describe the same rotation. The translation is a vector.</p>
+<p>For a fixed correspondence, one can choose a superposition that minimises RMSD. A program optimising a different score, such as TM-score, can choose a different superposition. When interpreting the reported RMSD, check both the atom selection and how the program fitted the structures.</p>
+</section>
+<section id="sec-s06-superposition" class="level3" data-number="11.4.4">
+<h3 data-number="11.4.4" class="anchored" data-anchor-id="sec-s06-superposition"><span class="header-section-number">11.4.4</span> The arithmetic underneath</h3>
+<p>It is worth seeing what “optimally superimposed” actually means, because it is one of the few places in this course where the optimum has a closed-form answer rather than a heuristic.</p>
+<p>Moving one structure onto another without deforming it means applying a rotation <span class="math inline">\(R\)</span> and a translation <span class="math inline">\(\mathbf{t}\)</span> to every atom:</p>
+<p><span class="math display">\[
+\mathbf{y}_i = R\,\mathbf{x}_i + \mathbf{t}
+\]</span></p>
+<p><span class="math inline">\(R\)</span> is a 3×3 <strong>rotation matrix</strong>: orthogonal (<span class="math inline">\(R^{\mathsf{T}}R = I\)</span>) with <span class="math inline">\(\det R = +1\)</span>. Orthogonality is what keeps every internal distance unchanged, which is exactly what “rigid” means; the determinant being <span class="math inline">\(+1\)</span> rather than <span class="math inline">\(-1\)</span> rules out reflections, so a left-handed helix cannot be superimposed on a right-handed one by flipping it. Nine numbers with those constraints leave three degrees of freedom, which is why the same rotation can be written as three Euler angles instead.</p>
+<p>Given a correspondence — which residue of one structure pairs with which of the other — the RMSD over <span class="math inline">\(n\)</span> pairs is</p>
+<p><span class="math display">\[
+\mathrm{RMSD} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} \lVert R\,\mathbf{x}_i + \mathbf{t} - \mathbf{y}_i \rVert^2}
+\]</span></p>
+<p>and the superposition problem is to minimise it over <span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbf{t}\)</span>. It separates into two parts. The translation is immediate: the optimum always puts the two centroids on top of each other, so subtract each structure’s own centroid and the translation is dealt with. What is left is the rotation, and that is solved exactly by the <strong>Kabsch algorithm</strong>: form the 3×3 covariance matrix of the centred coordinates,</p>
+<p><span class="math display">\[
+H = \sum_{i=1}^{n} \mathbf{x}_i \mathbf{y}_i^{\mathsf{T}}
+\]</span></p>
+<p>take its singular value decomposition <span class="math inline">\(H = U\Sigma V^{\mathsf{T}}\)</span>, and the best rotation is</p>
+<p><span class="math display">\[
+R = V
+\begin{pmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; d \end{pmatrix}
+U^{\mathsf{T}},
+\qquad d = \operatorname{sign}\!\left(\det(V U^{\mathsf{T}})\right)
+\]</span></p>
+<p>The <span class="math inline">\(d\)</span> is there to prevent exactly the reflection that the determinant condition forbids: without it the algebra will happily return the mirror image when that fits better.</p>
+<p>The TM-score replaces the plain average with a weighted one, which is what stops a single bad loop dominating:</p>
+<p><span class="math display">\[
+\mathrm{TM} = \frac{1}{L}\sum_{i=1}^{n} \frac{1}{1 + (d_i/d_0)^2},
+\qquad d_0 = 1.24\sqrt[3]{L - 15} - 1.8
+\]</span></p>
+<p>Here <span class="math inline">\(d_i\)</span> is the distance between the <span class="math inline">\(i\)</span>th pair after superposition and <span class="math inline">\(L\)</span> is the length of the reference protein. A pair much closer than <span class="math inline">\(d_0\)</span> contributes nearly 1 and a pair much further contributes nearly 0, so the score counts how much of the protein is in roughly the right place rather than averaging the errors. Dividing by <span class="math inline">\(L\)</span> rather than by <span class="math inline">\(n\)</span> is what stops a short, well-fitting fragment scoring highly. For β-globin’s 146 residues <span class="math inline">\(d_0\)</span> is about 4.5 Å.</p>
+<p><strong>Which residues correspond?</strong> The calculation above starts with a known correspondence. Finding it is the other half of structural alignment. TM-align searches for residue pairings and a superposition that give a high TM-score. DALI works with a different description of the same fold, the pattern of distances within each chain.</p>
+<p>For a predicted structure and a reference with known residue correspondence, the <strong>global distance test</strong> asks how many corresponding Cα atoms can be brought close together. For each of four cutoffs (1, 2, 4 and 8 Å), the method searches for a superposition that places as many pairs as possible within that cutoff. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5030193/">GDT-TS</a> is the average of the four percentages. Can we compare folds without first putting them into the same coordinate system?</p>
+</section>
+<section id="a-structure-as-a-matrix-distance-and-contact-maps" class="level3" data-number="11.4.5">
+<h3 data-number="11.4.5" class="anchored" data-anchor-id="a-structure-as-a-matrix-distance-and-contact-maps"><span class="header-section-number">11.4.5</span> Turn the protein into a map</h3>
+<p>In human β-globin (2HHB, chain B), the Cα atoms of Thr12 and Leu75 are <strong>7.69 Å apart</strong>. Rotate the model or move it across the screen. The coordinates change, but the distance stays the same. Can we describe a whole fold using distances that survive such a move?</p>
+<p>Choose one atom per residue. For each pair of residues <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, enter the distance between their chosen atoms in row <span class="math inline">\(i\)</span>, column <span class="math inline">\(j\)</span>. For a chain of <span class="math inline">\(L\)</span> residues this gives an <span class="math inline">\(L \times L\)</span> <strong>distance map</strong>. In the middle panel of <a href="#fig-session06-hbb-distance-map" class="quarto-xref">Figure&nbsp;<span>11.15</span></a>, we used Cα atoms. Both entries <span class="math inline">\((12,75)\)</span> and <span class="math inline">\((75,12)\)</span> in this <span class="math inline">\(146 \times 146\)</span> map contain 7.69 Å to two decimal places. Every entry on the main diagonal is zero. Why?</p>
+<div id="fig-session06-hbb-distance-map" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="A globin cartoon, a symmetric matrix of pairwise distances and a binary contact map with dark bands near and far from its diagonal.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-session06-hbb-distance-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-hbb-distance-map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18" title="Figure&nbsp;11.15: Three views of β-globin, 2HHB chain B. At left the colour follows the chain from the N-terminus in blue to the C-terminus in red. The middle panel shows Cα distances. The right panel shows contacts using Cβ where available. Red bars mark the eight helices annotated in the PDB entry."><img src="figs/session06-hbb-distance-map.webp" class="img-fluid figure-img" style="width:100.0%" alt="A globin cartoon, a symmetric matrix of pairwise distances and a binary contact map with dark bands near and far from its diagonal."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-session06-hbb-distance-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.15: Three views of β-globin, 2HHB chain B. At left the colour follows the chain from the N-terminus in blue to the C-terminus in red. The middle panel shows Cα distances. The right panel shows contacts using Cβ where available. Red bars mark the eight helices annotated in the PDB entry.
+</figcaption>
+</figure>
+</div>
+<p>The diagonal compares each atom with itself. To make a <strong>contact map</strong>, choose an atom convention and a distance cutoff. Write 1 when the distance falls below the cutoff and 0 otherwise. In the right panel we used Cβ, the first carbon of the side chain. For glycine we used Cα because it lacks Cβ. The cutoff is 8 Å. For Thr12 and Leu75 the Cβ distance is <strong>6.97 Å</strong>, so the two corresponding entries are 1.</p>
+<p>The lab uses Cα and the same strict cutoff of 8 Å. Both definitions count this pair as a contact. If we lowered the cutoff to 7 Å, only the Cβ definition would count it. This is why a contact map needs both an atom selection and a cutoff.</p>
+<p>Close to the diagonal we find neighbours along the sequence, including contacts within a helix. A dark patch far from the diagonal marks two stretches that lie close in space despite being far apart in sequence. Follow the red bars to see which helices pack together. The same patch appears twice because interchanging <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> leaves the distance unchanged.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>One protein, several representations
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A sequence tells us the order of the residues. A profile adds the substitutions observed among relatives. Coordinates let us inspect an individual interaction. A map lets us see many interactions at once. In Session 10 we will see how a convolutional network can process an array like an image. Session 12 returns to residue pairs in contact prediction and AlphaFold’s learned pair representation.</p>
+</div>
+</div>
+<p>A rotation or translation leaves a distance map unchanged. To compare proteins of unequal length we still have to decide which rows and columns correspond. How could we find those correspondences from the patterns in the maps themselves?</p>
+</section>
+<section id="dali-comparing-distance-maps" class="level3" data-number="11.4.6">
+<h3 data-number="11.4.6" class="anchored" data-anchor-id="dali-comparing-distance-maps"><span class="header-section-number">11.4.6</span> DALI: comparing distance maps</h3>
+<p>If two proteins have the same fold, their distance maps should look alike, even when their sequences do not. <strong>DALI</strong> (Holm &amp; Sander, 1993) uses this idea to compare structures. Rather than superimposing coordinates, it looks for residue correspondences that make the patterns of intramolecular distances agree.</p>
+<div id="fig-session06-distance-maps-compared" class="lightbox quarto-float quarto-figure quarto-figure-center anchored" alt="The matrices for β-globin and myoglobin have similar patterns of dark bands. The third matrix, for GFP, has a distinct pattern.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-session06-distance-maps-compared-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figs/session06-distance-maps-compared.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19" title="Figure&nbsp;11.16: Distance maps of β-globin, human myoglobin and GFP. The first two are almost indistinguishable although only a quarter of their residues are identical; GFP’s β-barrel gives a completely different pattern."><img src="figs/session06-distance-maps-compared.webp" class="img-fluid figure-img" style="width:100.0%" alt="The matrices for β-globin and myoglobin have similar patterns of dark bands. The third matrix, for GFP, has a distinct pattern."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-session06-distance-maps-compared-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.16: Distance maps of β-globin, human myoglobin and GFP. The first two are almost indistinguishable although only a quarter of their residues are identical; GFP’s β-barrel gives a completely different pattern.
+</figcaption>
+</figure>
+</div>
+<p>The analogy with sequence alignment is direct:</p>
+<ul>
+<li>Sequence alignment compares residues along two sequences.</li>
+<li>DALI compares patterns of residue–residue geometry.</li>
+</ul>
+<p>DALI and <strong>TM-align</strong> (Zhang &amp; Skolnick, 2005), which finds the superposition that maximises the TM-score, are accurate and still used for careful pairwise comparisons. They are, however, far too slow to search hundreds of millions of structures.</p>
+</section>
+<section id="foldseek-structure-search-at-sequence-search-speed" class="level3" data-number="11.4.7">
+<h3 data-number="11.4.7" class="anchored" data-anchor-id="foldseek-structure-search-at-sequence-search-speed"><span class="header-section-number">11.4.7</span> Foldseek: structure search at sequence-search speed</h3>
+<p>Session 5 ended with MMseqs2, which searches billions of sequences. <strong>Foldseek</strong> (van Kempen, Steinegger et al., 2024), from the same group, does the same for structures:</p>
+<div id="tbl-s06-search" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-s06-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.3: Searching by sequence and by structure.
+</figcaption>
+<div aria-describedby="tbl-s06-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Search tool</th>
+<th>Searches with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sequence (Session 5)</td>
+<td>BLAST, MMseqs2</td>
+<td>the amino-acid sequence</td>
+</tr>
+<tr class="even">
+<td>Structure (this session)</td>
+<td>Foldseek</td>
+<td>a “structural sequence”</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The key idea of Foldseek is a change of representation. For each residue, Foldseek looks at the local 3D environment (the geometry between that residue and its closest neighbour in space) and assigns one of 20 discrete structural states, the <strong>3Di alphabet</strong>. A structure thus becomes a string of 3Di letters, one per residue. Two structures can then be compared with fast sequence-alignment machinery (the same prefilter-and-align approach as MMseqs2) instead of expensive geometric superposition:</p>
+<pre><code>3D coordinates
+   → local geometry around each residue
+   → one 3Di state per residue
+   → a structural "sequence"
+   → fast alignment and database search</code></pre>
+<p>This makes it possible to search the hundreds of millions of structures in the AlphaFold Database and the PDB in seconds to minutes. Foldseek is tens of thousands of times faster than TM-align at comparable sensitivity.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Machine-learning preview: a learned representation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nobody designed the 20 states of Foldseek’s 3Di alphabet by hand. Instead, a machine-learning model (a variational autoencoder) was trained on pairs of structurally aligned residues to find a compact set of recurring 3D environments that are conserved between related structures. You do not need to know how such a model works. The point is that a <em>useful representation can itself be learned from data</em>. In Session 5, humans chose both the representation (amino acids) and the scoring scheme (BLOSUM62), whereas in Foldseek, machine learning helped choose the representation. Sessions 7–12 build up the machinery behind models that learn increasingly powerful representations.</p>
+</div>
+</div>
+<p><strong>A worked comparison.</strong> We ran Foldseek locally on three structures: the two haemoglobin states used on this page (<code>2HHB</code>, deoxy; <code>1HHO</code>, oxy) and green fluorescent protein (<code>1EMA</code>). Matching α-to-α or β-to-β chains between <code>2HHB</code> and <code>1HHO</code>, which are the <em>same</em> protein in two states, gives a TM-score of <strong>0.98</strong> and an RMSD of <strong>0.7 Å</strong>, about as similar as two independently solved structures get. α against β globin (43% identical) still gives a TM-score of <strong>0.90–0.91</strong> (RMSD 1.7–1.8 Å). Searching <code>2HHB</code> against GFP, in contrast, returns <strong>no hits</strong>, even with a loosened significance threshold.</p>
+</section>
+<section id="further-reading-1" class="level3" data-number="11.4.8">
+<h3 data-number="11.4.8" class="anchored" data-anchor-id="further-reading-1"><span class="header-section-number">11.4.8</span> Further reading</h3>
+<ul>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Root-mean-square_deviation_of_atomic_positions">Root-mean-square deviation of atomic positions</a> and <a href="https://en.wikipedia.org/wiki/Template_modeling_score">Template modeling score</a></li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Kabsch_algorithm">Kabsch algorithm</a> and <a href="https://en.wikipedia.org/wiki/Rotation_matrix">Rotation matrix</a> — the derivation behind <a href="#sec-s06-superposition" class="quarto-xref"><span>Section 11.4.4</span></a>, including why the SVD gives the optimum</li>
+<li>Original sources: Kabsch (1976), <a href="https://doi.org/10.1107/S0567739476001873">A solution for the best rotation to relate two sets of vectors</a>, <em>Acta Cryst.</em> A32:922, and the 1978 correction, <a href="https://doi.org/10.1107/S0567739478001680">A discussion of the solution for the best rotation</a>, <em>Acta Cryst.</em> A34:827; Zhang &amp; Skolnick (2004), <a href="https://doi.org/10.1002/prot.20264">Scoring function for automated assessment of protein structure template quality</a>, <em>Proteins</em> 57:702, which defines the TM-score and <span class="math inline">\(d_0\)</span></li>
+<li>Foldseek, <a href="https://github.com/steineggerlab/foldseek">GitHub</a> and <a href="https://search.foldseek.com/search">web server</a> — try it on any PDB entry or AlphaFold model, no installation needed</li>
+<li>DALI server, <a href="http://ekhidna2.biocenter.helsinki.fi/dali/"><code>ekhidna2.biocenter.helsinki.fi/dali</code></a></li>
+</ul>
+</section>
+</section>
+<section id="sec-s06-states" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="sec-s06-states"><span class="header-section-number">11.5</span> Domains, complexes and conformational states</h2>
+<section id="structural-domains" class="level3" data-number="11.5.1">
+<h3 data-number="11.5.1" class="anchored" data-anchor-id="structural-domains"><span class="header-section-number">11.5.1</span> Structural domains</h3>
+<p>A <strong>domain</strong> is a compact, semi-independent unit of a structure, which is often able to fold on its own and is reused in many different proteins. Sessions 3 and 5 met domains from the <em>sequence</em> side, as Pfam families built from profile HMMs. Structural classifications instead group domains by their 3D shape, which, as the table above showed, can reveal relationships that sequence misses.</p>
+<p><strong>CATH</strong> (Orengo et al., 1997) classifies domains in four levels: <strong>C</strong>lass (mainly α, mainly β, α/β, few secondary structures), <strong>A</strong>rchitecture (the overall arrangement of secondary-structure elements), <strong>T</strong>opology (how they are connected, that is, the fold), and <strong>H</strong>omologous superfamily (domains with evidence of common ancestry). β-globin’s domain is <code>1.10.490.10</code>: Mainly Alpha → Orthogonal Bundle → Globin-like → Globins. So are myoglobin, neuroglobin and the <em>M. tuberculosis</em> truncated haemoglobin from the table above. Pfam, which works from sequence, needs a separate family for the truncated haemoglobin (PF01152, “Bacterial-like globin”, not PF00042, “Globin”) and connects the two only at the level of a <em>clan</em>. GFP, in contrast, is in CATH class 2 (Mainly Beta), Beta Barrel.</p>
+<p>Three other classifications exist, each with a different philosophy: <strong>SCOP</strong> (Murzin et al., 1995; expert manual curation), <strong>ECOD</strong> (Cheng et al., 2014; organised by evolutionary relationship), and <strong>TED</strong> (Lau, Bordin et al., 2024; domains parsed automatically from the entire AlphaFold Database, hundreds of millions of predicted structures). They do not always agree on where one domain ends or on how distant superfamilies group together. Knowing that several classifications exist, and why, therefore matters more than picking one.</p>
+</section>
+<section id="quaternary-structure-interfaces-and-ligands" class="level3" data-number="11.5.2">
+<h3 data-number="11.5.2" class="anchored" data-anchor-id="quaternary-structure-interfaces-and-ligands"><span class="header-section-number">11.5.2</span> Quaternary structure, interfaces and ligands</h3>
+<p>Beyond single chains, a complex is held together by <strong>interfaces</strong>, patches of surface where two chains touch. Interfaces are usually more hydrophobic and more conserved than the rest of the surface. Many proteins also bind <strong>ligands</strong>, small molecules or ions such as haemoglobin’s haem groups. Interfaces and ligand-binding sites are where much of a protein’s function happens, and predicting them is one of the open problems of Session 12.</p>
+</section>
+<section id="predicting-a-complex-docking" class="level3" data-number="11.5.3">
+<h3 data-number="11.5.3" class="anchored" data-anchor-id="predicting-a-complex-docking"><span class="header-section-number">11.5.3</span> Predicting a complex: docking</h3>
+<p>Predicting how two proteins of known structure fit together is called <strong>docking</strong>, and it has its own history, running alongside single-chain prediction and along the same three routes.</p>
+<p><strong>Shape and physics.</strong> Katchalski-Katzir et al.&nbsp;(1992, <a href="https://doi.org/10.1073/pnas.89.6.2195"><em>PNAS</em> 89:2195</a>) put both proteins on a 3D grid and scored shape complementarity for every relative translation at once using the fast Fourier transform, sampling rotations exhaustively. That became the standard engine. <strong>GRAMM</strong> used low-resolution grids that tolerate errors in the structures (Vakser 1995, <a href="https://doi.org/10.1093/protein/8.4.371"><em>Protein Eng</em> 8:371</a>), and <strong>ZDOCK</strong> added electrostatics and desolvation (Chen, Li &amp; Weng 2003, <a href="https://doi.org/10.1002/prot.10389"><em>Proteins</em> 52:80</a>). All of them produce thousands of candidate poses, so the hard part is not generating an answer but ranking the ones you have.</p>
+<p><strong>Data.</strong> <strong>HADDOCK</strong> drives the search with experimental information — mutations, NMR data — marking which residues are at the interface (Dominguez, Boelens &amp; Bonvin 2003, <a href="https://doi.org/10.1021/ja026939x"><em>J Am Chem Soc</em> 125:1731</a>).</p>
+<p><strong>Templates.</strong> A complex can also be modelled from a related complex whose structure is known. Templates “are available to model nearly all complexes of structurally characterized proteins” (Kundrotas, Zhu, Janin &amp; Vakser 2012, <a href="https://doi.org/10.1073/pnas.1200678109"><em>PNAS</em> 109:9438</a>); Petras Kundrotas, the first author, teaches on this course.</p>
+</section>
+<section id="judging-a-predicted-complex" class="level3" data-number="11.5.4">
+<h3 data-number="11.5.4" class="anchored" data-anchor-id="judging-a-predicted-complex"><span class="header-section-number">11.5.4</span> Judging a predicted complex</h3>
+<p>A complex needs its own measures, because the two chains can each be modelled well and still be put together wrongly. The convention is to superimpose on the larger chain, the <em>receptor</em>, and measure the error on the smaller one: that is <strong>ligand RMSD</strong>. <strong>Interface RMSD</strong> measures only over the residues in contact. A third kind of measure counts contacts rather than distances — what fraction of the real complex’s contacts the model reproduces. <strong>DockQ</strong> combines these into one number between 0 and 1 (Basu &amp; Wallner 2016, <a href="https://doi.org/10.1371/journal.pone.0161879"><em>PLoS One</em> 11:e0161879</a>), which is why it is the figure usually quoted.</p>
+<p><strong>CAPRI</strong> has been docking’s CASP since 2001 (Janin et al.&nbsp;2003, <a href="https://doi.org/10.1002/prot.10381"><em>Proteins</em> 52:2</a>). Until 2018 its verdict was consistent: targets with a template were predicted “very good to excellent”, but of 11 difficult targets without one, “medium and high quality models [were] submitted for only 3” (Lensink et al.&nbsp;2019, <a href="https://doi.org/10.1002/prot.25838"><em>Proteins</em> 87:1200</a>). What changed that is the subject of <a href="session12.html#sec-s12-complexes" class="quarto-xref"><span>Section 23.5</span></a>.</p>
+</section>
+<section id="one-protein-more-than-one-structure-haemoglobin-t-and-r" class="level3" data-number="11.5.5">
+<h3 data-number="11.5.5" class="anchored" data-anchor-id="one-protein-more-than-one-structure-haemoglobin-t-and-r"><span class="header-section-number">11.5.5</span> One protein, more than one structure: haemoglobin T and R</h3>
+<p>A PDB entry is one snapshot of one state. Haemoglobin has two classic states, deoxy (<strong>T</strong>, tense; <code>2HHB</code>) and oxy (<strong>R</strong>, relaxed; <code>1HHO</code>). Each chain hardly changes between them (TM-score 0.98), but the two α/β pairs rotate relative to each other by about 13–15° (Baldwin &amp; Chothia, 1979; the third discussion problem measures it). The notebook measures one consequence: the distance between the iron atoms of the two β-chain haems is about 5 Å shorter in the oxy state. This quaternary change is how haemoglobin binds oxygen cooperatively, since binding at one subunit makes binding at the others easier.</p>
+<p>It follows that <strong>a PDB structure is not necessarily “the” structure of a protein.</strong> Proteins can occupy different conformational states depending on ligands, partners and conditions. This matters whenever a predicted model is compared with “the” experimental structure, and it is one of the limitations that Session 12 returns to, because AlphaFold usually predicts one state.</p>
+</section>
+<section id="further-reading-2" class="level3" data-number="11.5.6">
+<h3 data-number="11.5.6" class="anchored" data-anchor-id="further-reading-2"><span class="header-section-number">11.5.6</span> Further reading</h3>
+<ul>
+<li>CATH, <a href="https://www.cathdb.info/"><code>cathdb.info</code></a>; SCOP, <a href="https://www.ebi.ac.uk/pdbe/scop/"><code>ebi.ac.uk/pdbe/scop</code></a>; ECOD, <a href="http://prodata.swmed.edu/ecod/"><code>prodata.swmed.edu/ecod</code></a>; TED, <a href="https://ted.cathdb.info/"><code>ted.cathdb.info</code></a></li>
+<li>RCSB PDB-101, <a href="https://pdb101.rcsb.org/motm/41">Hemoglobin</a> — the T and R states, illustrated</li>
+</ul>
+</section>
+</section>
+<section id="sec-s06-predict" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="sec-s06-predict"><span class="header-section-number">11.6</span> From structure back to sequence prediction</h2>
+<section id="secondary-structure-as-a-prediction-target" class="level3" data-number="11.6.1">
+<h3 data-number="11.6.1" class="anchored" data-anchor-id="secondary-structure-as-a-prediction-target"><span class="header-section-number">11.6.1</span> Secondary structure as a prediction target</h3>
+<p>Given only the sequence, could a computer predict which residues become helix, strand or coil? Stated as a learning problem, the task is:</p>
+<pre><code>input:   the sequence (or its profile), one window per residue
+target:  H (helix), E (strand) or C (coil) for every residue</code></pre>
+<p>The training labels come from solved structures. Programs such as DSSP assign them from backbone geometry and hydrogen bonds. The Session 6 notebook uses PyMOL’s <code>dss</code> assignment. What information could help the prediction? The residue itself is one source. Proline restricts φ and glycine permits an unusually wide range of angles. Its neighbours in the sequence are another. A third, from Session 5, is how that position varies across homologous sequences, that is, a profile. Sessions 7–11 develop the machinery for learning such mappings, and the course returns to this problem in Sessions 7, 9 and 10 and in the capstone project.</p>
+</section>
+<section id="predicting-the-whole-fold" class="level3" data-number="11.6.2">
+<h3 data-number="11.6.2" class="anchored" data-anchor-id="predicting-the-whole-fold"><span class="header-section-number">11.6.2</span> Predicting the whole fold</h3>
+<p>Predicting the full 3D structure has been one of biology’s hardest problems for decades. Since 1994 the <strong>CASP</strong> competition (Critical Assessment of Structure Prediction) has tested methods blindly, on structures that are solved but not yet published. The classical strategies each build on something you have already met:</p>
+<ul>
+<li><strong>Physics</strong> (<em>de novo</em> or <em>ab initio</em> modelling) searches for the lowest-energy arrangement of the chain, using physical interactions. It is rigorous in principle, but so expensive that it long worked only for small proteins. <strong>Rosetta</strong> (Baker lab) assembles structures from short fragments of known structures, and it grew into a tool for protein <em>design</em>.</li>
+<li><strong>Comparative (homology) modelling</strong> finds a related protein of known structure (Sessions 4–5) and builds the model on it as a template. It is reliable when a template exists, but useless for a new fold. The table above shows why it works: related sequences share their structure.</li>
+<li><strong>Contact prediction</strong> uses the fact that residues that touch tend to mutate together. Large alignments (Session 5) can therefore suggest which pairs may be in contact and help predict a contact map like the one in <a href="#fig-session06-hbb-distance-map" class="quarto-xref">Figure&nbsp;<span>11.15</span></a>.</li>
+<li><strong>Deep learning</strong> arrived with AlphaFold2 (2020), which combines learned representations, evolutionary information and geometry, and was the breakthrough in CASP14. David Baker, Demis Hassabis and John Jumper shared the 2024 Nobel Prize in Chemistry for protein design and structure prediction. Session 12 covers AlphaFold, once Sessions 7–11 have built up the neural-network machinery.</li>
+</ul>
+<p>In terms of representations, the course’s path from here is:</p>
+<pre><code>sequence
+  → profile / evolutionary information      (Session 5)
+  → learned representation                  (Sessions 7–11)
+  → local structure, contacts, distances    (Sessions 7, 10, 12)
+  → 3D structure                            (Session 12)</code></pre>
+</section>
+<section id="further-reading-3" class="level3" data-number="11.6.3">
+<h3 data-number="11.6.3" class="anchored" data-anchor-id="further-reading-3"><span class="header-section-number">11.6.3</span> Further reading</h3>
+<ul>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Homology_modeling">Homology modeling</a> and <a href="https://en.wikipedia.org/wiki/CASP">CASP</a></li>
+<li>Rosetta Commons, <a href="https://rosettacommons.org/"><code>rosettacommons.org</code></a></li>
+</ul>
+</section>
+</section>
+<section id="the-course-notebook" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="the-course-notebook"><span class="header-section-number">11.7</span> The course notebook</h2>
+<p>The <a href="notebooks/session06-protein-structure-in-code.html">Session 6 course notebook</a> begins with two short investigations. Which disulphide bonds hold the two chains of insulin together? How much can we learn about the structure of alcohol dehydrogenase by following Val172?</p>
+<p>You then compare deoxyhaemoglobin (2HHB) with oxyhaemoglobin (1HHO), assign secondary structure with PyMOL and draw distance and contact maps. The final calculations compare sequence and structure alignments and measure how far the two β-chain haem iron atoms move relative to one another when oxygen binds.</p>
+<p><a href="./notebooks/session06-protein-structure-in-code.ipynb" download="">Download the notebook</a> to run it in Colab or locally.</p>
+</section>
+<section id="check-your-understanding" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="check-your-understanding"><span class="header-section-number">11.8</span> Check your understanding</h2>
+<p>The questions below give immediate feedback and cover the sections above. They are in the same style as the course’s live in-class peer-instruction quizzes, and the full question bank is in <code>quizzes/session06.md</code> in the repository.</p>
+<div id="session06-quiz"></div>
+<script>
+renderQuiz("session06-quiz", [
+  {
+    question: "Haemoglobin's four chains (two alpha, two beta), each already folded, packed together into one assembly is an example of which level of structure?",
+    choices: ["Quaternary structure", "Primary structure", "Secondary structure", "Tertiary structure"],
+    correctIndex: 0,
+    explanation: "Quaternary structure is the arrangement of several separately folded chains; tertiary structure is the fold of one chain."
+  },
+  {
+    question: "Anfinsen showed that unfolded ribonuclease refolds on its own. Which conclusion is justified?",
+    choices: [
+      "For many globular proteins the sequence contains enough information to specify the native fold under the right conditions, though some proteins also need chaperones, ligands or partners, and some have no single fold",
+      "Every protein sequence folds into exactly one structure, whatever the conditions",
+      "Protein structure is determined by the cell, not by the sequence",
+      "Structure prediction from sequence is impossible in principle"
+    ],
+    correctIndex: 0,
+    explanation: "The principle makes structure prediction possible, but it is not a law for every protein: chaperones, ligands, partners, alternative states and intrinsic disorder all matter."
+  },
+  {
+    question: "In a contact map of a mostly helical protein, what does a stripe of contacts far from the diagonal represent?",
+    choices: [
+      "Long-range contacts: residues far apart in sequence but close in space, for example two helices packed against each other",
+      "Hydrogen bonds within one helix, between residues i and i+4",
+      "Residues that are identical in sequence",
+      "Errors in the structure"
+    ],
+    correctIndex: 0,
+    explanation: "Contacts within a helix are local and lie in the band along the diagonal; off-diagonal contacts connect parts of the chain that are far apart in sequence."
+  },
+  {
+    question: "The bacterial truncated haemoglobin (1IDR) aligns to beta-globin with a sequence-only score no better than shuffled sequences, yet TM-align finds a shared fold over more than 100 residues (TM-score 0.57). What does this show?",
+    choices: [
+      "Structure can remain recognisably similar after sequence similarity has become undetectable: structure is more conserved than sequence",
+      "The two proteins cannot be related, since their sequences show no signal",
+      "TM-align finds a match between any two proteins",
+      "The sequence alignment must contain a bug"
+    ],
+    correctIndex: 0,
+    explanation: "CATH classifies both in the same homologous superfamily (Globins). When sequence evidence fades, structural evidence can still reveal the relationship."
+  },
+  {
+    question: "Why is the TM-score usually preferred over RMSD for asking whether two proteins share a fold?",
+    choices: [
+      "It weights close residue pairs fully and distant ones hardly at all, and normalises by length, so one misplaced loop or a longer protein does not dominate it",
+      "It does not need the structures to be superimposed or aligned",
+      "It is always exactly 1 for proteins with the same fold",
+      "RMSD can only be computed for proteins of the same length"
+    ],
+    correctIndex: 0,
+    explanation: "TM-scores above about 0.5 usually mean the same fold, but that is a rule of thumb; borderline scores need other evidence."
+  },
+  {
+    question: "How does DALI compare two structures?",
+    choices: [
+      "It looks for residue correspondences that make the two proteins' patterns of internal residue-residue distances agree",
+      "It compares the amino-acid sequences with BLOSUM62",
+      "It counts how many helices and strands each protein has",
+      "It compares the proteins' molecular weights"
+    ],
+    correctIndex: 0,
+    explanation: "Distance maps do not depend on how a structure is oriented, so related folds give similar maps even when their sequences differ."
+  },
+  {
+    question: "Foldseek searches hundreds of millions of structures in minutes. What is the key idea?",
+    choices: [
+      "Each residue's local 3D environment is encoded as one letter of a learned 20-state 3Di alphabet, so structures become strings that fast sequence-search machinery can align",
+      "It compares only the first 50 residues of every structure",
+      "It skips significance testing to save time",
+      "It predicts structures with AlphaFold before comparing them"
+    ],
+    correctIndex: 0,
+    explanation: "A change of representation, like BLAST's and MMseqs2's word tricks for sequences. The 3Di states were learned with a variational autoencoder: a representation learned from data."
+  },
+  {
+    question: "CATH classifies beta-globin and the M. tuberculosis truncated haemoglobin in the same homologous superfamily (1.10.490.10, Globins), while Pfam puts them in two different families. Why can this happen?",
+    choices: [
+      "CATH groups domains by 3D structure, which can stay similar after sequence similarity has faded too far for one sequence family to cover both",
+      "Pfam is wrong and should be replaced by CATH",
+      "CATH only uses the protein names",
+      "The two proteins have identical sequences"
+    ],
+    correctIndex: 0,
+    explanation: "Sequence- and structure-based classifications are complementary. Pfam links the two families at a higher level, the Globin clan."
+  },
+  {
+    question: "Deoxy (2HHB) and oxy (1HHO) haemoglobin give a TM-score of 0.98 chain against chain, yet the beta-beta haem iron distance differs by about 5 Angstrom. What is the general lesson?",
+    choices: [
+      "A PDB entry is one snapshot of one state; a protein can occupy several conformational states, here differing mainly in how the chains are arranged",
+      "One of the two structures must be wrong",
+      "The chains themselves unfold when oxygen binds",
+      "TM-score cannot be computed for haemoglobin"
+    ],
+    correctIndex: 0,
+    explanation: "Each chain barely changes; the two alpha/beta pairs rotate relative to each other (the T-to-R transition). Comparing a prediction with 'the' structure needs this caveat."
+  },
+  {
+    question: "Secondary-structure prediction stated as a supervised learning problem: what are the input and the target?",
+    choices: [
+      "Input: the sequence (or its profile) around each residue. Target: helix, strand or coil for every residue, taken from solved structures",
+      "Input: the 3D coordinates. Target: the amino-acid sequence",
+      "Input: helix, strand or coil labels. Target: the protein's name",
+      "Input: the contact map. Target: the PDB identifier"
+    ],
+    correctIndex: 0,
+    explanation: "Sessions 7-11 build the machinery for learning such per-residue mappings; profiles (Session 5) turn out to be the most useful input."
+  }
+]);
+</script>
+</section>
+<section id="the-lab" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="the-lab"><span class="header-section-number">11.9</span> The lab</h2>
+<p><a href="./notebooks/session06-lab.ipynb" download="">Download the lab notebook</a> and run it in a hosted Colab CPU runtime, in your browser or from VS Code. The notebook installs PyMOL in that runtime and displays the structures inline. The six coordinate files are bundled with the notebook.</p>
+<p>Start with the backbone and secondary structure of haemoglobin chain B. Calculate Cα distances by hand and turn them into a contact map. Use RMSD and TM-align to compare globin and GFP folds, then reconstruct the oxygenated haemoglobin assembly and measure the change in the distance between its two β-chain haem irons. A short exercise uses native contacts and RMSDs to calculate DockQ.</p>
+<p>Compare an experimental myoglobin structure with an AlphaFold model to distinguish resolution, pLDDT and alignment RMSD. Finish by interpreting a saved Foldseek example and comparing CATH and Pfam classifications.</p>
+<section id="submitting-this-lab" class="level3" data-number="11.9.1">
+<h3 data-number="11.9.1" class="anchored" data-anchor-id="submitting-this-lab"><span class="header-section-number">11.9.1</span> Submitting this lab</h3>
+<p>This lab is administered through Canvas, not through this book. See the course’s Canvas page for the current quiz, the deadline and how to submit.</p>
+</section>
+</section>
+<section id="whats-next" class="level2" data-number="11.10">
+<h2 data-number="11.10" class="anchored" data-anchor-id="whats-next"><span class="header-section-number">11.10</span> What’s next</h2>
+<p>This session gave you structural properties that are worth predicting from sequence. Session 7 starts building the machinery to predict them. It returns to the weighted sum that a PSSM computes, <span class="math inline">\(S(x) = \sum_i w[i,
+x_i]\)</span>, and formalises it as a <strong>perceptron</strong> whose weights are <em>learned</em> from labelled examples. It then applies the perceptron to the secondary structure you met in this session, through Rost &amp; Sander’s PHD method, and shows why the helix you saw in PyMOL can be hard to predict from a window of residues.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./notebooks/session05-blast-and-profiles-in-code.html" class="pagination-link" aria-label="Session 5 — Notebook">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 5 — Notebook</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./notebooks/session06-protein-structure-in-code.html" class="pagination-link" aria-label="Session 6 — Notebook">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Session 6 — Notebook</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Found an error or something unclear? <a href="https://bioinfo.se/internal/kb8029-feedback/">Send feedback</a> (university login), open an <a href="https://github.com/ElofssonLab/kb8029-book/issues">issue on GitHub</a>, or email arne@bioinfo.se with the subject “KB8029 feedback”. The course is open access, and your feedback improves it.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>
+// Keep the browser tab title consistent with the displayed session title.
+document.title = document.title.replace(/^\d+(?:\.\d+)*\s+(?=Session\s+\d+\b)/i, "");
+
+// Group each session's textbook and notebook beneath one unlinked title.
+const sidebar = document.querySelector("#quarto-sidebar");
+const sidebarLinks = [...(sidebar?.querySelectorAll(".sidebar-item-container > a.sidebar-link") || [])];
+const notebooks = new Map();
+for (const link of sidebarLinks) {
+  const match = link.getAttribute("href")?.match(/(?:^|\/)notebooks\/session(\d+)[^/]*\.html(?:[?#]|$)/);
+  if (match) notebooks.set(Number(match[1]), link);
+}
+for (const textbook of sidebarLinks) {
+  const match = textbook.getAttribute("href")?.match(/(?:^|\/)session(\d+)\.html(?:[?#]|$)/);
+  if (!match) continue;
+  const number = Number(match[1]);
+  const container = textbook.parentElement;
+  const title = document.createElement("span");
+  title.className = "sidebar-item-text menu-text sidebar-session-title";
+  title.id = `sidebar-session-${number}`;
+  title.textContent = (textbook.querySelector(".chapter-title") || textbook.querySelector(".menu-text")).textContent.trim();
+  const links = document.createElement("div");
+  links.className = "sidebar-session-links";
+  links.setAttribute("role", "group");
+  links.setAttribute("aria-labelledby", title.id);
+  container.classList.add("sidebar-session");
+  container.prepend(title);
+  for (const [link, label] of [[textbook, "textbook"], [notebooks.get(number), "notebook"]]) {
+    if (!link) continue;
+    const oldItem = link.closest("li.sidebar-item");
+    const icon = document.createElement("i");
+    icon.className = label === "textbook" ? "bi bi-book" : "bi bi-journal-code";
+    icon.setAttribute("aria-hidden", "true");
+    const resourceLabel = document.createElement("span");
+    resourceLabel.className = "sidebar-resource-label";
+    resourceLabel.textContent = label;
+    link.replaceChildren(icon, resourceLabel);
+    link.setAttribute("aria-label", `Session ${number} ${label}`);
+    if (link.classList.contains("active")) link.setAttribute("aria-current", "page");
+    links.append(link);
+    if (label === "notebook") oldItem.remove();
+  }
+  container.append(links);
+}
+
+// Emphasise the leading labels in the book navigation.
+for (const menu of document.querySelectorAll("#quarto-sidebar .menu-text")) {
+  const title = menu.querySelector(".chapter-title") || menu;
+  const text = title.firstChild;
+  if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+  const prefix = text.textContent.match(/^(Session\s*\d+\s*[:—–-]|Setup\s*:|Capstone Project\s*:)/i);
+  if (!prefix) continue;
+  const label = document.createElement("strong");
+  label.className = "sidebar-label";
+  label.textContent = prefix[0];
+  text.splitText(prefix[0].length);
+  title.replaceChild(label, text);
+  for (const child of [...menu.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) child.remove();
+  }
+}
+
+// Keep the menu at the clicked position across textbook/notebook pages.
+if (sidebar) {
+  const scrollKey = "kb8029-sidebar-position";
+  const currentPage = new URL(window.location.href);
+  currentPage.hash = "";
+  let savedTop = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
+    if (saved?.destination === currentPage.href && Number.isFinite(saved.top) && saved.top >= 0) {
+      savedTop = saved.top;
+      sessionStorage.removeItem(scrollKey);
+    }
+  } catch (_) {
+    // Navigation still works when browser storage is unavailable.
+  }
+
+  sidebar.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a.sidebar-link");
+    if (!link || !sidebar.contains(link) || link.hasAttribute("download")) return;
+    const target = link.getAttribute("target");
+    if (target && target.toLowerCase() !== "_self") return;
+    const destination = new URL(link.href);
+    if (destination.origin !== currentPage.origin) return;
+    const hash = destination.hash;
+    destination.hash = "";
+    if (hash && destination.href === currentPage.href) return;
+    try {
+      sessionStorage.setItem(scrollKey, JSON.stringify({ destination: destination.href, top: sidebar.scrollTop }));
+    } catch (_) {}
+  });
+
+  if (savedTop !== null) {
+    let restorePending = true;
+    const restorePosition = () => {
+      if (restorePending && sidebar.clientHeight > 0) sidebar.scrollTop = savedTop;
+    };
+    // Quarto also scrolls its active item after layout; restore after it.
+    const restoreAfterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restorePosition));
+    restorePosition();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", restoreAfterLayout, { once: true });
+    } else {
+      restoreAfterLayout();
+    }
+    window.addEventListener("load", restoreAfterLayout, { once: true });
+    sidebar.addEventListener("shown.bs.collapse", restoreAfterLayout);
+    document.fonts?.ready.then(restoreAfterLayout);
+    // Late font/image loading must not undo the reader's own scrolling.
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      sidebar.addEventListener(event, () => { restorePending = false; }, { once: true, passive: true });
+    }
+  }
+}
+</script>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

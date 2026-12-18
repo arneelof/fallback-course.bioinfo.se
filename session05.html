@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Session 5: Advanced Database Search &amp; Profile Methods – Bioinformatics &amp; Deep Learning — Course Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./notebooks/session05-blast-and-profiles-in-code.html" rel="next">
+<link href="./notebooks/session04-alignment-in-code.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-343830dee7e81009abd9657442190b55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="js/quiz-widget.js?v=21a04112"></script>
+<script src="js/dp-matrix.js?v=c23a9cc4"></script>
+<script src="js/blast-search.js?v=73a2c07b"></script>
+<script src="js/hmm-viterbi.js?v=d6b77363"></script>
+<script src="js/playground-embed.js?v=1083b8dd"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="session-titles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./session05.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bioinformatics &amp; Deep Learning — Course Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="./KB8029-course-notes.pdf" title="All course pages as one PDF" class="quarto-navigation-tool px-1" aria-label="All course pages as one PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course-info.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Information &amp; Logistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Setup: VS Code, and Colab when you need a GPU</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session00.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 0: Introduction to the Course</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Session 1: Math Prerequisites</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session01-math-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Session 1 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Session 2: Working like a computational biologist in Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session02-working-in-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Session 2 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Session 3: Biological Databases</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session03-databases-in-code.html" class="sidebar-item-text sidebar-link" rel="noopener noreferrer" target="_blank">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Session 3 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Session 4: Sequence Alignment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session04-alignment-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Session 4 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session05.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session05-blast-and-profiles-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 5 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Session 6: Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session06-protein-structure-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Session 6 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Session 7: Linear Models, Gradient Descent, the XOR Problem &amp; Secondary Structure Prediction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session07-gradient-descent-xor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Session 7 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Session 8: Machine Learning Foundations &amp; Practical PyTorch</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session08-ml-foundations-and-pytorch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Session 8 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Session 9: How a Neural Network Learns, and Why Training Fails</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session09-backprop-training-regularization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Session 9 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Session 10: CNNs, from ImageNet to Biology</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session10-cnns-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Session 10 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Session 11: Sequences, Language Models and SignalP</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session11-rnns-lstm-gru-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Session 11 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./session12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Session 12: AlphaFold and Generative Models of Protein Structure</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notebooks/session12-alphafold-and-generative-models-in-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Session 12 — Notebook</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./capstone.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capstone Project: Secondary Structure Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra/session-genomes-B1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Genomes B1: How a genome is read</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra/session-genomes-B2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Genomes B2: What a genome contains</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals"><span class="header-section-number">9.1</span> Learning goals</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-uniprot-further-reading" id="toc-sec-s05-uniprot-further-reading" class="nav-link" data-scroll-target="#sec-s05-uniprot-further-reading"><span class="header-section-number">9.1.1</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s05-scaling" id="toc-sec-s05-scaling" class="nav-link" data-scroll-target="#sec-s05-scaling"><span class="header-section-number">9.2</span> Small words, big searches</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-seeding" id="toc-sec-s05-seeding" class="nav-link" data-scroll-target="#sec-s05-seeding"><span class="header-section-number">9.2.1</span> Build the word list</a></li>
+  <li><a href="#sec-s05-find-word" id="toc-sec-s05-find-word" class="nav-link" data-scroll-target="#sec-s05-find-word"><span class="header-section-number">9.2.2</span> Find a word in the target</a></li>
+  <li><a href="#sec-s05-extension" id="toc-sec-s05-extension" class="nav-link" data-scroll-target="#sec-s05-extension"><span class="header-section-number">9.2.3</span> Stage 2 · Follow the score, keep the best</a></li>
+  <li><a href="#sec-s05-two-hit" id="toc-sec-s05-two-hit" class="nav-link" data-scroll-target="#sec-s05-two-hit"><span class="header-section-number">9.2.4</span> Two hits worth following</a></li>
+  <li><a href="#sec-s05-blast-further-reading" id="toc-sec-s05-blast-further-reading" class="nav-link" data-scroll-target="#sec-s05-blast-further-reading"><span class="header-section-number">9.2.5</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s05-evalue" id="toc-sec-s05-evalue" class="nav-link" data-scroll-target="#sec-s05-evalue"><span class="header-section-number">9.3</span> How surprising is this hit?</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-score-tail" id="toc-sec-s05-score-tail" class="nav-link" data-scroll-target="#sec-s05-score-tail"><span class="header-section-number">9.3.1</span> How high can a chance search score?</a></li>
+  <li><a href="#sec-s05-chance-count" id="toc-sec-s05-chance-count" class="nav-link" data-scroll-target="#sec-s05-chance-count"><span class="header-section-number">9.3.2</span> Count the chance hits</a></li>
+  <li><a href="#sec-s05-bit-score" id="toc-sec-s05-bit-score" class="nav-link" data-scroll-target="#sec-s05-bit-score"><span class="header-section-number">9.3.3</span> Put scores on a common scale</a></li>
+  <li><a href="#sec-s05-effective-space" id="toc-sec-s05-effective-space" class="nav-link" data-scroll-target="#sec-s05-effective-space"><span class="header-section-number">9.3.4</span> Count the room an alignment has</a></li>
+  <li><a href="#sec-s05-statistics-further-reading" id="toc-sec-s05-statistics-further-reading" class="nav-link" data-scroll-target="#sec-s05-statistics-further-reading"><span class="header-section-number">9.3.5</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#blasts-ideas-at-modern-database-scale-mmseqs2" id="toc-blasts-ideas-at-modern-database-scale-mmseqs2" class="nav-link" data-scroll-target="#blasts-ideas-at-modern-database-scale-mmseqs2"><span class="header-section-number">9.4</span> MMseqs2 · BLAST-inspired search for large protein databases</a>
+  <ul class="collapse">
+  <li><a href="#shared-with-blast" id="toc-shared-with-blast" class="nav-link" data-scroll-target="#shared-with-blast"><span class="header-section-number">9.4.1</span> Shared with BLAST</a></li>
+  <li><a href="#fewer-hits-to-check" id="toc-fewer-hits-to-check" class="nav-link" data-scroll-target="#fewer-hits-to-check"><span class="header-section-number">9.4.2</span> Fewer hits to check</a></li>
+  <li><a href="#faster-lookup-and-scoring" id="toc-faster-lookup-and-scoring" class="nav-link" data-scroll-target="#faster-lookup-and-scoring"><span class="header-section-number">9.4.3</span> Faster lookup and scoring</a></li>
+  <li><a href="#trade-offs" id="toc-trade-offs" class="nav-link" data-scroll-target="#trade-offs"><span class="header-section-number">9.4.4</span> Trade-offs</a></li>
+  <li><a href="#sec-s05-mmseqs2-further-reading" id="toc-sec-s05-mmseqs2-further-reading" class="nav-link" data-scroll-target="#sec-s05-mmseqs2-further-reading"><span class="header-section-number">9.4.5</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#from-one-sequence-to-many-psi-blast-and-the-pssm" id="toc-from-one-sequence-to-many-psi-blast-and-the-pssm" class="nav-link" data-scroll-target="#from-one-sequence-to-many-psi-blast-and-the-pssm"><span class="header-section-number">9.5</span> PSI-BLAST · One tune opens the archive</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-psi-blast-iteration" id="toc-sec-s05-psi-blast-iteration" class="nav-link" data-scroll-target="#sec-s05-psi-blast-iteration"><span class="header-section-number">9.5.1</span> One violinist, then a whole ensemble</a></li>
+  <li><a href="#sec-s05-pssm" id="toc-sec-s05-pssm" class="nav-link" data-scroll-target="#sec-s05-pssm"><span class="header-section-number">9.5.2</span> Build a PSSM · From sheet music to a scorecard</a></li>
+  <li><a href="#sec-s05-psiblast-further-reading" id="toc-sec-s05-psiblast-further-reading" class="nav-link" data-scroll-target="#sec-s05-psiblast-further-reading"><span class="header-section-number">9.5.3</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#sec-s05-hmm" id="toc-sec-s05-hmm" class="nav-link" data-scroll-target="#sec-s05-hmm"><span class="header-section-number">9.6</span> Profile hidden Markov models · Inside the black box</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-hmm-observations" id="toc-sec-s05-hmm-observations" class="nav-link" data-scroll-target="#sec-s05-hmm-observations"><span class="header-section-number">9.6.1</span> What did the raccoon do?</a></li>
+  <li><a href="#sec-s05-hmm-states" id="toc-sec-s05-hmm-states" class="nav-link" data-scroll-target="#sec-s05-hmm-states"><span class="header-section-number">9.6.2</span> Key concepts · States, transitions and emissions</a></li>
+  <li><a href="#sec-s05-hmm-architecture" id="toc-sec-s05-hmm-architecture" class="nav-link" data-scroll-target="#sec-s05-hmm-architecture"><span class="header-section-number">9.6.3</span> General architecture · From Begin to End</a></li>
+  <li><a href="#sec-s05-hmm-probabilities" id="toc-sec-s05-hmm-probabilities" class="nav-link" data-scroll-target="#sec-s05-hmm-probabilities"><span class="header-section-number">9.6.4</span> Normalising transition and emission probabilities</a></li>
+  <li><a href="#sec-s05-hmm-training" id="toc-sec-s05-hmm-training" class="nav-link" data-scroll-target="#sec-s05-hmm-training"><span class="header-section-number">9.6.5</span> Construct (train) a profile from an alignment</a></li>
+  <li><a href="#sec-s05-hmm-path-score" id="toc-sec-s05-hmm-path-score" class="nav-link" data-scroll-target="#sec-s05-hmm-path-score"><span class="header-section-number">9.6.6</span> Score an aligned sequence</a></li>
+  <li><a href="#sec-s05-hmm-viterbi" id="toc-sec-s05-hmm-viterbi" class="nav-link" data-scroll-target="#sec-s05-hmm-viterbi"><span class="header-section-number">9.6.7</span> Optional reading · Align a query with Viterbi</a></li>
+  <li><a href="#sec-s05-hmm-scoring-widget" id="toc-sec-s05-hmm-scoring-widget" class="nav-link" data-scroll-target="#sec-s05-hmm-scoring-widget"><span class="header-section-number">9.6.8</span> Try it · Score an alignment</a></li>
+  <li><a href="#sec-s05-hmm-further-watching" id="toc-sec-s05-hmm-further-watching" class="nav-link" data-scroll-target="#sec-s05-hmm-further-watching"><span class="header-section-number">9.6.9</span> Further watching</a></li>
+  <li><a href="#sec-s05-hmm-further-reading" id="toc-sec-s05-hmm-further-reading" class="nav-link" data-scroll-target="#sec-s05-hmm-further-reading"><span class="header-section-number">9.6.10</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#what-neither-a-pssm-nor-a-profile-hmm-can-represent" id="toc-what-neither-a-pssm-nor-a-profile-hmm-can-represent" class="nav-link" data-scroll-target="#what-neither-a-pssm-nor-a-profile-hmm-can-represent"><span class="header-section-number">9.7</span> Beyond PSSMs and HMMs · Let positions talk to each other</a>
+  <ul class="collapse">
+  <li><a href="#sec-s05-beyond-profiles-further-reading" id="toc-sec-s05-beyond-profiles-further-reading" class="nav-link" data-scroll-target="#sec-s05-beyond-profiles-further-reading"><span class="header-section-number">9.7.1</span> Further reading</a></li>
+  </ul></li>
+  <li><a href="#the-course-notebook" id="toc-the-course-notebook" class="nav-link" data-scroll-target="#the-course-notebook"><span class="header-section-number">9.8</span> The course notebook</a></li>
+  <li><a href="#the-lab" id="toc-the-lab" class="nav-link" data-scroll-target="#the-lab"><span class="header-section-number">9.9</span> The lab</a>
+  <ul class="collapse">
+  <li><a href="#submitting-this-lab" id="toc-submitting-this-lab" class="nav-link" data-scroll-target="#submitting-this-lab"><span class="header-section-number">9.9.1</span> Submitting this lab</a></li>
+  </ul></li>
+  <li><a href="#whats-next" id="toc-whats-next" class="nav-link" data-scroll-target="#whats-next"><span class="header-section-number">9.10</span> What’s next</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Session 5: Advanced Database Search &amp; Profile Methods</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Notebook:</strong> <a href="notebooks/session05-blast-and-profiles-in-code.html" target="_blank">Session 5 — BLAST and Profile Methods in code</a> — the code behind this page. <a href="./notebooks/session05-blast-and-profiles-in-code.ipynb" download="">Download it</a> to run it yourself.</p>
+<p><strong>Lecture slides</strong> · <a href="teachers/slides/lecture_advanced_search_Feb2027_SU.pptx">Animated PowerPoint</a> · <a href="teachers/slides/lecture_advanced_search_Feb2027_SU.pdf">PDF</a></p>
+<!-- video-links: generated by tools/builders/make_video_links.py -->
+<p><strong>Lecture video:</strong> the slides read aloud, with captions — <a href="watch.html?v=session05-video-part1" target="_blank">block 1</a> (32 min) · <a href="watch.html?v=session05-video-part2" target="_blank">block 2</a> (14 min) · <a href="watch.html?v=session05-video-part3" target="_blank">block 3</a> (21 min). <!-- /video-links --></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Sources and figure provenance
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The word-list and extension examples use reviewed UniProt sequences. The BLAST schematics were created for this book. The PSI-BLAST and profile-drift cartoons come from the lecture illustrations. The raccoon illustration is adapted from the lecture. The profile HMM diagrams are simplified from the lecture’s architecture and Viterbi examples. The cartoon of residues 12 and 71 illustrates a hypothetical contact in a folded protein. The course notebook uses UniProt beta-globin fragments and three selected Pfam matches to human BRCA1 from InterPro.</p>
+<p><strong>AI-generated illustrations.</strong> The filtering illustration (<a href="#fig-s05-heuristic-sorter" class="quarto-xref">Figure&nbsp;<span>9.1</span></a>), the BLASTP and MMseqs2 detectives (<a href="#fig-s05-mmseqs2-library" class="quarto-xref">Figure&nbsp;<span>9.5</span></a>) and the folded-chain cartoon of residues 12 and 71 (<a href="#fig-s05-residue-neighbours" class="quarto-xref">Figure&nbsp;<span>9.11</span></a>) were generated for teaching.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Love in a large database
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<blockquote class="blockquote">
+<p>“I’ve finally found my perfect match! A one-in-a-million chance!”</p>
+<p>“How large was the database?”</p>
+<p>“One billion.”</p>
+<p>“Congratulations! You have a thousand dates.”</p>
+</blockquote>
+</div>
+</div>
+<section id="learning-goals" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="learning-goals"><span class="header-section-number">9.1</span> Learning goals</h2>
+<p>Session 3 introduced biological databases and illustrated the scale of the information they contain. For example, UniProtKB release 2026_03 contained approximately <strong>150 million protein entries</strong>. Collections of this size provide opportunities to investigate an unfamiliar sequence by finding relatives whose properties have already been studied. But how can we find those relatives without knowing their names or identifiers?</p>
+<p>Session 4 presented methods for pairwise sequence comparison, including global and local alignment using dynamic programming. For a query of length <span class="math inline">\(m\)</span> and a target of length <span class="math inline">\(n\)</span>, standard dynamic programming evaluates an alignment matrix containing approximately <span class="math inline">\(m\times n\)</span> cells. Repeating these calculations for every database entry, including unrelated sequences, makes optimal pairwise alignment computationally expensive.</p>
+<p>Session 5 introduces methods that make sequence database searching more efficient. We begin with BLAST, which identifies short, promising matches and extends them, then evaluates their statistical significance. We next examine how information from multiple related sequences can guide further searches, using position-specific scoring matrices in PSI-BLAST and profile hidden Markov models.</p>
+<p>By the end of this session, you should be able to:</p>
+<ol type="1">
+<li>explain why sequence database searches use heuristics, describe BLAST’s seed–extend–evaluate strategy, and interpret raw scores, bit scores and E-values when assessing search results;</li>
+<li>construct and use a position-specific scoring matrix (PSSM), explain the roles of background frequencies and pseudocounts, and describe how PSI-BLAST builds profiles iteratively;</li>
+<li>construct a simple profile hidden Markov model (HMM) from a multiple sequence alignment, estimate transition and emission probabilities, and use the Viterbi algorithm to find the most probable alignment path.</li>
+</ol>
+<p>Before the lecture, use <strong>Session 5 → Questions before the lecture</strong> in Canvas to send one or two questions about the reading. Write one question per box. You can leave the second box blank. Submit by <strong>18:00 Stockholm time on the day before the lecture</strong>.</p>
+<section id="sec-s05-uniprot-further-reading" class="level3" data-number="9.1.1">
+<h3 data-number="9.1.1" class="anchored" data-anchor-id="sec-s05-uniprot-further-reading"><span class="header-section-number">9.1.1</span> Further reading</h3>
+<ul>
+<li>UniProt Consortium (2027), <a href="https://doi.org/10.1093/nar/gkag1225" target="_blank" rel="noopener noreferrer">UniProt database update</a>, describes the UniProtKB release used in the database-size example.</li>
+</ul>
+</section>
+</section>
+<section id="sec-s05-scaling" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-s05-scaling"><span class="header-section-number">9.2</span> Small words, big searches</h2>
+<p>A search starts with a query sequence and a question. Where in the database might there be a related sequence? In Session 4 we compared two sequences by filling an alignment matrix. BLAST starts with a cheaper question. Does this part of the database contain a short word that would score well against the query?</p>
+<p><strong>BLAST</strong> stands for Basic Local Alignment Search Tool. For a protein search, it builds a list of short words and scans the database for them. It <strong>seeds</strong> the search with promising word hits, <strong>extends</strong> those hits into local alignments, and <strong>evaluates</strong> how surprising the scores are. This section follows the first two stages. <a href="#sec-s05-evalue" class="quarto-xref"><span>Section 9.3</span></a> takes up the third.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Optional reading · Sort first, score later
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A <strong>heuristic</strong> uses a rule that usually gets a useful result with less work than an exhaustive search. One common strategy is to give every candidate a cheap check and spend time on a detailed comparison only when the candidate passes. The check needs to be fast, and it needs to keep enough good candidates to make the search useful.</p>
+<div id="fig-s05-heuristic-sorter" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A small sorter sends most candidate cards to a bin and some to a magnifier. A starred card is among the discards.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-heuristic-sorter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-heuristic-sorter.webp" class="img-fluid figure-img" style="width:82.0%" alt="A small sorter sends most candidate cards to a bin and some to a magnifier. A starred card is among the discards.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-heuristic-sorter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: A cheap check keeps a few candidates for detailed examination. The star in the bin marks a useful candidate that the filter missed.
+</figcaption>
+</figure>
+</div>
+<p>A strict filter sends fewer candidates on for examination, which saves time. It can also discard a weak match that would have looked convincing after a full comparison. A more permissive filter can retain that match, along with extra candidates that turn out to be unhelpful. In BLAST, the word-score threshold is one place where we can see this trade-off in action.</p>
+</div>
+</div>
+</div>
+<section id="sec-s05-seeding" class="level3" data-number="9.2.1">
+<h3 data-number="9.2.1" class="anchored" data-anchor-id="sec-s05-seeding"><span class="header-section-number">9.2.1</span> Build the word list</h3>
+<p>Start at the first residue of a protein query and read three letters. Move one residue to the right and read the next three. A 50-residue query therefore gives 48 overlapping words of length <span class="math inline">\(W=3\)</span>. For example, the human beta-globin fragment used below starts with <code>GEALGR</code>, giving <code>GEA</code>, <code>EAL</code>, <code>ALG</code> and <code>LGR</code> as its first four words. The word length is a search setting. Three is the length we use here.</p>
+<p>A useful database word can differ from a query word. BLAST scores a candidate by adding the substitution scores of its corresponding letters, using a matrix such as BLOSUM62 from Session 4. A candidate joins a query word’s <strong>neighbourhood</strong> when its score is at least the threshold <span class="math inline">\(T\)</span>.</p>
+<p>The <strong>lookup table</strong> collects those neighbourhoods for the whole query. A key is a word BLAST might read in a database sequence. Its value lists every query position that word can seed. During the scan, an exact match to a table key may therefore seed an inexact match to the original query word. A lookup can return several positions, one position, or none.</p>
+<div class="tryit callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Try it · Make a word earn its place
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The query is residues 26–75 of human beta-globin. Start with its first three-letter word, <code>GEA</code>, and predict the BLOSUM62 score of <code>GDS</code>. Add the three pair scores for <code>G/G</code>, <code>E/D</code> and <code>A/S</code>. Would <code>GDS</code> enter the list at <span class="math inline">\(T=11\)</span>? What about <span class="math inline">\(T=9\)</span>?</p>
+<div id="s05-try-seed"></div>
+<script src="js/blast-words.js?v=62e86085"></script>
+<script>
+renderBlastWords("s05-try-seed");
+</script>
+<p>Change the threshold from 11 to 9. Compare the size of the selected word’s neighbourhood and the number of distinct keys in the whole lookup table. Look up <code>GDS</code> and check which query starts it points to.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your prediction
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The pair scores are <span class="math inline">\(6+2+1=9\)</span>. At <span class="math inline">\(T=11\)</span>, <code>GDS</code> is below the threshold. At <span class="math inline">\(T=9\)</span>, it qualifies because the threshold includes equality. The neighbourhood of <code>GEA</code> grows from 9 to 34 words, while the whole table grows from 856 to 2,108 distinct keys. The lookup for <code>GDS</code> at <span class="math inline">\(T=9\)</span> returns fragment starts 1 and 22, where the query words are <code>GEA</code> and <code>GDL</code>. A lower threshold gives the search more chances to start an alignment, and more hits to check.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s05-find-word" class="level3" data-number="9.2.2">
+<h3 data-number="9.2.2" class="anchored" data-anchor-id="sec-s05-find-word"><span class="header-section-number">9.2.2</span> Find a word in the target</h3>
+<p>Align a three-letter word from the query with a three-letter word from the target, without gaps, and add the three BLOSUM62 substitution scores. The pair is a <strong>word hit if the sum is greater than or equal to the word-score threshold <span class="math inline">\(T\)</span></strong>.</p>
+<p>For each word it might read in the target, the lookup table stores the query starts where that word meets the threshold. BLAST scans the target one word at a time and retrieves those query starts. Each returned query start <span class="math inline">\(q\)</span> gives a hit at <span class="math inline">\((q,t)\)</span>, where <span class="math inline">\(t\)</span> is the start of the target word. If the same target word appears at several positions, each occurrence can yield its own hits.</p>
+<p>In the human and salmon beta-globin fragments below, the human query word <code>HLD</code> starts at residue 78. Its neighbourhood includes <code>NLD</code> because their BLOSUM62 score is <span class="math inline">\(1+4+6=11\)</span>. That meets the threshold <span class="math inline">\(T=11\)</span>, so the pair qualifies. The salmon target has <code>NLD</code> at residue 78, so the lookup yields a hit at <span class="math inline">\((78,78)\)</span>. A lookup for <code>GKT</code> at target position 65 returns no query starts at this threshold.</p>
+<p>The course notebook <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-lookup" target="_blank" rel="noopener noreferrer">builds the lookup table and scans the salmon fragment</a>. Follow the query word <code>HGK</code> to see why a single word can point to two different alignments.</p>
+</section>
+<section id="sec-s05-extension" class="level3" data-number="9.2.3">
+<h3 data-number="9.2.3" class="anchored" data-anchor-id="sec-s05-extension"><span class="header-section-number">9.2.3</span> Stage 2 · Follow the score, keep the best</h3>
+<p>The original BLAST algorithm could start an extension as soon as it found one word hit. An <strong>ungapped extension</strong> grows that seed to the left and right by adding one aligned residue pair at a time. Each step stays on the same diagonal in the alignment matrix because it advances one position in both sequences. Each new pair adds its BLOSUM62 score to the running total. Positive pairs can bring that total to a new high. A negative pair lowers it, and the next few pairs may recover the lost points. BLAST therefore tracks the <strong>best score so far</strong> along with the <strong>running score</strong>.</p>
+<p>The <strong>X-drop</strong> rule limits how far the search explores beyond a high point. In the widget below, extension stops in the chosen direction as soon as the difference between the best and running scores reaches <span class="math inline">\(X\)</span>, or when the fragment ends. It then trims back to the position that gave the best score. The last pair examined tells us where the search stopped. The best endpoint tells us what goes into the retained alignment.</p>
+<p>A <strong>high-scoring segment pair</strong> (HSP) is a strong local alignment between a segment of the query and a segment of the target. In the original BLAST, an HSP was ungapped. Its score included the seed and the retained extension. Gapped BLAST can use a sufficiently strong ungapped HSP to start a gapped local alignment, and it also uses HSP for the resulting gapped segment pair. A single target sequence can contain several HSPs, for example when it shares two separate conserved regions with the query.</p>
+</section>
+<section id="sec-s05-two-hit" class="level3" data-number="9.2.4">
+<h3 data-number="9.2.4" class="anchored" data-anchor-id="sec-s05-two-hit"><span class="header-section-number">9.2.4</span> Two hits worth following</h3>
+<p>BLAST introduced the <strong>two-hit rule in 1997</strong>, with the release of gapped BLAST. The rule changes when ungapped extension starts. It waits for a second word hit that supports the same ungapped alignment. This saves work because many isolated hits occur by chance.</p>
+<p>Plot the query start <span class="math inline">\(q\)</span> along the horizontal axis and the target start <span class="math inline">\(t\)</span> along the vertical axis, with positions increasing to the right and upward, as in <a href="#fig-s05-two-hit" class="quarto-xref">Figure&nbsp;<span>9.2</span></a>. Advancing one residue in both sequences moves up and to the right, keeping the <strong>offset <span class="math inline">\(t-q\)</span> constant</strong>. Hits 1 and 2 share offset <span class="math inline">\(+3\)</span> and lie on the same diagonal. Hit 3 has offset <span class="math inline">\(-9\)</span> and lies on a different diagonal. A single ungapped path cannot pass through both diagonals.</p>
+<p>For the rule to trigger extension, the two words must also be <strong>non-overlapping</strong> and their starts must lie within a specified window along the diagonal. Hits 1 and 2 start seven residues apart, within the 40-residue window used below, and their three-residue words do not overlap. In the protein two-hit implementation, BLAST starts at the later hit and checks whether extending left reaches the earlier hit before extending to the right.</p>
+<div id="fig-s05-two-hit" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Query starts increase rightward and target starts upward. Hits 1 at query 5, target 8 and 2 at query 12, target 15 lie on the same rising solid diagonal. Hit 3 at query 16, target 7 lies on a separate rising dashed diagonal.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-two-hit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-blast-two-hit.png" class="img-fluid figure-img" style="width:92.0%" alt="Query starts increase rightward and target starts upward. Hits 1 at query 5, target 8 and 2 at query 12, target 15 lie on the same rising solid diagonal. Hit 3 at query 16, target 7 lies on a separate rising dashed diagonal.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-two-hit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.2: Hits 1 and 2 share offset <span class="math inline">\(+3\)</span> on the solid diagonal and can trigger extension. Hit 3 has offset <span class="math inline">\(-9\)</span> on the dashed diagonal.
+</figcaption>
+</figure>
+</div>
+<div class="tryit callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>From a word hit to an extension
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Follow the order used by two-hit BLAST. Find a word hit, compare it with another hit, then follow the extension when the pair qualifies.</p>
+<p>The target-word menu marks words that have a query hit. Salmon <code>GKT</code> at position 65 has no query hit at this threshold, so the comparison stays hidden. Salmon <code>HGK</code> at position 64 matches human <code>HGK</code> at position 64, giving Hit A at <span class="math inline">\((64,64)\)</span>.</p>
+<p>The comparison shows why different partners give different results. Paired with <span class="math inline">\((64,64)\)</span>, the hit at <span class="math inline">\((64,70)\)</span> lies on a different diagonal, with offset <span class="math inline">\(+6\)</span> compared with the first hit’s <span class="math inline">\(0\)</span>. The hit at <span class="math inline">\((78,78)\)</span> shares offset <span class="math inline">\(0\)</span> and starts 14 residues later. That pair passes the two-hit check, revealing a rightward trace from the later seed, <code>HLD / NLD</code>. The hits at <span class="math inline">\((78,78)\)</span> and <span class="math inline">\((79,79)\)</span> also share offset <span class="math inline">\(0\)</span>, but their three-residue words overlap by two positions.</p>
+<div id="s05-try-extension"></div>
+<script src="js/blast-extension.js?v=d8019e8b"></script>
+<script>
+renderBlastExtension("s05-try-extension");
+</script>
+<p>The seed at residues 78–80 scores <span class="math inline">\(1+4+6=11\)</span>. At <span class="math inline">\(X=2\)</span>, the running score reaches 28 at residue 91, two points below the best score of 30 at residue 90. The trace stops at 91 and keeps residues 78–90. At <span class="math inline">\(X=3\)</span>, the score can recover from that dip. The trace reaches residue 97 and keeps residues 78–97 with a raw score of 48.</p>
+</div>
+</div>
+<p>What happens when several pairs point to the same alignment? <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-extension" target="_blank" rel="noopener noreferrer">Plot the hits and extend every eligible pair</a> in the course notebook. Change the window size and the X-drop threshold separately to see which step each one affects.</p>
+</section>
+<section id="sec-s05-blast-further-reading" class="level3" data-number="9.2.5">
+<h3 data-number="9.2.5" class="anchored" data-anchor-id="sec-s05-blast-further-reading"><span class="header-section-number">9.2.5</span> Further reading</h3>
+<ul>
+<li>Stephen F. Altschul et al.&nbsp;(1990), <a href="https://pubmed.ncbi.nlm.nih.gov/2231712/" target="_blank" rel="noopener noreferrer">Basic local alignment search tool</a>, introduces word hits and ungapped extension in the original BLAST.</li>
+<li>Stephen F. Altschul et al.&nbsp;(1997), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC146917/" target="_blank" rel="noopener noreferrer">Gapped BLAST and PSI-BLAST</a>, introduces the two-hit rule and gapped extension.</li>
+<li>NCBI, <a href="https://www.ncbi.nlm.nih.gov/ieb/ToolBox/CPP_DOC/doxyhtml/aa__ungapped_8c_source.html#l01127" target="_blank" rel="noopener noreferrer">Protein two-hit extension</a>, shows how BLAST checks leftward extension from the second hit.</li>
+<li>UniProtKB, <a href="https://www.uniprot.org/uniprotkb/P68871/entry" target="_blank" rel="noopener noreferrer">Human beta-globin (P68871)</a>, provides the query fragments used in both widgets.</li>
+<li>UniProtKB, <a href="https://www.uniprot.org/uniprotkb/Q91473/entry" target="_blank" rel="noopener noreferrer">Atlantic salmon beta-globin (Q91473)</a>, provides the target fragment for the word-hit and extension widget.</li>
+</ul>
+</section>
+</section>
+<section id="sec-s05-evalue" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-s05-evalue"><span class="header-section-number">9.3</span> How surprising is this hit?</h2>
+<p>In this section, a <strong>hit</strong> means the scored local alignment produced from a word hit and its retained extension. Its raw score <span class="math inline">\(S\)</span> covers the whole alignment.</p>
+<p>To assess that score, ask how often a search of the same size would find at least one alignment that scored <span class="math inline">\(S\)</span> or higher by chance.</p>
+<section id="sec-s05-score-tail" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="sec-s05-score-tail"><span class="header-section-number">9.3.1</span> How high can a chance search score?</h3>
+<p>Imagine searching with the same query and scoring rules against 1,000 independently generated random databases. Each database has the same sequence lengths as the real database. Its residues are drawn using specified background frequencies. A run can produce many local alignment scores. Record <strong>one score per run</strong>, the highest score <span class="math inline">\(x\)</span>. A histogram of those 1,000 recorded scores estimates the <strong>distribution of the maximum</strong>. It shows how the best score varies from one chance search to the next.</p>
+<p>If 20 of the 1,000 recorded scores reach <span class="math inline">\(S\)</span>, then 20 searches found at least one alignment scoring <span class="math inline">\(S\)</span> or higher. The estimated probability is <span class="math inline">\(20/1{,}000=2\%\)</span>. We use the maximum because it answers a question about the <strong>whole search</strong>. If the best score falls below <span class="math inline">\(S\)</span>, every score in that run falls below <span class="math inline">\(S\)</span>.</p>
+<p>For long random sequences, the best ungapped local alignment scores are approximately <strong>Gumbel-distributed</strong> when some residue pairs can score positively but a random pair scores negatively on average. At high cutoffs, the expected number of chance hits falls exponentially as the cutoff rises. Under the Poisson model for those rare hits, the probability of finding zero hits at or above <span class="math inline">\(S\)</span> is the Gumbel probability that the highest score is below <span class="math inline">\(S\)</span>. <a href="#sec-s05-chance-count" class="quarto-xref"><span>Section 9.3.2</span></a> explains how BLAST turns this result into a probability of at least one hit. For gapped alignments, BLAST uses the same form with parameters estimated for the substitution matrix and gap costs.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Optional reading · Compare the normal and Gumbel distributions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <strong>normal distribution</strong> is symmetric about its peak. The <strong>Gumbel distribution for maxima</strong> is asymmetric, with a longer right tail. The plot places both peaks at <span class="math inline">\(x'=0\)</span> so we can compare the shapes. It uses the common coordinate <span class="math inline">\(x'=(x-x_0)/\sigma\)</span>, where <span class="math inline">\(x_0\)</span> is the centre of the normal curve and <span class="math inline">\(\sigma\)</span> is its standard deviation.</p>
+<p>The height <span class="math inline">\(y=f(x')\)</span> is a <strong>probability density</strong>. Probability corresponds to the area under the curve over an interval. At the plotted cutoff <span class="math inline">\(S\)</span>, which is at <span class="math inline">\(x'=-1\)</span>, the shaded area to the left is the cumulative probability.</p>
+<p><span class="math display">\[
+P(x&lt;S)=\int_{-\infty}^{(S-x_0)/\sigma} f(x')\,dx'.
+\]</span></p>
+<div id="fig-s05-null-score-tails" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A dashed normal curve and a solid Gumbel curve share one axis. At a cutoff marked S at x′ = −1, the cumulative areas are shaded to the left.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-null-score-tails-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-null-score-tails.png" class="img-fluid figure-img" style="width:94.0%" alt="A dashed normal curve and a solid Gumbel curve share one axis. At a cutoff marked S at x′ = −1, the cumulative areas are shaded to the left.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-null-score-tails-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: The normal and Gumbel curves share the axis <span class="math inline">\(x'=(x-x_0)/\sigma\)</span>. The areas to the left of cutoff <span class="math inline">\(S\)</span> at <span class="math inline">\(x'=-1\)</span> are shaded.
+</figcaption>
+</figure>
+</div>
+<p>At this cutoff, about <span class="math inline">\(16\%\)</span> of the area under the normal curve and <span class="math inline">\(7\%\)</span> under the Gumbel curve fall to the left. Each curve has total area one, so the area to the right is about <span class="math inline">\(84\%\)</span> for the normal curve and <span class="math inline">\(93\%\)</span> for the Gumbel curve. Farther to the right of the peaks, the Gumbel density falls more slowly.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s05-chance-count" class="level3" data-number="9.3.2">
+<h3 data-number="9.3.2" class="anchored" data-anchor-id="sec-s05-chance-count"><span class="header-section-number">9.3.2</span> Count the chance hits</h3>
+<p>The <strong>E-value</strong> is the expected number of high-scoring segment pairs (HSPs) with raw score <span class="math inline">\(S\)</span> or higher that a search of this size would produce by chance. For a query of length <span class="math inline">\(m\)</span> and a database with <span class="math inline">\(N\)</span> residues in total, the unadjusted search space is <span class="math inline">\(m\times N\)</span>. The Karlin–Altschul parameters <span class="math inline">\(K\)</span> and <span class="math inline">\(\lambda\)</span> calibrate the expected count and its rate of decay with score.</p>
+<p><span class="math display">\[
+E = K(m\times N)e^{-\lambda S}
+\]</span></p>
+<p>At fixed <span class="math inline">\(S\)</span>, doubling the search space <span class="math inline">\(m\times N\)</span> doubles <span class="math inline">\(E\)</span>. For a fixed search space, increasing <span class="math inline">\(S\)</span> lowers <span class="math inline">\(E\)</span> exponentially.</p>
+<p>The corresponding <strong>P-value</strong> is the probability of getting <strong>at least one</strong> such HSP. In the Poisson model for the count, the probability of getting zero is <span class="math inline">\(e^{-E}\)</span>, leaving the right-tail probability</p>
+<p><span class="math display">\[
+P(x\ge S) = 1-e^{-E},
+\]</span></p>
+<p>where <span class="math inline">\(x\)</span> is the best raw score from a chance search. For example, <span class="math inline">\(E=3\)</span> means an average of three chance HSPs per search. The probability of seeing at least one is about <span class="math inline">\(0.95\)</span>. For very small <span class="math inline">\(E\)</span>, <span class="math inline">\(P\)</span> is close to <span class="math inline">\(E\)</span>.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How the mode enters
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The chance distribution of the <strong>best</strong> score peaks at its mode <span class="math inline">\(x_0\)</span>. In the Gumbel form, that peak is at <span class="math inline">\(x_0=\ln[K(m\times N)]/\lambda\)</span>. A larger search shifts it to the right. The probability that the best chance score falls below <span class="math inline">\(S\)</span> is <span class="math inline">\(\exp[-\exp(-\lambda(S-x_0))]\)</span>. Substituting the expression for <span class="math inline">\(x_0\)</span> makes the inner exponential equal to <span class="math inline">\(E\)</span>. This gives the same right-tail probability, <span class="math inline">\(1-e^{-E}\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s05-bit-score" class="level3" data-number="9.3.3">
+<h3 data-number="9.3.3" class="anchored" data-anchor-id="sec-s05-bit-score"><span class="header-section-number">9.3.3</span> Put scores on a common scale</h3>
+<p>Suppose two alignments both have a raw score of 40. If they were scored with different substitution matrices or gap costs, reaching 40 by chance may be easier under one scoring system than the other. BLAST uses the parameters <span class="math inline">\(K\)</span> and <span class="math inline">\(\lambda\)</span> for each scoring system to convert the raw score <span class="math inline">\(S\)</span> to a <strong>bit score</strong> <span class="math inline">\(S'\)</span> on a common scale.</p>
+<p><span class="math display">\[
+S'=\frac{\lambda S-\ln K}{\ln 2}.
+\]</span></p>
+<p>This conversion expresses the score’s contribution to the E-value as a power of two. For a search space of <span class="math inline">\(m\times N\)</span> before the length correction, the expected number of chance matches is</p>
+<p><span class="math display">\[
+E=(m\times N)\,2^{-S'}.
+\]</span></p>
+<p>In a search space of <span class="math inline">\(2^{20}\)</span>, a score of 20 bits gives <span class="math inline">\(E=1\)</span>. A score of 21 bits gives <span class="math inline">\(E=0.5\)</span>. <strong>Each extra bit halves the E-value when the search space stays fixed.</strong></p>
+<p>The search space affects the E-value separately. If the same 20-bit alignment is found in a search with twice the search space, its bit score is still 20 and its E-value rises from 1 to 2.</p>
+</section>
+<section id="sec-s05-effective-space" class="level3" data-number="9.3.4">
+<h3 data-number="9.3.4" class="anchored" data-anchor-id="sec-s05-effective-space"><span class="header-section-number">9.3.4</span> Count the room an alignment has</h3>
+<p>If a query has <span class="math inline">\(m\)</span> residues and the database has <span class="math inline">\(N\)</span> residues, <span class="math inline">\(mN\)</span> counts all possible pairs of starting positions. A start near a sequence end has less room to build a high-scoring alignment. The <strong>effective search space</strong> corrects for these boundaries. The database contains many separate sequences, so each target contributes its own end effect.</p>
+<div id="fig-s05-effective-search-space" class="quarto-float quarto-figure quarto-figure-center anchored" alt="One query and several target sequences have an end region marked for length adjustment. Their adjusted lengths give the effective search space.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-effective-search-space-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-effective-search-space.png" class="img-fluid figure-img" style="width:94.0%" alt="One query and several target sequences have an end region marked for length adjustment. Their adjusted lengths give the effective search space.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-effective-search-space-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: The effective-length correction accounts for the end of each sequence. The adjusted query length and adjusted total database length are multiplied to obtain the effective search space.
+</figcaption>
+</figure>
+</div>
+<p>For a query and one target, the effective search space is <span class="math inline">\((m-L)(N-L)\)</span>, where <span class="math inline">\(L\)</span> is the length adjustment. A database with <span class="math inline">\(D\)</span> target sequences has <span class="math inline">\(m_\mathrm{eff}=m-L\)</span> and <span class="math inline">\(N_\mathrm{eff}=N-DL\)</span>. The calculator below uses their product, <span class="math inline">\(m_\mathrm{eff}\times N_\mathrm{eff}\)</span>, as the effective search space.</p>
+<div class="tryit callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Try it · Same score, bigger search
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Set the raw-score cutoff to <span class="math inline">\(S=40\)</span>. The first search has effective space <span class="math inline">\(m_\mathrm{eff}\times N_\mathrm{eff}=100{,}000\)</span>. The second has ten times that search space, <span class="math inline">\(1{,}000{,}000\)</span>. Predict which values change when we move from the first search to the second. Then raise <span class="math inline">\(S\)</span> to 50 and compare again.</p>
+<p>The calculator uses the standard formulas above with one BLASTP calibration, BLOSUM62 with gap opening cost 11 and gap extension cost 1. For this calibration, <span class="math inline">\(K=0.041\)</span> and <span class="math inline">\(\lambda=0.267\)</span>. Try calculating <span class="math inline">\(E\)</span> for <span class="math inline">\(S=40\)</span> before using the calculator to check it.</p>
+<div id="s05-try-significance"></div>
+<script src="js/blast-significance.js?v=53c012bc"></script>
+<script>
+renderBlastSignificance("s05-try-significance");
+</script>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your prediction
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For <span class="math inline">\(S=40\)</span> and effective search space <span class="math inline">\(100{,}000\)</span>, <span class="math inline">\(E=0.041(100{,}000)e^{-0.267(40)}\approx0.0943\)</span>. The probability of one or more chance hits is about <span class="math inline">\(9.00\%\)</span>. In the tenfold larger search, <span class="math inline">\(E\approx0.943\)</span> and the probability rises to about <span class="math inline">\(61.1\%\)</span>. The bit score is <span class="math inline">\(20.02\)</span> in both searches.</p>
+<p>Raising <span class="math inline">\(S\)</span> to 50 increases the bit score to <span class="math inline">\(23.87\)</span>. The E-values fall to about <span class="math inline">\(0.00653\)</span> and <span class="math inline">\(0.0653\)</span>, respectively.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The course notebook <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-chance" target="_blank" rel="noopener noreferrer">keeps the best score from each of 4,000 random searches</a> and compares the fraction below each cutoff <span class="math inline">\(S\)</span> with the fitted Gumbel curve.</p>
+</section>
+<section id="sec-s05-statistics-further-reading" class="level3" data-number="9.3.5">
+<h3 data-number="9.3.5" class="anchored" data-anchor-id="sec-s05-statistics-further-reading"><span class="header-section-number">9.3.5</span> Further reading</h3>
+<ul>
+<li>Stephen F. Altschul, NCBI, <a href="https://blast.ncbi.nlm.nih.gov/tutorial/Altschul-1.html" target="_blank" rel="noopener noreferrer">The statistics of sequence similarity scores</a>, explains bit scores, E-values, P-values and the effective search space.</li>
+<li>Samuel Karlin and Stephen F. Altschul (1990), <a href="https://www.pnas.org/doi/10.1073/pnas.87.6.2264" target="_blank" rel="noopener noreferrer">Methods for assessing the statistical significance of molecular sequence features by using general scoring schemes</a>, develops the statistical model for ungapped local scores.</li>
+<li>Stephen F. Altschul et al.&nbsp;(1997), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC146917/" target="_blank" rel="noopener noreferrer">Gapped BLAST and PSI-BLAST</a>, discusses how the parameters are estimated for gapped alignments.</li>
+<li>NCBI, <a href="https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/doxyhtml/blast__setup_8c_source.html#l00836" target="_blank" rel="noopener noreferrer">BLAST effective-length calculation</a>, shows the database-length adjustment in the implementation.</li>
+<li>NCBI, <a href="https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/doxyhtml/blast__stat_8c_source.html#l00268" target="_blank" rel="noopener noreferrer">BLOSUM62 calibration table</a>, lists the parameters used in the significance widget.</li>
+</ul>
+</section>
+</section>
+<section id="blasts-ideas-at-modern-database-scale-mmseqs2" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="blasts-ideas-at-modern-database-scale-mmseqs2"><span class="header-section-number">9.4</span> MMseqs2 · BLAST-inspired search for large protein databases</h2>
+<p><strong>MMseqs2</strong> uses many of the same ideas as BLAST to search large protein databases. Its standard protein search saves time by reducing the number of hits it checks and making lookup and scoring faster.</p>
+<section id="shared-with-blast" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="shared-with-blast"><span class="header-section-number">9.4.1</span> Shared with BLAST</h3>
+<p>Both tools look for short words that score well against words in the query. They use the word hits to focus on promising parts of the database and compare more residues along the same diagonal.</p>
+</section>
+<section id="fewer-hits-to-check" class="level3" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="fewer-hits-to-check"><span class="header-section-number">9.4.2</span> Fewer hits to check</h3>
+<p>For protein searches, the MMseqs2 word-based filter typically uses <strong>six- or seven-residue words</strong>. It can choose the length based on the size of the target database. These longer words are less likely to match by chance than three-residue words at comparable match stringency. In its word-based filter, MMseqs2 looks for two successive hits on the same diagonal in a target sequence. The two hits can have residues between them. They must have the same offset between query and target starts. An ungapped score along that diagonal helps decide which candidates to keep.</p>
+</section>
+<section id="faster-lookup-and-scoring" class="level3" data-number="9.4.3">
+<h3 data-number="9.4.3" class="anchored" data-anchor-id="faster-lookup-and-scoring"><span class="header-section-number">9.4.3</span> Faster lookup and scoring</h3>
+<p>BLASTP makes a lookup table of query words and their neighbours, then scans the database sequences for them. MMseqs2 finds word hits using a <strong>database index</strong>. For each word, the index tells it which target sequences contain the word and at what positions. A saved index can serve many queries against the same database.</p>
+<div id="fig-s05-mmseqs2-library" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two beagle detectives compare word hits. The BLASTP detective searches a bookshelf. The MMseqs2 detective consults a card catalogue labelled Target index.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-mmseqs2-library-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-mmseqs2-library-detectives.webp" class="img-fluid figure-img" style="width:90.0%" alt="Two beagle detectives compare word hits. The BLASTP detective searches a bookshelf. The MMseqs2 detective consults a card catalogue labelled Target index.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-mmseqs2-library-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.5: Both detectives look for word hits. BLASTP checks the books with a list of query words. MMseqs2 uses a catalogue that gives the locations of words in the database.
+</figcaption>
+</figure>
+</div>
+<p>MMseqs2 is also designed to use the hardware efficiently. It can process hits across multiple processor cores and score several residue comparisons at once using vector instructions. These improvements speed up several steps of the search. Gapped Smith–Waterman alignment is reserved for candidates that pass the earlier checks.</p>
+</section>
+<section id="trade-offs" class="level3" data-number="9.4.4">
+<h3 data-number="9.4.4" class="anchored" data-anchor-id="trade-offs"><span class="header-section-number">9.4.4</span> Trade-offs</h3>
+<p>A saved index needs to be rebuilt when the target sequences in the database change. Higher sensitivity settings check more candidates and can make the search slower.</p>
+<p>Like PSI-BLAST in the next section, MMseqs2 can also turn its results into a profile and search again. ColabFold uses MMseqs2 to build the alignments that AlphaFold needs (Session 12). Session 6 introduces Foldseek, a related tool for searching protein structures.</p>
+<p>How much work can the index save on a second search? In the course notebook, <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-index" target="_blank" rel="noopener noreferrer">compare a database scan with an indexed lookup</a> for the same query. Then increase the word length and check which hits disappear first.</p>
+</section>
+<section id="sec-s05-mmseqs2-further-reading" class="level3" data-number="9.4.5">
+<h3 data-number="9.4.5" class="anchored" data-anchor-id="sec-s05-mmseqs2-further-reading"><span class="header-section-number">9.4.5</span> Further reading</h3>
+<ul>
+<li>Martin Steinegger and Johannes Söding (2017), <a href="https://pubmed.ncbi.nlm.nih.gov/29035372/" target="_blank" rel="noopener noreferrer">MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets</a>, introduces MMseqs2 and its search strategy.</li>
+<li>MMseqs2 user guide, <a href="https://github.com/soedinglab/MMseqs2/wiki#computation-of-prefiltering-scores-using-mmseqs-prefilter" target="_blank" rel="noopener noreferrer">Prefiltering scores</a>, explains word length, database indexing, consecutive hits and search sensitivity.</li>
+<li>MMseqs2 user guide, <a href="https://github.com/soedinglab/MMseqs2/wiki#description-of-core-modules" target="_blank" rel="noopener noreferrer">Core modules</a>, describes the filters and alignment stages.</li>
+</ul>
+</section>
+</section>
+<section id="from-one-sequence-to-many-psi-blast-and-the-pssm" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="from-one-sequence-to-many-psi-blast-and-the-pssm"><span class="header-section-number">9.5</span> PSI-BLAST · One tune opens the archive</h2>
+<p>A single protein sequence can recover close relatives in a BLASTP search. More distant relatives may share the residues that matter for the family, even while much of the sequence has changed. <strong>PSI-BLAST</strong> (Position-Specific Iterated BLAST) learns which positions are conserved from several sequences and uses that pattern to search again.</p>
+<section id="sec-s05-psi-blast-iteration" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="sec-s05-psi-blast-iteration"><span class="header-section-number">9.5.1</span> One violinist, then a whole ensemble</h3>
+<p>PSI-BLAST starts with one protein and turns its initial matches into a profile. That profile, a <strong>position-specific scoring matrix (PSSM)</strong>, scores each amino acid according to where it occurs in the original query. Each search round can bring in new sequences that refine the profile. Here is how the rounds work.</p>
+<ol type="1">
+<li>Run <strong>BLASTP</strong> with the original query and a standard substitution matrix.</li>
+<li>Align the matching regions of hits that pass the <strong>inclusion threshold</strong> to the original query. The inclusion threshold is an E-value cutoff for updating the profile. The reporting threshold controls which hits are displayed, so a displayed hit can be left out of the update.</li>
+<li>Build the PSSM from the alignment and search the same database again, using the PSSM to score local alignments.</li>
+<li>Update the profile with the newly included hits. Stop when no new sequences meet the inclusion threshold or when you reach the chosen round limit.</li>
+</ol>
+<p>A later round can pick up distant homologs that the first search missed. Several residues may together make a convincing family pattern even when the target has little overall similarity to the original query.</p>
+<p>The whole PSI-BLAST idea can be illustrated by a violinist searching a music archive (<a href="#fig-s05-psi-blast-archive" class="quarto-xref">Figure&nbsp;<span>9.6</span></a>). Her tune is the original query, and the archive is the database. The archivist lines up the similar tunes that pass the inclusion threshold. Notes that recur at particular positions help define the PSSM, and notes that vary show where the tune allows alternatives. The red arrow takes this updated profile back into the same archive. The tuba player performs one of the tunes found in the final round. It harmonises with the rest of the orchestra, just as a newly found homolog shares the family’s underlying pattern.</p>
+<div id="fig-s05-psi-blast-archive" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A violinist supplies the query tune. The archive returns similar tunes, their aligned notes form an updated profile, and a large arrow labelled Search again leads back to the archive. A tuba player performs one of the results.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-psi-blast-archive-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-psiblast-music-archive.webp" class="img-fluid figure-img" style="width:100.0%" alt="A violinist supplies the query tune. The archive returns similar tunes, their aligned notes form an updated profile, and a large arrow labelled Search again leads back to the archive. A tuba player performs one of the results.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-psi-blast-archive-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.6: A violinist brings a tune to the music archive. Several similar tunes contribute to an updated profile, which guides another search. A tuba player performs one of the final results.
+</figcaption>
+</figure>
+</div>
+<div id="sec-s05-profile-drift">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Profile drift: Iteration is not always good - the tuba may take over
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In PSI-BLAST, <strong>profile drift</strong> can start when an unrelated hit passes the inclusion threshold and is accidentally added to the alignment. Its aligned residues influence the next PSSM, which may then give higher scores to other sequences with the same misleading pattern. If those hits are included, later rounds can amplify the mistake. A shared low-complexity stretch or coiled-coil region can contribute to this kind of false match.</p>
+<p>When a surprising family appears in a later round, trace it back to the first hit that brought it in. Check which part aligned and look for independent support such as conserved residues or a matching domain. Review what enters the alignment each round and keep the inclusion threshold conservative.</p>
+<p>The music archive in <a href="#fig-s05-profile-drift" class="quarto-xref">Figure&nbsp;<span>9.7</span></a> shows how the mistake can grow. One wrong sheet slips into the stack. Its opening notes match the violinist’s tune, so it gets into the alignment. The rest of the sheet follows a different melody. After the update, the archive turns up more sheets with that ending. By the finale, the violinist is still playing the original tune and the tuba has turned the performance into a cacophony.</p>
+<p>In the course notebook, <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-drift" target="_blank" rel="noopener noreferrer">follow two searches that differ by one inclusion decision</a>. Watch how the score of a second unrelated sequence changes in the next round.</p>
+<div id="fig-s05-profile-drift" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three panels show the archivist in a lower-right drawer admitting a tune whose first two notes match, then in a higher-left drawer finding three similar stray tunes, and finally a violinist and a honking tuba playing incompatible melodies.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-profile-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-profile-drift.webp" class="img-fluid figure-img" style="width:100.0%" alt="Three panels show the archivist in a lower-right drawer admitting a tune whose first two notes match, then in a higher-left drawer finding three similar stray tunes, and finally a violinist and a honking tuba playing incompatible melodies.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-profile-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.7: An archivist adds a stray tune, finds more tunes with the same ending on the next search, and leaves the band playing two melodies at once.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s05-pssm" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="sec-s05-pssm"><span class="header-section-number">9.5.2</span> Build a PSSM · From sheet music to a scorecard</h3>
+<p>Session 4 used sequence logos to show what is conserved in an alignment. A PSSM uses the same position-by-position view to <strong>score a new sequence</strong>. A column in the multiple alignment becomes a row in the matrix. Each entry gives the score of placing one particular amino acid at that position.</p>
+<section id="take-attendance-one-column-at-a-time" class="level4" data-number="9.5.2.1">
+<h4 data-number="9.5.2.1" class="anchored" data-anchor-id="take-attendance-one-column-at-a-time"><span class="header-section-number">9.5.2.1</span> Take attendance, one column at a time</h4>
+<p>Start with the five distinct sequences in this worked alignment.</p>
+<pre class="text"><code>Position    1 2 3 4 5
+Protein 1   A G L S Q
+Protein 2   A G L T P
+Protein 3   R G I S P
+Protein 4   A A L S Q
+Protein 5   A A L S P
+---------------------
+Consensus   A G L S P</code></pre>
+<p>Let <span class="math inline">\(N_{i,j}\)</span> be the count of residue <span class="math inline">\(j\)</span> at position <span class="math inline">\(i\)</span>. At position 1 we count four A residues and one R. At position 5 we count three P and two Q. The <strong>consensus</strong> takes the most frequent residue from each position, giving <strong>AGLSP</strong>.</p>
+</section>
+<section id="pseudocounts-zero-frequencies" class="level4" data-number="9.5.2.2">
+<h4 data-number="9.5.2.2" class="anchored" data-anchor-id="pseudocounts-zero-frequencies"><span class="header-section-number">9.5.2.2</span> Give the silent notes a chance</h4>
+<p>Add a <strong>pseudocount</strong> <span class="math inline">\(c_j\)</span> to each residue count before converting the counts to frequencies. A residue absent from an alignment column would otherwise get frequency zero and a log-odds score of <span class="math inline">\(-\infty\)</span>. Just one such residue would give the entire ungapped candidate a score of <span class="math inline">\(-\infty\)</span>. With five sequences, that absence may simply reflect limited sampling.</p>
+<p>For this hand calculation, use <span class="math inline">\(c_j=1\)</span> for each of the <strong>nine residue types shown</strong> in the matrix below. There are now <span class="math inline">\(5+9=14\)</span> counts in each position.</p>
+<p><span class="math display">\[
+f_{i,j}=\frac{N_{i,j}+c_j}{\sum_k (N_{i,k}+c_k)}.
+\]</span></p>
+<p>At position 5, P and Q go from <span class="math inline">\(3/5\)</span> and <span class="math inline">\(2/5\)</span> without pseudocounts to <span class="math inline">\(4/14\)</span> and <span class="math inline">\(3/14\)</span> with them. A, absent from position 5, gets frequency <span class="math inline">\(1/14\)</span>. Modern PSI-BLAST uses all 20 standard amino acids, weights sequences to reduce the influence of redundancy, and estimates pseudocounts using substitution information. The uniform <span class="math inline">\(+1\)</span> lets us see the effect with small numbers.</p>
+</section>
+<section id="a-rare-note-can-carry-more-weight" class="level4" data-number="9.5.2.3">
+<h4 data-number="9.5.2.3" class="anchored" data-anchor-id="a-rare-note-can-carry-more-weight"><span class="header-section-number">9.5.2.3</span> A rare note can carry more weight</h4>
+<p>Compare the estimated frequency <span class="math inline">\(f_{i,j}\)</span> with the <strong>background frequency</strong> <span class="math inline">\(q_j\)</span> of the same amino acid. To estimate <span class="math inline">\(q_j\)</span>, take a large reference collection of protein sequences, count every occurrence of amino acid <span class="math inline">\(j\)</span>, and divide by the total number of amino acids in the collection. For example, 74,000 A residues out of a million residues would give <span class="math inline">\(q_A=0.074\)</span>. The reference collection supplies the baseline at every position. The five aligned proteins supply the position-specific counts.</p>
+<p>The worked example uses the same fixed background values as the lecture. For an example of how BLAST obtains its standard protein background, see the Robinson and Robinson study and the NCBI frequency table under <a href="#sec-s05-background-further-reading">Further reading</a>.</p>
+<p>The log-odds score, in base 2, is</p>
+<p><span class="math display">\[
+S_{i,j}=\log_2\frac{f_{i,j}}{q_j}.
+\]</span></p>
+<p>A score of <span class="math inline">\(+1\)</span> means the residue is estimated to be twice as frequent at that position as in the background. A score of zero means the two frequencies agree. Negative scores indicate that the residue is less frequent at that position.</p>
+<p>At position 5, P is more common in the alignment, while Q is rarer in the protein background. With the background values in the table, the same column gives two different answers depending on the frequency estimate.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 24%">
+<col style="width: 27%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Position 5</th>
+<th style="text-align: right;">Background <span class="math inline">\(q_j\)</span></th>
+<th style="text-align: right;">Without pseudocounts</th>
+<th style="text-align: right;">With <span class="math inline">\(+1\)</span> pseudocounts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;"><span class="math inline">\(\log_2((3/5)/0.050)\approx 3.58\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\log_2((4/14)/0.050)\approx 2.51\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;"><span class="math inline">\(\log_2((2/5)/0.037)\approx 3.43\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\log_2((3/14)/0.037)\approx 2.53\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Without pseudocounts, P wins. With pseudocounts, P’s lead in the counts shrinks from <span class="math inline">\(3:2\)</span> to <span class="math inline">\(4:3\)</span>, and Q’s lower background frequency tips the score in its favour.</p>
+</section>
+<section id="read-the-scorecard-then-add-the-notes" class="level4" data-number="9.5.2.4">
+<h4 data-number="9.5.2.4" class="anchored" data-anchor-id="read-the-scorecard-then-add-the-notes"><span class="header-section-number">9.5.2.4</span> Read the scorecard, then add the notes</h4>
+<p>Apply the same calculation to every position and residue. The PSSM below uses the uniform <span class="math inline">\(+1\)</span> pseudocounts.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Position</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">G</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">T</th>
+<th style="text-align: right;">P</th>
+<th style="text-align: right;">Q</th>
+<th style="text-align: right;">I</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">1.77</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−0.09</td>
+<td style="text-align: right;">−0.18</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">1.95</td>
+<td style="text-align: right;">−0.09</td>
+<td style="text-align: right;">−0.18</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">−0.18</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−0.09</td>
+<td style="text-align: right;">2.14</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−0.09</td>
+<td style="text-align: right;">−0.18</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">2.51</td>
+<td style="text-align: right;">2.53</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+</tbody>
+</table>
+<p>The background frequencies in column order are 0.074, 0.042, 0.074, 0.076, 0.081, 0.062, 0.050, 0.037 and 0.038. These nine values are a subset of the amino-acid background. Keep their original values when calculating log-odds.</p>
+<p>For an ungapped candidate, look up its residue in each row and sum the entries. For example, <strong>RALSP</strong> uses R at position 1, A at position 2, then L, S and P.</p>
+<p><span class="math display">\[
+S(\mathrm{RALSP})=1.77+1.53+2.23+2.14+2.51=10.18.
+\]</span></p>
+<p><strong>GGTAA</strong> scores <span class="math inline">\(2.00\)</span> by the same calculation. The scores compare the two sequences against this profile. In a database search, use the E-value and inspect the alignment to interpret a match.</p>
+<p>The maximum possible ungapped score comes from taking the best entry in each row. Without pseudocounts, that gives <strong>AGLSP</strong> (<span class="math inline">\(16.73\)</span>). With pseudocounts, it gives <strong>AGLSQ</strong> (<span class="math inline">\(11.12\)</span>). These totals sum the displayed two-decimal entries. Keeping full precision until the end gives <span class="math inline">\(11.13\)</span> for AGLSQ. Looking up one weight per position and adding the weights is the same weighted-sum idea you met in Session 1.</p>
+<p>How large must the pseudocount be before Q overtakes P? <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-pssm" target="_blank" rel="noopener noreferrer">Follow the two scores at position 5</a> as the notebook gradually increases the pseudocount.</p>
+</section>
+<section id="a-rest-in-the-score-putting-a-gap-in-its-place" class="level4" data-number="9.5.2.5">
+<h4 data-number="9.5.2.5" class="anchored" data-anchor-id="a-rest-in-the-score-putting-a-gap-in-its-place"><span class="header-section-number">9.5.2.5</span> A rest in the score · Putting a gap in its place</h4>
+<p>What happens when one protein has a residue at a position where another has a gap? In the alignment below, the dash marks an empty position. Position 5 has three gaps, position 3 has one, and the other positions have none. We can compare the gap frequency at each position with the frequency across the whole alignment.</p>
+<pre class="text"><code>Position    1 2 3 4 5 6
+Protein 1   A G L S - Q
+Protein 2   A G L T R P
+Protein 3   R G I S R P
+Protein 4   A A L S - Q
+Protein 5   A A - S - P</code></pre>
+<p>For this teaching example, count the dash as a tenth category. Use the fraction of gaps in the <strong>whole alignment</strong>, <span class="math inline">\(4/30\approx 0.133\)</span>, as its reference frequency. At position 5, three gaps and one pseudocount give <span class="math inline">\(4/(5+10)=4/15\)</span>. The gap is twice as frequent there as in the alignment overall, so its log-odds score is <span class="math inline">\(\log_2((4/15)/(4/30))=+1\)</span>. At position 3, one gap and one pseudocount give <span class="math inline">\(2/15\)</span>, matching the reference frequency for a score of zero.</p>
+<p>Now align <strong>RASRP</strong> across all six positions by trying a single gap at each possible position. Summing the displayed residue and gap scores gives:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Gap position</th>
+<th style="text-align: left;">Candidate alignment</th>
+<th style="text-align: right;">Score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"><code>-RASRP</code></td>
+<td style="text-align: right;">6.23</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;"><code>R-ASRP</code></td>
+<td style="text-align: right;">7.23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;"><code>RA-SRP</code></td>
+<td style="text-align: right;"><strong>9.81</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;"><code>RAS-RP</code></td>
+<td style="text-align: right;">6.49</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;"><code>RASR-P</code></td>
+<td style="text-align: right;">6.91</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;"><code>RASRP-</code></td>
+<td style="text-align: right;">2.91</td>
+</tr>
+</tbody>
+</table>
+<p>For the third placement, the sum is <span class="math inline">\(1.67+1.43+0.00+2.04+2.25+2.42=9.81\)</span>.</p>
+<p>The best <strong>whole alignment</strong> puts the gap at position 3. Position 5 gives the gap itself the highest score, but shifting R from position 5 to position 4 lowers the total. This example shows what a position-specific gap score would do. In PSI-BLAST, the PSSM supplies the residue scores and standard gap costs apply across positions. The next section introduces profile HMMs, which can model insertions and deletions at particular positions.</p>
+</section>
+<section id="sec-s05-pssm-widget" class="level4" data-number="9.5.2.6">
+<h4 data-number="9.5.2.6" class="anchored" data-anchor-id="sec-s05-pssm-widget"><span class="header-section-number">9.5.2.6</span> Try it · Fill the scorecard one note at a time</h4>
+<p>Choose <strong>Residue count</strong>, <strong>Residue frequency</strong>, or <strong>Log-odds score</strong>, then click a cell to reveal its value. Switch the display or the pseudocount setting to update all the cells you have opened. Start with <strong>Q at position 5</strong> and compare it with <strong>P at position 5</strong>. For an absent residue, such as <strong>A at position 3</strong>, switch off pseudocounts and display the log-odds score to see <span class="math inline">\(-\infty\)</span> in red.</p>
+<p>To try gaps, click a residue in the alignment to replace it with a dash. Click again to restore the residue. Or load the six-position example to see how the four gaps affect the gap column. In this teaching model, the gap reference frequency is recalculated from the entire alignment whenever you change a gap.</p>
+<div id="s05-try-pssm"></div>
+<script src="js/pssm-matrix.js?v=90ae76a1"></script>
+<script>
+renderPssmMatrix("s05-try-pssm");
+</script>
+</section>
+</section>
+<section id="sec-s05-psiblast-further-reading" class="level3" data-number="9.5.3">
+<h3 data-number="9.5.3" class="anchored" data-anchor-id="sec-s05-psiblast-further-reading"><span class="header-section-number">9.5.3</span> Further reading</h3>
+<ul>
+<li>Altschul and colleagues (1997), <a href="https://doi.org/10.1093/nar/25.17.3389">Gapped BLAST and PSI-BLAST</a>, introduces the iterative search and its profile construction.</li>
+<li>NCBI, <a href="https://blast.ncbi.nlm.nih.gov/tutorial/Altschul-2.html">Iterated profile searches with PSI-BLAST</a>, explains the search rounds and how to interpret newly recruited hits.</li>
+<li>NCBI, <a href="https://www.ncbi.nlm.nih.gov/BLAST/tutorial/Altschul-3.html">The statistics of PSI-BLAST scores</a>, discusses profile alignment scores and E-values.</li>
+</ul>
+<section id="sec-s05-background-further-reading" class="level4 unnumbered">
+<h4 class="unnumbered anchored" data-anchor-id="sec-s05-background-further-reading">Background frequencies</h4>
+<ul>
+<li>Robinson and Robinson (1991), <a href="https://pubmed.ncbi.nlm.nih.gov/1924347/">A survey of amino acids and their neighbours in peptides and proteins</a>, describes the reference set of 450,431 residues from 1,465 peptides and proteins.</li>
+<li>NCBI, <a href="https://www.ncbi.nlm.nih.gov/ieb/ToolBox/CPP_DOC/doxyhtml/blast__stat_8c_source.html#l01798">Protein background frequencies in BLAST</a>, gives the reference compositions in the implementation, including the standard Robinson–Robinson values.</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="sec-s05-hmm" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="sec-s05-hmm"><span class="header-section-number">9.6</span> Profile hidden Markov models · Inside the black box</h2>
+<p>A PSSM tells us how well a residue fits a profile position once we know how the two line up. A protein family also has patterns of gaps. A loop might accept several extra residues, while a position in the core might rarely be skipped. A <strong>profile hidden Markov model</strong> (profile HMM) learns both which residues fit and how sequences tend to move through the profile.</p>
+<section id="sec-s05-hmm-observations" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="sec-s05-hmm-observations"><span class="header-section-number">9.6.1</span> What did the raccoon do?</h3>
+<p>Imagine that a closed box produces the sequence <strong>A G K</strong>. The tray also shows three numbered profile positions, represented by the letters <strong>A C K</strong>. These lower letters are a guide to the profile. For instance, position 2 can favour C and still assign a positive probability to G. Looking at the upper row, can we tell whether the G belongs at position 2 or is an extra residue?</p>
+<div id="fig-session05-markov-to-hmm" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left, a detective sees the closed box and the sequence A G K. Right, a raccoon sits behind green Match, red Delete and purple Insert levers. The aligned rows show A, gap, G, K above A, C, gap, K.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-session05-markov-to-hmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-hmm-black-box.svg" class="img-fluid figure-img" style="width:100.0%" alt="Left, a detective sees the closed box and the sequence A G K. Right, a raccoon sits behind green Match, red Delete and purple Insert levers. The aligned rows show A, gap, G, K above A, C, gap, K.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-session05-markov-to-hmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.8: The closed box shows the observed sequence A G K. The open box shows one possible explanation. The raccoon emits A at position 1, skips position 2, inserts G between positions 2 and 3, and emits K at position 3.
+</figcaption>
+</figure>
+</div>
+<p>In <a href="#fig-session05-markov-to-hmm" class="quarto-xref">Figure&nbsp;<span>9.8</span></a>, the blank above C marks a profile position that was skipped. The blank below G marks a residue between profile positions. Three match moves could also give <strong>A G K</strong> if position 2 can emit G. The letters are the <strong>observations</strong>. The moves that produced them form a <strong>hidden state path</strong>.</p>
+</section>
+<section id="sec-s05-hmm-states" class="level3" data-number="9.6.2">
+<h3 data-number="9.6.2" class="anchored" data-anchor-id="sec-s05-hmm-states"><span class="header-section-number">9.6.2</span> Key concepts · States, transitions and emissions</h3>
+<p>A profile HMM uses three types of <strong>hidden state</strong>. Each type describes how a path uses the profile and the observed sequence. A <strong>transition</strong> is an arrow from one state to another. The first letter of its abbreviation names the source, and the second names the destination.</p>
+<div class="table-responsive">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">State type</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Outgoing transition types</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Match (<span class="math inline">\(M\)</span>)</td>
+<td style="text-align: left;">Use the next profile position and emit one residue.</td>
+<td style="text-align: left;">MM, MI, MD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Insert (<span class="math inline">\(I\)</span>)</td>
+<td style="text-align: left;">Emit one extra residue between profile positions.</td>
+<td style="text-align: left;">IM, II, ID</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Delete (<span class="math inline">\(D\)</span>)</td>
+<td style="text-align: left;">Skip the next profile position silently.</td>
+<td style="text-align: left;">DM, DI, DD</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An <strong>emission</strong> is the symbol produced when the path visits a Match or Insert state. For a protein profile the symbols are amino acids. The raccoon’s levers represented the states. The letters in the tray represented the emissions.</p>
+</section>
+<section id="sec-s05-hmm-architecture" class="level3" data-number="9.6.3">
+<h3 data-number="9.6.3" class="anchored" data-anchor-id="sec-s05-hmm-architecture"><span class="header-section-number">9.6.3</span> General architecture · From Begin to End</h3>
+<p><strong>Begin</strong> (<span class="math inline">\(B\)</span>) and <strong>End</strong> (<span class="math inline">\(E\)</span>) mark the boundaries of a complete path. Number the Match states <span class="math inline">\(M_1\)</span> through <span class="math inline">\(M_N\)</span>. Each of those <span class="math inline">\(N\)</span> profile positions also has a Delete state with the same index, so a path can pass that position either by emitting a residue at <span class="math inline">\(M_j\)</span> or by skipping it at <span class="math inline">\(D_j\)</span>.</p>
+<p>An Insert state <span class="math inline">\(I_j\)</span> sits <strong>after</strong> position <span class="math inline">\(j\)</span>. There are <span class="math inline">\(N+1\)</span> insert states, including <span class="math inline">\(I_0\)</span> before the first match position and <span class="math inline">\(I_N\)</span> after the last. From Begin, the path can enter <span class="math inline">\(M_1\)</span>, <span class="math inline">\(D_1\)</span> or <span class="math inline">\(I_0\)</span>. After the last numbered position, it can end or add residues in <span class="math inline">\(I_N\)</span>. Repeating the self-loop at <span class="math inline">\(I_j\)</span> emits several consecutive residues before the path proceeds. The arrows between the rows let the path move from a match to a gap, return to matching after a gap, or go directly between deletion and insertion in this teaching model.</p>
+<div id="fig-session05-profile-hmm" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A three-position profile HMM. Green Match squares and gold Delete circles align with the numbered positions. Pink Insert diamonds sit in the intervals and can loop. Dashed arrows lead from Match and Insert to an emitted residue x. Begin, Delete and End are silent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-session05-profile-hmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-hmm-states.svg" class="img-fluid figure-img" style="width:100.0%" alt="A three-position profile HMM. Green Match squares and gold Delete circles align with the numbered positions. Pink Insert diamonds sit in the intervals and can loop. Dashed arrows lead from Match and Insert to an emitted residue x. Begin, Delete and End are silent.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-session05-profile-hmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.9: The three rows of a profile HMM. Match and Delete share the numbered profile positions. Insert states sit in the intervals, with loops for repeated insertions. The emission arrows leave the Match and Insert rows.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-s05-hmm-probabilities" class="level3" data-number="9.6.4">
+<h3 data-number="9.6.4" class="anchored" data-anchor-id="sec-s05-hmm-probabilities"><span class="header-section-number">9.6.4</span> Normalising transition and emission probabilities</h3>
+<p>A <strong>transition probability</strong> <span class="math inline">\(t_{s\to v}\)</span> is the chance of taking the arrow from state <span class="math inline">\(s\)</span> to state <span class="math inline">\(v\)</span>. Each probability is between zero and one. For each state with outgoing arrows, the probabilities on <strong>those arrows</strong> sum to one. We normalise separately for every source state. The next move depends on the current state, which is the <strong>Markov</strong> assumption.</p>
+<p>At an interior position <span class="math inline">\(j\)</span>, the possible destinations are <span class="math inline">\(M_{j+1}\)</span>, <span class="math inline">\(D_{j+1}\)</span> and <span class="math inline">\(I_j\)</span>. This holds when the source is <span class="math inline">\(M_j\)</span>, <span class="math inline">\(D_j\)</span> or <span class="math inline">\(I_j\)</span>. In the last case, <span class="math inline">\(I_j\to I_j\)</span> repeats the insertion.</p>
+<p><span class="math display">\[
+\begin{aligned}
+t_{M_j\to M_{j+1}} + t_{M_j\to D_{j+1}} + t_{M_j\to I_j} &amp;= 1,\\
+t_{D_j\to M_{j+1}} + t_{D_j\to D_{j+1}} + t_{D_j\to I_j} &amp;= 1,\\
+t_{I_j\to M_{j+1}} + t_{I_j\to D_{j+1}} + t_{I_j\to I_j} &amp;= 1.
+\end{aligned}
+\]</span></p>
+<p>An <strong>emission probability</strong> <span class="math inline">\(e_s(a)\)</span> is the chance that a visit to emitting state <span class="math inline">\(s\)</span> produces symbol <span class="math inline">\(a\)</span>. Each Match and Insert state has its own distribution over the alphabet <span class="math inline">\(\mathcal A\)</span>. For proteins, <span class="math inline">\(\mathcal A\)</span> contains the 20 standard amino acids. For a DNA or RNA profile it contains four bases. At each emitting state <span class="math inline">\(s\)</span> the probabilities obey</p>
+<p><span class="math display">\[
+0\le e_s(a)\le 1\quad (a\in\mathcal A),
+\qquad
+\sum_{a\in\mathcal A} e_s(a)=1.
+\]</span></p>
+<p>Begin, End and Delete are silent.</p>
+</section>
+<section id="sec-s05-hmm-training" class="level3" data-number="9.6.5">
+<h3 data-number="9.6.5" class="anchored" data-anchor-id="sec-s05-hmm-training"><span class="header-section-number">9.6.5</span> Construct (train) a profile from an alignment</h3>
+<section id="sec-s05-hmm-training-states" class="level4" data-number="9.6.5.1">
+<h4 data-number="9.6.5.1" class="anchored" data-anchor-id="sec-s05-hmm-training-states"><span class="header-section-number">9.6.5.1</span> Build the states for these five proteins</h4>
+<p>Start with this multiple sequence alignment. Protein 4 has the stretch <strong>Q N A</strong> in columns 6–8, where the other rows have gaps. It also has a gap at column 5, where four other proteins have a residue. These two patterns get different treatment.</p>
+<pre class="text"><code>Alignment column  1 2 3 4 5 6 7 8 9 10 11
+Protein 1         M A K L T - - - K  -  D
+Protein 2         M A K L T - - - R  P  -
+Protein 3         - G K S R - - - R  T  E
+Protein 4         M A R S - Q N A H  Y  N
+Protein 5         M A R S R - - - H  W  Q</code></pre>
+<p>Make an alignment column a match position if <strong>more than half</strong> the sequences have a residue there. Columns <strong>1–5 and 9–11</strong> meet that rule. They give <span class="math inline">\(M_1\)</span> through <span class="math inline">\(M_8\)</span>, with <span class="math inline">\(M_6\)</span> at alignment column 9. Add <span class="math inline">\(D_1\)</span> through <span class="math inline">\(D_8\)</span> for the same positions. Then add the nine insert states, <span class="math inline">\(I_0\)</span> through <span class="math inline">\(I_8\)</span>, and connect the states as in the architecture above.</p>
+<p>Columns 6–8 share <span class="math inline">\(I_5\)</span> because they lie in one interval between the fifth and sixth match positions. Write a dot for an empty cell in an insertion column. A training row with a dot there makes no visit for that cell. A dash in a match column marks a visit to a silent Delete state.</p>
+</section>
+<section id="sec-s05-hmm-training-path" class="level4" data-number="9.6.5.2">
+<h4 data-number="9.6.5.2" class="anchored" data-anchor-id="sec-s05-hmm-training-path"><span class="header-section-number">9.6.5.2</span> Follow protein 4 through the profile</h4>
+<p>Start at <span class="math inline">\(B\)</span> and read its alignment row from left to right. The first four residues visit <span class="math inline">\(M_1\)</span> through <span class="math inline">\(M_4\)</span>. The gap at column 5 sends the path to <span class="math inline">\(D_5\)</span>. Then it enters <span class="math inline">\(I_5\)</span> to emit Q. Two trips around the loop emit N and A. The path leaves <span class="math inline">\(I_5\)</span> for <span class="math inline">\(M_6\)</span> and uses the remaining three match positions before reaching <span class="math inline">\(E\)</span>.</p>
+<pre class="text"><code>B → M₁(M) → M₂(A) → M₃(R) → M₄(S) → D₅
+  → I₅(Q) → I₅(N) → I₅(A)
+  → M₆(H) → M₇(Y) → M₈(N) → E</code></pre>
+<p>The letter in parentheses is the emission on that visit. Trace the other four rows in the same way. Each row supplies a complete path whose arrows and letters can be counted.</p>
+</section>
+<section id="sec-s05-hmm-training-transitions" class="level4" data-number="9.6.5.3">
+<h4 data-number="9.6.5.3" class="anchored" data-anchor-id="sec-s05-hmm-training-transitions"><span class="header-section-number">9.6.5.3</span> Calculate transition probabilities</h4>
+<p>For each arrow, divide the number of times it is taken by the number of <strong>departures from its source state</strong>. For example, the five proteins all depart from <span class="math inline">\(B\)</span>. Four start at <span class="math inline">\(M_1\)</span>, one starts at <span class="math inline">\(D_1\)</span>, and none start at <span class="math inline">\(I_0\)</span>. The raw estimates are <span class="math inline">\(4/5\)</span>, <span class="math inline">\(1/5\)</span> and <span class="math inline">\(0/5\)</span>. From <span class="math inline">\(M_1\)</span>, all four paths that reach it continue to <span class="math inline">\(M_2\)</span>, so <span class="math inline">\(M_1\to M_2\)</span> has probability <span class="math inline">\(4/4\)</span>.</p>
+<p>The difference between a sequence and a departure matters at a loop. Protein 4 enters <span class="math inline">\(I_5\)</span> once, returns to it twice, then leaves for <span class="math inline">\(M_6\)</span>. Its path contributes three departures from <span class="math inline">\(I_5\)</span>.</p>
+<div class="table-responsive">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Arrow</th>
+<th style="text-align: right;">Count</th>
+<th style="text-align: right;">All departures from the source</th>
+<th style="text-align: right;">Raw probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(M_5\to I_5\)</span></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><span class="math inline">\(0/4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(D_5\to I_5\)</span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(1/1\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I_5\to I_5\)</span></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(2/3\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(I_5\to M_6\)</span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(1/3\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I_5\to D_6\)</span></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(0/3\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sec-s05-hmm-training-emissions" class="level4" data-number="9.6.5.4">
+<h4 data-number="9.6.5.4" class="anchored" data-anchor-id="sec-s05-hmm-training-emissions"><span class="header-section-number">9.6.5.4</span> Calculate emission probabilities</h4>
+<p>Now count <strong>letters</strong>. At each emitting state, divide the count of a letter by the total number of residues emitted there. The five visits to <span class="math inline">\(M_6\)</span> emit K, R, R, H and H. The resulting probabilities are <span class="math inline">\(1/5\)</span> for K and <span class="math inline">\(2/5\)</span> each for R and H. The three visits to <span class="math inline">\(I_5\)</span> emit Q, N and A, so each of those letters gets <span class="math inline">\(1/3\)</span>.</p>
+<p>The other amino acids get zero from the raw counts. A state with no observations has no raw estimate because its denominator is zero.</p>
+</section>
+<section id="sec-s05-hmm-training-pseudocounts" class="level4" data-number="9.6.5.5">
+<h4 data-number="9.6.5.5" class="anchored" data-anchor-id="sec-s05-hmm-training-pseudocounts"><span class="header-section-number">9.6.5.5</span> Add pseudocounts</h4>
+<p>Add one to the count on each <strong>allowed arrow</strong> before calculating probabilities. Begin has five departures and three allowed arrows, so its adjusted total is eight. The adjusted probabilities for <span class="math inline">\(B\to M_1\)</span>, <span class="math inline">\(B\to D_1\)</span> and <span class="math inline">\(B\to I_0\)</span> are <span class="math inline">\(5/8\)</span>, <span class="math inline">\(2/8\)</span> and <span class="math inline">\(1/8\)</span>. From <span class="math inline">\(M_1\)</span>, the four observed departures plus three pseudocounts give <span class="math inline">\(5/7\)</span> for <span class="math inline">\(M_2\)</span> and <span class="math inline">\(1/7\)</span> each for <span class="math inline">\(D_2\)</span> and <span class="math inline">\(I_1\)</span>. At <span class="math inline">\(I_5\)</span>, the loop gets <span class="math inline">\(3/6\)</span>, the exit to <span class="math inline">\(M_6\)</span> gets <span class="math inline">\(2/6\)</span>, and the exit to <span class="math inline">\(D_6\)</span> gets <span class="math inline">\(1/6\)</span>. The arrow to <span class="math inline">\(D_6\)</span> now has a positive probability even though no training path used it.</p>
+<p>Apply the same idea to emissions. Add one for each of the 20 standard amino acids, including those absent from the state. At <span class="math inline">\(M_6\)</span>, H now gets <span class="math inline">\((2+1)/(5+20)=3/25\)</span>. Each amino acid absent from that state gets <span class="math inline">\(1/25\)</span>.</p>
+</section>
+<section id="sec-s05-hmm-training-widget" class="level4" data-number="9.6.5.6">
+<h4 data-number="9.6.5.6" class="anchored" data-anchor-id="sec-s05-hmm-training-widget"><span class="header-section-number">9.6.5.6</span> Try it · Calculate probabilities from the training paths</h4>
+<p>Trace protein 4 and compare <span class="math inline">\(D_5\to I_5\)</span> with <span class="math inline">\(M_5\to I_5\)</span>. Then compare the <span class="math inline">\(I_5\)</span> self-loop with the exit to <span class="math inline">\(M_6\)</span> and check the emission probabilities at <span class="math inline">\(M_6\)</span>. Start with raw counts, then turn on pseudocounts and compare the fractions.</p>
+<div id="s05-hmm-training"></div>
+<p>Sampling can change the shape of the model itself. <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-hmm" target="_blank" rel="noopener noreferrer">Duplicate one training sequence</a> in the course notebook and see how an insertion becomes a match position.</p>
+</section>
+</section>
+<section id="sec-s05-hmm-path-score" class="level3" data-number="9.6.6">
+<h3 data-number="9.6.6" class="anchored" data-anchor-id="sec-s05-hmm-path-score"><span class="header-section-number">9.6.6</span> Score an aligned sequence</h3>
+<p>Once the profile probabilities have been estimated, we can score a sequence. For an already aligned sequence, the alignment gives the state path. Multiply every transition from Begin through End and every emission from a match or insert state. For example, a path that begins <span class="math inline">\(B\to M_1\to M_2\)</span> and emits M then G has the first four factors <span class="math inline">\(t_{B\to M_1}\,e_{M_1}(\mathrm{M})\,t_{M_1\to M_2}\,e_{M_2}(\mathrm{G})\)</span>. With the +1 estimates, these give <span class="math inline">\((5/8)(5/24)(5/7)(2/25) \approx 0.00744\)</span>. Continue through the other letters and include the last arrow to End.</p>
+<p>The first example visits all eight Match states. The second passes through <span class="math inline">\(D_3\)</span>, so the score includes both arrows around the deletion and no factor for a letter at position 3. In the third, entering <span class="math inline">\(I_5\)</span> emits N and taking the loop once emits A. Square brackets mark residues in the insertion interval.</p>
+<div class="table-responsive">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alignment</th>
+<th style="text-align: left;">What changes in the path?</th>
+<th style="text-align: right;">Final path score with +1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MGKLTRPQ</td>
+<td style="text-align: left;">Eight match states</td>
+<td style="text-align: right;"><strong><span class="math inline">\(1.11\times 10^{-9}\)</span></strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MG–LTRPQ</td>
+<td style="text-align: left;"><span class="math inline">\(M_2\to D_3\to M_4\)</span>, with no emission at <span class="math inline">\(D_3\)</span></td>
+<td style="text-align: right;"><strong><span class="math inline">\(5.15\times 10^{-10}\)</span></strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MGKLT[NA]RPQ</td>
+<td style="text-align: left;"><span class="math inline">\(M_5\to I_5\to I_5\to M_6\)</span>, with N and A emitted at <span class="math inline">\(I_5\)</span></td>
+<td style="text-align: right;"><strong><span class="math inline">\(2.80\times 10^{-13}\)</span></strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A path probability is the joint probability of its sequence and its state path. It can be very small because each move and emission contributes a factor. A database-search E-value answers a separate question about how many chance hits a search of that size would produce.</p>
+<p>The course notebook <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-score" target="_blank" rel="noopener noreferrer">scores the same aligned fragment through two trained profiles</a>. Follow the letter T to see which state supplies its emission probability in each model.</p>
+</section>
+<section id="sec-s05-hmm-viterbi" class="level3" data-number="9.6.7">
+<h3 data-number="9.6.7" class="anchored" data-anchor-id="sec-s05-hmm-viterbi"><span class="header-section-number">9.6.7</span> Optional reading · Align a query with Viterbi</h3>
+<div class="callout callout-style-default callout-note callout-titled" title="Finding the best path">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Finding the best path
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Now suppose the query <strong>M G L T A R P Q</strong> arrives without an alignment. Several paths could emit those letters. The <strong>Viterbi algorithm</strong> finds the highest-scoring path by keeping the best partial path for each state and each query prefix.</p>
+<p>The matrix rows are states. Column <span class="math inline">\(i\)</span> means that the first <span class="math inline">\(i\)</span> residues of the query have been used. Let <span class="math inline">\(V(s,i)\)</span> be the best path score at state <span class="math inline">\(s\)</span> with those <span class="math inline">\(i\)</span> residues consumed. Start with <span class="math inline">\(V(B,0)=1\)</span>. Silent Delete states can be reached in column zero without using a residue.</p>
+<div id="fig-session05-hmm-paths" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three two-column views of the Viterbi table. M3 receives arrows from M2, D2 and I2 in the previous column ending in G. D4 receives arrows from M3, D3 and I3 in the same column ending in R. I5 receives arrows from M5, D5 and I5 in the previous column ending in A.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-session05-hmm-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-hmm-viterbi.svg" class="img-fluid figure-img" style="width:100.0%" alt="Three two-column views of the Viterbi table. M3 receives arrows from M2, D2 and I2 in the previous column ending in G. D4 receives arrows from M3, D3 and I3 in the same column ending in R. I5 receives arrows from M5, D5 and I5 in the previous column ending in A.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-session05-hmm-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.10: Three views of the Viterbi table for M G L T A R P Q. Match at M₃ emits L and Insert at I₅ emits R. Their arrows start one query-prefix column earlier. Delete at D₄ takes its arrows from the current column, whose prefix already ends in R.
+</figcaption>
+</figure>
+</div>
+<p>For <strong>Match</strong> or <strong>Insert</strong>, the destination emits <span class="math inline">\(x_i\)</span>, the <span class="math inline">\(i\)</span>th query residue. Take the best predecessor from column <span class="math inline">\(i-1\)</span> after weighting each predecessor score by its transition probability. Then multiply by the emission probability. For <strong>Delete</strong>, the destination emits nothing. Take predecessors from the same column <span class="math inline">\(i\)</span> and use only their transition factors. The maxima run over arrows that can enter the destination.</p>
+<p><span class="math display">\[
+\begin{aligned}
+V(M_j,i) &amp;= e_{M_j}(x_i)\max_{s\to M_j}\big[V(s,i-1)\,t_{s\to M_j}\big],\\
+V(I_j,i) &amp;= e_{I_j}(x_i)\max_{s\to I_j}\big[V(s,i-1)\,t_{s\to I_j}\big],\\
+V(D_j,i) &amp;= \max_{s\to D_j}\big[V(s,i)\,t_{s\to D_j}\big].
+\end{aligned}
+\]</span></p>
+<p>After the last residue, multiply each eligible final state’s score by the probability of taking its arrow to <span class="math inline">\(E\)</span>. Start traceback from the largest of those products. Follow the recorded predecessor at each cell back to Begin. A visit to Delete places a gap opposite that profile position. A visit to Insert places a residue between numbered positions.</p>
+<p>Here is one path for the example query, written in sequence order after traceback.</p>
+<pre class="text"><code>State      M₁ M₂ D₃ M₄ M₅ I₅ M₆ M₇ M₈
+Query       M  G  –  L  T  A  R  P  Q</code></pre>
+<p>The path illustrates both types of gap. Its probability is <span class="math inline">\(2.98\times10^{-12}\)</span> under the +1 model. The all-match path has probability <span class="math inline">\(3.09\times10^{-11}\)</span> and is the Viterbi optimum for the same query. In the widget below, choose <strong>Find best path (Viterbi)</strong>, select <strong>MGLTARPQ · Traceback example</strong> and run Viterbi. Open <strong>Dynamic programming matrix</strong> to see the best score in each cell. Then open <strong>Traceback from End to Begin</strong> to read the predecessors in order.</p>
+<p>In the optional notebook example, <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-viterbi" target="_blank" rel="noopener noreferrer">compare two Viterbi matrices and their winning paths</a>. Which state emits the third letter after the training sample changes?</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-s05-hmm-scoring-widget" class="level3" data-number="9.6.8">
+<h3 data-number="9.6.8" class="anchored" data-anchor-id="sec-s05-hmm-scoring-widget"><span class="header-section-number">9.6.8</span> Try it · Score an alignment</h3>
+<p>Choose <strong>Score path</strong> and select or enter an alignment. The probability factors come from the profile trained on the five proteins above. Follow them through the final arrow to End. With the optional reading open, you can also choose <strong>Find best path (Viterbi)</strong> and supply a query as amino acid letters.</p>
+<div id="s05-hmm-scoring"></div>
+<script src="js/profile-hmm-graph.js?v=fdd0d5ef" defer=""></script>
+<script src="js/profile-hmm.js?v=2c2c3fbc" defer=""></script>
+</section>
+<section id="sec-s05-hmm-further-watching" class="level3" data-number="9.6.9">
+<h3 data-number="9.6.9" class="anchored" data-anchor-id="sec-s05-hmm-further-watching"><span class="header-section-number">9.6.9</span> Further watching</h3>
+<p><strong><a href="https://www.youtube.com/watch?v=oGO-2dtE82Q">Hidden Markov model definition</a></strong> (about 9 minutes), from Herman Kamper’s <a href="https://www.kamperh.com/nlp817/">natural language processing course</a>. The words of a sentence are the observations, and their grammatical tags, such as noun or verb, are the hidden states. The example shows the difference between moving to a new tag and emitting a word.</p>
+<p>A long protein can match several family profiles in different regions. <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-domains" target="_blank" rel="noopener noreferrer">Map three Pfam matches along human BRCA1</a> in the course notebook and work out how much of the protein they cover.</p>
+</section>
+<section id="sec-s05-hmm-further-reading" class="level3" data-number="9.6.10">
+<h3 data-number="9.6.10" class="anchored" data-anchor-id="sec-s05-hmm-further-reading"><span class="header-section-number">9.6.10</span> Further reading</h3>
+<ul>
+<li>Anders Krogh and colleagues (1994), <a href="https://web.stanford.edu/class/sbio228/public/readings/Bioinformatics_II_Lecture7/Krogh_JMB_94_Hidden_Markov_Models.pdf">Hidden Markov models in computational biology</a>, introduces profile HMMs with protein families including globins.</li>
+<li>Sean R. Eddy (1998), <a href="https://pubmed.ncbi.nlm.nih.gov/9918945/">Profile hidden Markov models</a>, reviews profile HMMs for sequence analysis.</li>
+<li><a href="https://hmmer.org/">HMMER</a> describes the difference between profile-to-sequence search and scanning a sequence against a profile library.</li>
+<li><a href="https://www.uniprot.org/uniprot/P68871">Human haemoglobin beta in UniProt</a> and the <a href="https://www.ebi.ac.uk/training/online/courses/pfam-quick-tour/">EMBL–EBI introduction to Pfam</a> give the protein and family-database context.</li>
+</ul>
+</section>
+</section>
+<section id="what-neither-a-pssm-nor-a-profile-hmm-can-represent" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="what-neither-a-pssm-nor-a-profile-hmm-can-represent"><span class="header-section-number">9.7</span> Beyond PSSMs and HMMs · Let positions talk to each other</h2>
+<p>Which alanine should we align with valine? Imagine that the query has two consecutive alanines at positions 12 and 13. Between the same two flanking regions, the target has just one valine. We can place the gap on either side of it.</p>
+<pre class="text"><code>              Alignment 1     Alignment 2
+Position        12 13           12 13
+Query            A  A            A  A
+Target           V  -            -  V</code></pre>
+<p>With a fixed <strong>BLOSUM or PAM matrix</strong>, BLASTP looks up the substitution score using just the two amino acids. In BLOSUM62, aligning A with V scores zero wherever the pair occurs. Both alignments contain one A–V pair and one gap of length one. With the same flanking alignment and gap costs, they tie.</p>
+<p><strong>PSI-BLAST</strong> can break the tie. Its <strong>PSSM</strong> gives each query position its own set of scores. Suppose relatives of the query often have V at position 12 but almost always have A at position 13. If V scores <span class="math inline">\(+2\)</span> at position 12 and <span class="math inline">\(-1\)</span> at position 13, alignment 1 wins by three points.</p>
+<p>A <strong>profile HMM</strong> also considers how we move between positions. Alignment 1 takes the path <span class="math inline">\(M_{12}\to D_{13}\)</span>, while alignment 2 takes <span class="math inline">\(D_{12}\to M_{13}\)</span>. If family members frequently skip position 12 and rarely skip position 13, the transition probabilities can favour alignment 2. The <strong>previous state</strong> matters because the probability of entering <span class="math inline">\(M_{13}\)</span> can differ depending on whether we came from <span class="math inline">\(M_{12}\)</span> or <span class="math inline">\(D_{12}\)</span>. Once we arrive at <span class="math inline">\(M_{13}\)</span>, its probability of emitting V is the same along either route.</p>
+<p>What if we also know the target’s relatives? <strong>Profile–profile alignment</strong> uses information from both families. Two individual sequences might have different residues at a particular site, yet both families might favour the same small group of amino acids there. <strong>HHblits</strong> compares profile HMMs and can use this shared preference to help line up the two families.</p>
+<p>Now suppose we know both protein structures. We can <strong>compare the structures directly</strong> and ask which alignment brings corresponding parts of the two folds together in space. Does the valine occupy the same place in the fold as alanine 12 or alanine 13? Looking at the fold also changes what we mean by a <em>neighbour</em>.</p>
+<div id="fig-s05-residue-neighbours" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Orange residue 12 and blue residue 71 call to each other from far apart along the straight chain. In the folded chain they sit side by side, with grey beads extending beyond both residues.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-s05-residue-neighbours-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/session05-residue-neighbours-internal.webp" class="img-fluid figure-img" style="width:94.0%" alt="Orange residue 12 and blue residue 71 call to each other from far apart along the straight chain. In the folded chain they sit side by side, with grey beads extending beyond both residues.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s05-residue-neighbours-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.11: Positions 12 and 71 are far apart along the chain. Folding can bring their side chains close enough to interact. The grey beads show how the chain continues on both sides of each highlighted residue.
+</figcaption>
+</figure>
+</div>
+<p>In <a href="#fig-s05-residue-neighbours" class="quarto-xref">Figure&nbsp;<span>9.11</span></a>, position 12 has acquired a new neighbour, position 71. Valine takes up more room than alanine. A bulky residue at 71 might leave too little space for V at 12, while a smaller residue at 71 could make room for it. <strong>How well V fits at position 12 now depends on what occupies position 71.</strong> When a change at one site alters the effect of a change at another, we call this <em>epistasis</em>.</p>
+<p>How can we let these positions talk to each other in a calculation? Given a structure, <strong>Foldseek</strong> assigns each residue a structural letter describing its geometry relative to its closest neighbour in space. We will see how this helps align structures in <a href="./session06.html#sec-s06-compare">Session 6</a>.</p>
+<p>Even when the structure is unknown, <strong>direct coupling analysis</strong> can use a large family alignment to learn which combinations of residues at two sites are favoured. Such dependencies can help us predict which positions come together when the protein folds, as we will see in <a href="./session12.html#sec-s12-af1">Session 12</a>.</p>
+<p>But what if <strong>a third position changes the interaction between the first two</strong>? Imagine that the residue at position 35 shifts the loop carrying residue 71. In one arrangement, a bulky side chain at 71 crowds valine at 12. In another, the loop moves just far enough to make room. The effect of the 12–71 pair now depends on position 35. This is a <strong>three-way interaction</strong>. If a fourth site changes that three-way effect, we have a <strong>four-way interaction</strong>.</p>
+<p><strong>Deep neural networks</strong> can learn such higher-order relationships from examples. The sites involved can be neighbours along the sequence or hundreds of residues apart. In a Transformer, attention lets each position draw information from other positions across the sequence. Successive layers can combine those signals to learn how several residues act together.</p>
+<p>Why does this get difficult so quickly? With 20 possible amino acids at each of two chosen sites, there are <span class="math inline">\(20^2=400\)</span> combinations. A third site gives <span class="math inline">\(20^3=8{,}000\)</span> and a fourth gives <span class="math inline">\(20^4=160{,}000\)</span>. A lookup table would grow twentyfold with each extra site. A neural network can reuse patterns across combinations, so its size need not grow at that rate. Learning more complex interactions reliably can still require a larger network and more varied training examples.</p>
+<p><a href="./session09.html#sec-s09-epistasis">Session 9</a> tests what a hidden layer can learn from variants at four sites in GB1. <a href="./session11.html#sec-s11-transformer">Session 11</a> explains how attention connects distant positions. In <a href="./session12.html#sec-s12-af2">Session 12</a>, AlphaFold2 uses information about a third residue to update its description of a residue pair.</p>
+<section id="sec-s05-beyond-profiles-further-reading" class="level3" data-number="9.7.1">
+<h3 data-number="9.7.1" class="anchored" data-anchor-id="sec-s05-beyond-profiles-further-reading"><span class="header-section-number">9.7.1</span> Further reading</h3>
+<ul>
+<li>Michael Remmert and colleagues (2012) describe how <a href="https://pubmed.ncbi.nlm.nih.gov/22198341/">HHblits aligns profile HMMs</a> to search for distant relatives.</li>
+<li>Michel van Kempen and colleagues (2024) explain how <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10869269/">Foldseek searches protein structures</a> using the geometry of neighbouring residues.</li>
+<li>Nicholas C. Wu and colleagues (2016) investigate <a href="https://elifesciences.org/articles/16965">interactions among four positions in GB1</a>.</li>
+<li>Faruck Morcos and colleagues (2011) show how <a href="https://doi.org/10.1073/pnas.1111471108">direct coupling analysis can reveal contacts in protein structures</a>.</li>
+<li>Amirali Aghazadeh and colleagues (2021) study how <a href="https://www.nature.com/articles/s41467-021-25371-3">deep neural networks learn higher-order interactions</a> from sequence data.</li>
+<li>John Jumper and colleagues (2021) explain how <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8371605/">AlphaFold2</a> uses triangle updates to combine information about residue pairs.</li>
+</ul>
+</section>
+</section>
+<section id="the-course-notebook" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="the-course-notebook"><span class="header-section-number">9.8</span> The course notebook</h2>
+<p>The <a href="notebooks/session05-blast-and-profiles-in-code.html" target="_blank">Session 5 course notebook</a> follows a search from a three-letter word to an alignment of human and salmon beta-globins. You compare the result with 4,000 random searches, then measure how much work a database index saves.</p>
+<p>Next, investigate how a pseudocount can change the highest-scoring sequence and how one unexpected hit can change later rounds of a profile search. Train two profile HMMs, follow a new sequence through them and map three family matches along BRCA1. The <a href="notebooks/session05-blast-and-profiles-in-code.html#sec-s05-notebook-viterbi" target="_blank" rel="noopener noreferrer">Viterbi walkthrough</a> is optional.</p>
+<p>The chapter links take you to individual sections of the same notebook. If you ran the examples while reading, continue from the last section you completed.</p>
+<p><a href="./notebooks/session05-blast-and-profiles-in-code.ipynb" download="">Download the editable course notebook</a> or <a href="https://colab.research.google.com/github/ElofssonLab/kb8029-book/blob/main/notebooks/session05-blast-and-profiles-in-code.ipynb" target="_blank" rel="noopener noreferrer">open it in Google Colab</a>. Run the cells in order to initialise the data and functions.</p>
+</section>
+<section id="the-lab" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="the-lab"><span class="header-section-number">9.9</span> The lab</h2>
+<p>The lab begins with BLAST, then covers position-specific scoring matrices and profile HMMs. First, calculate a neighbour-word score, trace an X-drop extension and compare E-values for databases of different sizes. Then build a small PSSM from alignment columns, score candidate sequences and compare gap placements. In the profile HMM exercise, count transitions and emissions, fill selected Viterbi cells and trace back a path by hand. The final exercise asks what saved BLAST results and Pfam annotations tell us about haemoglobin beta and myoglobin.</p>
+<p><a href="./notebooks/session05-lab.ipynb" download="">Download the lab notebook</a> and open it in Jupyter, VS Code or Colab. Enter each hand calculation before running its code check. The notebook includes the data and results needed for all required activities.</p>
+<section id="submitting-this-lab" class="level3" data-number="9.9.1">
+<h3 data-number="9.9.1" class="anchored" data-anchor-id="submitting-this-lab"><span class="header-section-number">9.9.1</span> Submitting this lab</h3>
+<p>Save your calculations in the notebook. In the <strong>Session 5</strong> module in Canvas, submit the ten-question lab quiz and complete the lab feedback survey by the deadline shown there. You need at least 5 out of 10 points to pass the lab quiz.</p>
+</section>
+</section>
+<section id="whats-next" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="whats-next"><span class="header-section-number">9.10</span> What’s next</h2>
+<p>A remote homolog can become impossible to recognise from its sequence while its fold stays conserved. Session 6 therefore turns to structure: the four levels of protein structure, explored hands-on in PyMOL, structure alignment, and structural search with Foldseek. Session 7 then returns to the weighted sum <span class="math inline">\(S(x) = \sum_i w[i, x_i]\)</span> that a PSSM computes. It formalises the sum as a <strong>perceptron</strong> and shows that its weights can be <em>learned</em> from labelled examples by gradient descent, instead of being derived from alignment statistics as this session’s PSSM was.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./notebooks/session04-alignment-in-code.html" class="pagination-link" aria-label="Session 4 — Notebook">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Session 4 — Notebook</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./notebooks/session05-blast-and-profiles-in-code.html" class="pagination-link" aria-label="Session 5 — Notebook">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Session 5 — Notebook</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Found an error or something unclear? <a href="https://bioinfo.se/internal/kb8029-feedback/">Send feedback</a> (university login), open an <a href="https://github.com/ElofssonLab/kb8029-book/issues">issue on GitHub</a>, or email arne@bioinfo.se with the subject “KB8029 feedback”. The course is open access, and your feedback improves it.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>
+// Keep the browser tab title consistent with the displayed session title.
+document.title = document.title.replace(/^\d+(?:\.\d+)*\s+(?=Session\s+\d+\b)/i, "");
+
+// Group each session's textbook and notebook beneath one unlinked title.
+const sidebar = document.querySelector("#quarto-sidebar");
+const sidebarLinks = [...(sidebar?.querySelectorAll(".sidebar-item-container > a.sidebar-link") || [])];
+const notebooks = new Map();
+for (const link of sidebarLinks) {
+  const match = link.getAttribute("href")?.match(/(?:^|\/)notebooks\/session(\d+)[^/]*\.html(?:[?#]|$)/);
+  if (match) notebooks.set(Number(match[1]), link);
+}
+for (const textbook of sidebarLinks) {
+  const match = textbook.getAttribute("href")?.match(/(?:^|\/)session(\d+)\.html(?:[?#]|$)/);
+  if (!match) continue;
+  const number = Number(match[1]);
+  const container = textbook.parentElement;
+  const title = document.createElement("span");
+  title.className = "sidebar-item-text menu-text sidebar-session-title";
+  title.id = `sidebar-session-${number}`;
+  title.textContent = (textbook.querySelector(".chapter-title") || textbook.querySelector(".menu-text")).textContent.trim();
+  const links = document.createElement("div");
+  links.className = "sidebar-session-links";
+  links.setAttribute("role", "group");
+  links.setAttribute("aria-labelledby", title.id);
+  container.classList.add("sidebar-session");
+  container.prepend(title);
+  for (const [link, label] of [[textbook, "textbook"], [notebooks.get(number), "notebook"]]) {
+    if (!link) continue;
+    const oldItem = link.closest("li.sidebar-item");
+    const icon = document.createElement("i");
+    icon.className = label === "textbook" ? "bi bi-book" : "bi bi-journal-code";
+    icon.setAttribute("aria-hidden", "true");
+    const resourceLabel = document.createElement("span");
+    resourceLabel.className = "sidebar-resource-label";
+    resourceLabel.textContent = label;
+    link.replaceChildren(icon, resourceLabel);
+    link.setAttribute("aria-label", `Session ${number} ${label}`);
+    if (link.classList.contains("active")) link.setAttribute("aria-current", "page");
+    links.append(link);
+    if (label === "notebook") oldItem.remove();
+  }
+  container.append(links);
+}
+
+// Emphasise the leading labels in the book navigation.
+for (const menu of document.querySelectorAll("#quarto-sidebar .menu-text")) {
+  const title = menu.querySelector(".chapter-title") || menu;
+  const text = title.firstChild;
+  if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+  const prefix = text.textContent.match(/^(Session\s*\d+\s*[:—–-]|Setup\s*:|Capstone Project\s*:)/i);
+  if (!prefix) continue;
+  const label = document.createElement("strong");
+  label.className = "sidebar-label";
+  label.textContent = prefix[0];
+  text.splitText(prefix[0].length);
+  title.replaceChild(label, text);
+  for (const child of [...menu.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) child.remove();
+  }
+}
+
+// Keep the menu at the clicked position across textbook/notebook pages.
+if (sidebar) {
+  const scrollKey = "kb8029-sidebar-position";
+  const currentPage = new URL(window.location.href);
+  currentPage.hash = "";
+  let savedTop = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
+    if (saved?.destination === currentPage.href && Number.isFinite(saved.top) && saved.top >= 0) {
+      savedTop = saved.top;
+      sessionStorage.removeItem(scrollKey);
+    }
+  } catch (_) {
+    // Navigation still works when browser storage is unavailable.
+  }
+
+  sidebar.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a.sidebar-link");
+    if (!link || !sidebar.contains(link) || link.hasAttribute("download")) return;
+    const target = link.getAttribute("target");
+    if (target && target.toLowerCase() !== "_self") return;
+    const destination = new URL(link.href);
+    if (destination.origin !== currentPage.origin) return;
+    const hash = destination.hash;
+    destination.hash = "";
+    if (hash && destination.href === currentPage.href) return;
+    try {
+      sessionStorage.setItem(scrollKey, JSON.stringify({ destination: destination.href, top: sidebar.scrollTop }));
+    } catch (_) {}
+  });
+
+  if (savedTop !== null) {
+    let restorePending = true;
+    const restorePosition = () => {
+      if (restorePending && sidebar.clientHeight > 0) sidebar.scrollTop = savedTop;
+    };
+    // Quarto also scrolls its active item after layout; restore after it.
+    const restoreAfterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restorePosition));
+    restorePosition();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", restoreAfterLayout, { once: true });
+    } else {
+      restoreAfterLayout();
+    }
+    window.addEventListener("load", restoreAfterLayout, { once: true });
+    sidebar.addEventListener("shown.bs.collapse", restoreAfterLayout);
+    document.fonts?.ready.then(restoreAfterLayout);
+    // Late font/image loading must not undo the reader's own scrolling.
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      sidebar.addEventListener(event, () => { restorePending = false; }, { once: true, passive: true });
+    }
+  }
+}
+</script>
+
+
+
+
+</body></html>
