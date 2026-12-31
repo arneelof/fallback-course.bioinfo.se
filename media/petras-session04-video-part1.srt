@@ -1,0 +1,532 @@
+1
+00:00:00,000 --> 00:00:07,450
+This is the sequence alignment lecture for KB8029, Bioinformatics, given by Petras Kundrotas.
+
+2
+00:00:07,450 --> 00:00:21,325
+It covers what an alignment is and why one is needed, the two dynamic programming algorithms that produce them, realistic scoring with substitution matrices and gap penalties, and alignment of more than two sequences at once.
+
+3
+00:00:21,925 --> 00:00:25,200
+Three parts, roughly one teaching hour each.
+
+4
+00:00:25,200 --> 00:00:38,375
+First the vocabulary — homology, orthologues and paralogues, identity and similarity — and then the two algorithms at the heart of pairwise alignment: Needleman-Wunsch for global alignment and Smith-Waterman for local.
+
+5
+00:00:38,375 --> 00:00:43,450
+Second, scoring that reflects biology rather than a simple match or mismatch.
+
+6
+00:00:43,450 --> 00:00:51,600
+That means gap penalties, and the PAM and BLOSUM substitution matrices, built from different data in different ways.
+
+7
+00:00:51,600 --> 00:01:01,200
+Third, multiple sequence alignment: progressive, iterative and consistency-based methods, and what entropy and a sequence logo tell you about a column.
+
+8
+00:01:01,200 --> 00:01:05,375
+Chapters three and six of the Pevsner book cover the same ground.
+
+9
+00:01:05,975 --> 00:01:09,225
+Session 3 was about finding a sequence.
+
+10
+00:01:09,225 --> 00:01:12,650
+This lecture is about what to do once you have one.
+
+11
+00:01:12,650 --> 00:01:17,650
+Suppose a newly sequenced animal gives you a protein nobody has seen.
+
+12
+00:01:17,650 --> 00:01:22,700
+Comparing it with sequences that have been studied gives you somewhere to start.
+
+13
+00:01:22,700 --> 00:01:25,175
+Two things are worth looking at.
+
+14
+00:01:25,175 --> 00:01:33,750
+The conserved positions, in gold here, hold the same residue in every sequence, which suggests the protein cannot tolerate a change there.
+
+15
+00:01:33,750 --> 00:01:38,025
+The variable positions differ, and that is informative too.
+
+16
+00:01:38,025 --> 00:01:45,950
+Both together let you form a hypothesis worth testing — a family, a functional site, something to look for in the laboratory.
+
+17
+00:01:46,550 --> 00:01:51,400
+There are two ways for genes to become relatives, and the difference matters.
+
+18
+00:01:51,400 --> 00:01:54,625
+A gene can be duplicated within a genome.
+
+19
+00:01:54,625 --> 00:02:00,925
+The two copies then accumulate different changes while remaining descendants of one ancestral gene.
+
+20
+00:02:00,925 --> 00:02:04,175
+Genes related in that way are paralogues.
+
+21
+00:02:04,175 --> 00:02:11,200
+The duplication that separated the alpha and beta globin lineages happened long before mammals existed.
+
+22
+00:02:11,200 --> 00:02:19,425
+Alternatively, one population can split into two species, and both inherit the corresponding gene from their common ancestor.
+
+23
+00:02:19,425 --> 00:02:23,550
+Genes separated by a speciation event are orthologues.
+
+24
+00:02:23,550 --> 00:02:29,150
+Mouse and human alpha globin are orthologues; so are mouse and human beta globin.
+
+25
+00:02:29,150 --> 00:02:40,575
+Note that neither modern species descends from the other, and that paralogues can sit in different species: any alpha against any beta is a paralogous pair, whichever animals they come from.
+
+26
+00:02:41,175 --> 00:02:47,175
+Orthologues and paralogues are both homologues, and homology is the word people misuse most.
+
+27
+00:02:47,175 --> 00:02:51,900
+Homology means shared ancestry, and it is a yes-or-no property.
+
+28
+00:02:51,900 --> 00:02:56,850
+Two sequences descend from a common ancestral sequence or they do not.
+
+29
+00:02:56,850 --> 00:03:03,075
+Evidence may leave you unsure which, but uncertainty does not make sequences partly homologous.
+
+30
+00:03:03,075 --> 00:03:05,825
+There is no percentage of homology.
+
+31
+00:03:05,825 --> 00:03:10,800
+What you can measure is how alike they still are, and that does come by degree.
+
+32
+00:03:10,800 --> 00:03:19,250
+Identity asks whether corresponding positions hold exactly the same residue — leucine against leucine, as in the arrow here.
+
+33
+00:03:19,250 --> 00:03:29,400
+Similarity is more forgiving: it also counts substitutions between residues of like chemistry, so similarity is always at least as large as identity.
+
+34
+00:03:30,000 --> 00:03:32,300
+Start with the easy case.
+
+35
+00:03:32,300 --> 00:03:38,800
+Human and sperm whale myoglobin are orthologues, and both are a hundred and fifty-four residues long.
+
+36
+00:03:38,800 --> 00:03:47,800
+When two sequences are the same length you can simply write one under the other, position by position, and every measure of resemblance follows from that.
+
+37
+00:03:48,400 --> 00:03:54,500
+Count the pairs that hold the same residue — the blue ones — and divide by the total number of pairs.
+
+38
+00:03:54,500 --> 00:04:02,400
+Multiply by a hundred and you have sequence identity as a percentage, which is how every alignment program reports it.
+
+39
+00:04:03,000 --> 00:04:06,000
+Now look at the pairs that are not identical.
+
+40
+00:04:06,000 --> 00:04:08,875
+Some of them are much closer than others.
+
+41
+00:04:08,875 --> 00:04:24,900
+Two hydrophobic residues such as valine and isoleucine, two positively charged such as arginine and lysine, two negatively charged such as aspartate and glutamate, or two polar such as serine and threonine — in each case the substitution changes little.
+
+42
+00:04:24,900 --> 00:04:29,675
+A charged residue against a hydrophobic one changes a great deal.
+
+43
+00:04:29,675 --> 00:04:35,200
+Splitting the non-identical pairs that way gives the second measure, sequence similarity.
+
+44
+00:04:35,200 --> 00:04:42,650
+Be aware that it depends on which substitutions you have decided to count as conservative, so two programs can disagree.
+
+45
+00:04:43,250 --> 00:04:47,850
+The easy case was easy because the two proteins had the same length.
+
+46
+00:04:47,850 --> 00:04:54,500
+Human neuroglobin has a hundred and fifty-one residues, human delta globin a hundred and forty-seven.
+
+47
+00:04:54,500 --> 00:05:01,675
+The denominator is the smaller problem: use the length of the shorter sequence and every residue gets counted once.
+
+48
+00:05:01,675 --> 00:05:07,075
+The real problem is that there is now more than one way to write one sequence under the other.
+
+49
+00:05:07,075 --> 00:05:14,325
+Line up the two amino termini, as here, and you find seventeen identical pairs out of a hundred and forty-seven.
+
+50
+00:05:14,325 --> 00:05:17,125
+That is eleven and a half per cent.
+
+51
+00:05:17,725 --> 00:05:23,425
+Line up the carboxy termini instead and the same two proteins give four per cent.
+
+52
+00:05:23,425 --> 00:05:32,000
+Same sequences, same measure, a very different answer — because the measure depends entirely on which positions you decided correspond.
+
+53
+00:05:32,600 --> 00:05:36,300
+Here is a third arrangement, and this one allows gaps.
+
+54
+00:05:36,300 --> 00:05:42,525
+A gap makes room in one row so that residues further along can meet different partners in the other.
+
+55
+00:05:42,525 --> 00:05:46,625
+The order of residues within each sequence never changes.
+
+56
+00:05:46,625 --> 00:05:53,875
+Biologically a gap stands for a possible insertion or deletion, though the alignment alone cannot tell you which happened.
+
+57
+00:05:53,875 --> 00:06:04,250
+This arrangement gives thirty-one identical pairs in a hundred and forty-four columns: about twenty-one and a half per cent, against eleven and a half and four for the other two.
+
+58
+00:06:04,250 --> 00:06:11,350
+Note that five of those columns contain a gap, and that the alignment leaves some terminal residues out altogether.
+
+59
+00:06:11,350 --> 00:06:17,625
+An identity figure means nothing without the region it was measured over and the denominator used.
+
+60
+00:06:18,225 --> 00:06:26,525
+So: a pairwise alignment writes two sequences as rows of equal length, introducing gaps where needed and never reordering residues.
+
+61
+00:06:26,525 --> 00:06:30,575
+Fifteen and twelve residues become two rows of eighteen.
+
+62
+00:06:30,575 --> 00:06:39,100
+The why is on the left: find the conserved and similar regions, spot the likely insertions and deletions, weigh the evidence for homology.
+
+63
+00:06:39,100 --> 00:06:41,800
+The how is the rest of the lecture.
+
+64
+00:06:41,800 --> 00:06:48,275
+Allowing gaps makes the number of possible arrangements enormous, so trying them all is out of the question.
+
+65
+00:06:48,275 --> 00:06:59,275
+Instead, define a score for an alignment — favourable for identical pairs, less so for unlikely substitutions, negative for gaps — and look for the arrangement that maximises it.
+
+66
+00:06:59,875 --> 00:07:02,425
+How many arrangements are there?
+
+67
+00:07:02,425 --> 00:07:09,675
+Take two three-residue sequences, keep the residue order, let every column hold at least one residue, and count.
+
+68
+00:07:09,675 --> 00:07:13,050
+With no gaps there is exactly one alignment.
+
+69
+00:07:13,050 --> 00:07:16,500
+With one gap symbol in each row there are twelve.
+
+70
+00:07:16,500 --> 00:07:19,775
+With two gaps, thirty; with three, twenty.
+
+71
+00:07:19,775 --> 00:07:23,525
+Sixty-three in all, for sequences of three residues.
+
+72
+00:07:24,125 --> 00:07:32,075
+For two proteins of a hundred residues the same counting gives something like ten to the fifty-nine, and that is a lower bound.
+
+73
+00:07:32,075 --> 00:07:34,800
+Scoring one alignment is easy.
+
+74
+00:07:34,800 --> 00:07:38,175
+Scoring every alignment is out of the question.
+
+75
+00:07:38,175 --> 00:07:45,350
+The brute-force approach is dead on arrival, and we need an algorithm that finds the best arrangement without building them all.
+
+76
+00:07:45,950 --> 00:07:48,850
+Three things in this part of the lecture.
+
+77
+00:07:48,850 --> 00:07:53,875
+A dot plot, which is the simplest way to see where two sequences correspond.
+
+78
+00:07:53,875 --> 00:08:05,375
+Then dynamic programming, in two forms: the Needleman-Wunsch algorithm, which aligns two sequences end to end, and the Smith-Waterman algorithm, which finds the best-matching region instead.
+
+79
+00:08:05,375 --> 00:08:11,625
+The claw in the picture is traceback — the step that lifts one alignment back out of a filled score matrix.
+
+80
+00:08:12,225 --> 00:08:17,575
+A dot plot is a grid with one sequence across the top and the other down the side.
+
+81
+00:08:17,575 --> 00:08:23,250
+Here they are two English phrases rather than sequences, so the pattern is easy to see.
+
+82
+00:08:23,250 --> 00:08:29,625
+Each cell compares one position against one position, and is marked when the two letters are the same.
+
+83
+00:08:29,625 --> 00:08:32,750
+Isolated marks are coincidences.
+
+84
+00:08:32,750 --> 00:08:39,700
+What you are looking for is a diagonal: a run of consecutive matches, like the shared stretch A-N-A-L-Y here.
+
+85
+00:08:40,300 --> 00:08:43,300
+A dot plot shows you where letters match.
+
+86
+00:08:43,300 --> 00:08:54,450
+Dynamic programming decides which of those matches, substitutions and gaps belong together in one best-scoring alignment, and it does it by reusing the answers for shorter prefixes.
+
+87
+00:08:54,450 --> 00:08:57,300
+The name is an accident of history.
+
+88
+00:08:57,300 --> 00:09:05,825
+Richard Bellman invented the method at RAND in the early nineteen-fifties and chose a name that would survive a hostile Secretary of Defense.
+
+89
+00:09:05,825 --> 00:09:09,075
+It has nothing to do with computer programming.
+
+90
+00:09:09,075 --> 00:09:15,800
+Bellman liked "dynamic" because, as he put it, it is impossible to use the word in a pejorative sense.
+
+91
+00:09:15,800 --> 00:09:20,725
+We will follow it on two short sequences, thirteen residues and twelve.
+
+92
+00:09:21,325 --> 00:09:26,000
+Needleman-Wunsch aligns the two sequences in full, end to end.
+
+93
+00:09:26,000 --> 00:09:35,050
+Build a matrix with one column per residue of the first sequence and one row per residue of the second, plus a row and a column for the empty prefix.
+
+94
+00:09:35,050 --> 00:09:39,700
+Each cell will hold the best score for aligning one prefix against the other.
+
+95
+00:09:39,700 --> 00:09:44,400
+The borders are the easy cases, where one of the prefixes is empty.
+
+96
+00:09:45,000 --> 00:09:53,550
+With an empty prefix on one side, every residue on the other must sit opposite a gap, so the score simply accumulates the gap penalty.
+
+97
+00:09:53,550 --> 00:10:00,125
+One point per gap here, so the top row runs down to minus thirteen and the left column to minus twelve.
+
+98
+00:10:00,725 --> 00:10:02,725
+Now the interior.
+
+99
+00:10:02,725 --> 00:10:05,775
+Each starred cell can be reached three ways.
+
+100
+00:10:05,775 --> 00:10:12,375
+From the upper left, adding one residue from each sequence and scoring the pair with the substitution matrix.
+
+101
+00:10:12,375 --> 00:10:16,675
+From above, adding a residue of the second sequence against a gap.
+
+102
+00:10:16,675 --> 00:10:20,600
+From the left, adding a residue of the first against a gap.
+
+103
+00:10:20,600 --> 00:10:23,325
+Either gap move costs a point.
+
+104
+00:10:23,325 --> 00:10:27,350
+Work out all three, keep the highest, and remember which one won.
+
+105
+00:10:27,950 --> 00:10:33,425
+The first interior cell pairs the first A of one sequence with the first A of the other.
+
+106
+00:10:33,425 --> 00:10:37,275
+All three predecessors are already sitting on the borders.
+
+107
+00:10:37,875 --> 00:10:42,425
+The diagonal starts at zero and earns two points for A against A.
+
+108
+00:10:42,425 --> 00:10:48,575
+The other two routes start at minus one and lose another point for a gap, giving minus two each.
+
+109
+00:10:48,575 --> 00:10:50,200
+Two wins.
+
+110
+00:10:50,200 --> 00:10:54,700
+Write it in the cell, and record that the winner came from the upper left.
+
+111
+00:10:54,700 --> 00:11:00,525
+The number is the score; the direction is how it was reached, and that is what traceback will need.
+
+112
+00:11:01,125 --> 00:11:03,275
+One column to the right.
+
+113
+00:11:03,275 --> 00:11:09,825
+Now the first two residues of the top sequence, A and G, against the first residue of the side sequence.
+
+114
+00:11:10,425 --> 00:11:22,100
+The diagonal gives minus one, the route from above minus three, and the route from the left gives one: it keeps the two points already earned and pays a single gap penalty to put G opposite nothing.
+
+115
+00:11:22,100 --> 00:11:25,500
+One wins, and the predecessor is to the left.
+
+116
+00:11:25,500 --> 00:11:30,050
+This is the first cell where opening a gap turns out to be the best move.
+
+117
+00:11:30,650 --> 00:11:37,300
+A cell can be filled as soon as its three predecessors are known, so working along each row in turn does the job.
+
+118
+00:11:37,300 --> 00:11:42,575
+Look at the zero in the second row and second column: all three routes give zero.
+
+119
+00:11:42,575 --> 00:11:45,525
+Ties are common and they are not a problem.
+
+120
+00:11:45,525 --> 00:11:51,625
+Any of the three predecessors preserves the best score, so traceback may take whichever it likes.
+
+121
+00:11:52,225 --> 00:11:54,825
+Here is the finished matrix.
+
+122
+00:11:54,825 --> 00:12:06,450
+The scoring is deliberately crude — two points for identical residues, zero for A against G, minus two for V against G, minus one for everything else, minus one per gap position.
+
+123
+00:12:06,450 --> 00:12:12,650
+Every arrow points to a predecessor that could have produced the cell's score, and several arrows mean a tie.
+
+124
+00:12:12,650 --> 00:12:19,025
+Global alignment starts in the bottom right corner, where both sequences are complete, and the score is eight.
+
+125
+00:12:19,025 --> 00:12:26,475
+From there we follow the arrows back towards the origin, recovering the alignment one column at a time, from right to left.
+
+126
+00:12:27,075 --> 00:12:32,525
+The first arrow is horizontal, so only the top sequence contributes a residue.
+
+127
+00:12:32,525 --> 00:12:36,275
+The last column of the alignment is M against a gap.
+
+128
+00:12:36,875 --> 00:12:40,600
+Next a diagonal, so both sequences contribute.
+
+129
+00:12:40,600 --> 00:12:43,325
+Both give P, worth two points.
+
+130
+00:12:43,325 --> 00:12:47,650
+The alignment now ends P-M on the top row and P-gap below.
+
+131
+00:12:48,250 --> 00:12:54,325
+Then a vertical arrow: only the side sequence contributes, and its G goes opposite a gap.
+
+132
+00:12:54,925 --> 00:13:00,175
+Keep following arrows until you reach the origin, where both prefixes are empty.
+
+133
+00:13:00,175 --> 00:13:13,750
+Read the recovered columns left to right and you have the alignment: every residue of both sequences present, paired with a residue or with a gap, and a total score of eight, which is the best any arrangement can do under this scoring.
+

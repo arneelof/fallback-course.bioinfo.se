@@ -1,0 +1,526 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.725
+Everything so far has required a superposition.
+
+2
+00:00:03.725 --> 00:00:06.325
+There is another way entirely.
+
+3
+00:00:06.325 --> 00:00:17.025
+Take one atom per residue and record the distance between every pair: a hundred and forty-six residues give a hundred and forty-six by a hundred and forty-six distances.
+
+4
+00:00:17.025 --> 00:00:19.275
+That is a distance map.
+
+5
+00:00:19.275 --> 00:00:24.750
+Those distances are internal, so they do not change when you move or turn the protein.
+
+6
+00:00:24.750 --> 00:00:29.150
+No superposition is needed, and none is possible to get wrong.
+
+7
+00:00:29.150 --> 00:00:41.325
+This is also where the question from the start of the lecture is answered: threonine twelve and leucine seventy-five, sixty-three apart in sequence, are seven point six nine ångströms apart in space.
+
+8
+00:00:41.925 --> 00:00:48.300
+Reduce each distance to a yes or no with a cutoff and the distance map becomes a contact map.
+
+9
+00:00:48.300 --> 00:00:51.275
+The cutoff is a choice, and it matters.
+
+10
+00:00:51.275 --> 00:01:00.800
+At eight ångströms this chain has six hundred and seventy-six contacts, and that threonine and leucine pair is one of them, at seven point six nine.
+
+11
+00:01:00.800 --> 00:01:06.675
+At six ångströms there are four hundred and thirty-seven, and that pair is not among them.
+
+12
+00:01:07.275 --> 00:01:10.900
+Now use internal distances to score a prediction.
+
+13
+00:01:10.900 --> 00:01:15.900
+Here an X-ray structure and an AlphaFold2 model of the same protein.
+
+14
+00:01:15.900 --> 00:01:28.900
+Compare the same pairs in each: one pair differs by nought point one ångströms, another by one point four, and a third by eight point nine, because the model has put that part of the chain somewhere quite different.
+
+15
+00:01:28.900 --> 00:01:32.475
+No superposition was needed to say any of that.
+
+16
+00:01:32.475 --> 00:01:37.900
+The measure built on this idea is lDDT, the local distance difference test.
+
+17
+00:01:38.500 --> 00:01:41.475
+The calculation, on those three pairs.
+
+18
+00:01:41.475 --> 00:01:52.500
+Choose which pairs to test from the reference structure — in the standard all-atom version, pairs of non-hydrogen atoms in different residues that are within fifteen ångströms of each other.
+
+19
+00:01:52.500 --> 00:01:58.750
+Note that the badly modelled pair still qualifies, because the test is on the reference, not the model.
+
+20
+00:01:58.750 --> 00:02:01.950
+A large error should count, not be excluded.
+
+21
+00:02:01.950 --> 00:02:09.625
+Then ask, for four tolerances — half, one, two and four ångströms — whether each distance is preserved within it.
+
+22
+00:02:09.625 --> 00:02:14.800
+The first pair passes all four, the second passes two, the third passes none.
+
+23
+00:02:14.800 --> 00:02:18.125
+Average the four fractions and you have the score.
+
+24
+00:02:18.125 --> 00:02:22.250
+Here six yeses out of twelve tests: nought point five.
+
+25
+00:02:22.250 --> 00:02:25.475
+Using several tolerances is the point.
+
+26
+00:02:25.475 --> 00:02:32.350
+It distinguishes a small error from an intermediate one from a catastrophic one, which a single cutoff cannot.
+
+27
+00:02:32.950 --> 00:02:37.675
+lDDT still needs to know which residue corresponds to which.
+
+28
+00:02:37.675 --> 00:02:40.400
+Foldseek removes even that.
+
+29
+00:02:40.400 --> 00:02:44.325
+The trick is to describe local geometry with letters.
+
+30
+00:02:44.325 --> 00:02:55.675
+The 3Di alphabet sorts the geometric relationship between a residue and its nearest neighbour in space — not its neighbour in the chain — into twenty classes, and gives each a letter.
+
+31
+00:02:55.675 --> 00:03:00.225
+A protein structure becomes a string over a twenty-letter alphabet.
+
+32
+00:03:00.825 --> 00:03:11.275
+And a string can be aligned with the tools from the last lecture: a substitution matrix over 3Di letters, local alignment by dynamic programming with affine gaps.
+
+33
+00:03:11.275 --> 00:03:14.350
+Look at these two six-residue stretches.
+
+34
+00:03:14.350 --> 00:03:17.525
+As amino acids, two of the six match.
+
+35
+00:03:17.525 --> 00:03:26.550
+As 3Di letters, all six match, and the matrix scores a pair of them at plus six against plus one for the corresponding amino acid pair.
+
+36
+00:03:26.550 --> 00:03:36.625
+The structural similarity is far more visible in the structural alphabet, and a database search over strings is thousands of times faster than one over coordinates.
+
+37
+00:03:36.625 --> 00:03:40.825
+That is how Foldseek searches the whole PDB in seconds.
+
+38
+00:03:41.425 --> 00:03:43.875
+So much for single chains.
+
+39
+00:03:43.875 --> 00:03:45.925
+Now complexes.
+
+40
+00:03:45.925 --> 00:03:56.950
+Two models can be built from the same two proteins, each chain folded identically in both, and still be completely different complexes, because the chains are put together differently.
+
+41
+00:03:56.950 --> 00:04:00.150
+Quaternary structure is its own question.
+
+42
+00:04:00.150 --> 00:04:01.950
+Two cases.
+
+43
+00:04:01.950 --> 00:04:06.325
+When the proteins are the same, the residue correspondence is known.
+
+44
+00:04:06.325 --> 00:04:10.625
+When they are not, it has to be found by structural alignment first.
+
+45
+00:04:11.225 --> 00:04:15.800
+The simplest measure for the first case is the ligand RMSD.
+
+46
+00:04:15.800 --> 00:04:23.225
+Superimpose the receptors — and only the receptors — then measure how far each alpha carbon of the ligand has moved.
+
+47
+00:04:23.225 --> 00:04:26.250
+Root-mean-square those displacements.
+
+48
+00:04:26.250 --> 00:04:38.025
+Superimposing on the receptor first is what makes the number mean something: it removes any overall movement of the complex, so what is left is purely the difference in how the ligand is bound.
+
+49
+00:04:38.625 --> 00:04:44.925
+If the interest is in how the two proteins interact, the whole of each chain is the wrong thing to measure.
+
+50
+00:04:44.925 --> 00:04:50.550
+Most of it is nowhere near the interface, and a loop on the far side can swamp the number.
+
+51
+00:04:50.550 --> 00:05:01.100
+Interface RMSD takes only the residues that make the interaction in the reference structure, superimposes those, and measures the displacement of their backbone atoms.
+
+52
+00:05:01.100 --> 00:05:05.850
+It is a much more sensitive measure of whether the binding mode is right.
+
+53
+00:05:06.450 --> 00:05:10.625
+Or compare contacts, which needs no superposition at all.
+
+54
+00:05:10.625 --> 00:05:19.375
+Two residues count as in contact if any pair of their non-hydrogen atoms, one from each protein, is within five ångströms.
+
+55
+00:05:19.375 --> 00:05:27.600
+The fraction of native contacts the model recovers is one number; the fraction of its contacts that are not in the native structure is another.
+
+56
+00:05:27.600 --> 00:05:31.275
+The CAPRI criteria combine these into four bands.
+
+57
+00:05:31.275 --> 00:05:37.725
+High quality needs at least half the native contacts and an RMSD of about an ångström.
+
+58
+00:05:37.725 --> 00:05:42.325
+Medium needs at least thirty per cent and a few ångströms.
+
+59
+00:05:42.325 --> 00:05:45.100
+Acceptable needs ten per cent.
+
+60
+00:05:45.100 --> 00:05:47.400
+Below that, incorrect.
+
+61
+00:05:48.000 --> 00:05:57.600
+The bands are coarse — two models can both be medium and be visibly different — so DockQ rolls the three measures into one continuous score from zero to one.
+
+62
+00:05:57.600 --> 00:06:00.075
+It cannot be a plain average.
+
+63
+00:06:00.075 --> 00:06:09.000
+More native contacts is better, less RMSD is better, and the RMSDs are in ångströms while the contact fraction has no units.
+
+64
+00:06:09.000 --> 00:06:17.625
+So each RMSD goes through a scaling function that maps it onto nought to one in the same direction, with constants fitted to the data.
+
+65
+00:06:17.625 --> 00:06:25.525
+The bands then become numbers: above nought point eight is high, nought point four nine is medium, nought point two three acceptable.
+
+66
+00:06:26.125 --> 00:06:30.375
+All of that assumed the same two proteins in both complexes.
+
+67
+00:06:30.375 --> 00:06:35.950
+When they are different proteins, you cannot look up "the same two residues" because there are none.
+
+68
+00:06:35.950 --> 00:06:41.750
+Aloy and colleagues proposed interaction RMSD for that case, and the idea is neat.
+
+69
+00:06:42.350 --> 00:06:51.600
+Instead of following every atom, attach a handful of points to each complex — the centre of mass of each chain and a few more that fix its orientation.
+
+70
+00:06:51.600 --> 00:06:56.750
+Fourteen points describe both chains' positions and orientations completely.
+
+71
+00:06:57.350 --> 00:07:04.150
+Step one: structurally align the two receptors, using something like TM-align, since the sequences differ.
+
+72
+00:07:04.150 --> 00:07:10.525
+Move the whole second complex with that transformation, and record where all fourteen points land.
+
+73
+00:07:11.125 --> 00:07:17.100
+Step two: start again from the original positions and this time align the two ligands instead.
+
+74
+00:07:17.100 --> 00:07:22.175
+Move everything with that transformation, and record the fourteen points again.
+
+75
+00:07:22.775 --> 00:07:26.275
+Step three: compare the two sets of fourteen points.
+
+76
+00:07:26.275 --> 00:07:35.550
+If the two complexes bind the same way, fitting on the receptors and fitting on the ligands put everything in the same place, and the two sets coincide.
+
+77
+00:07:35.550 --> 00:07:43.000
+If they bind differently, the two fits disagree, and the RMSD between the two sets of points measures by how much.
+
+78
+00:07:43.000 --> 00:07:49.900
+That is interaction RMSD, and it needs no residue correspondence between the two complexes at all.
+
+79
+00:07:50.500 --> 00:07:52.725
+Last part: prediction.
+
+80
+00:07:52.725 --> 00:07:56.075
+Hide the coordinates and keep only the sequence.
+
+81
+00:07:56.075 --> 00:07:58.475
+Three families of approach.
+
+82
+00:07:58.475 --> 00:08:04.000
+De novo modelling, which builds the structure from physical and statistical principles.
+
+83
+00:08:04.000 --> 00:08:08.750
+Template-based modelling, which borrows the fold of a known relative.
+
+84
+00:08:08.750 --> 00:08:17.875
+And methods that infer contacts from evolutionary patterns across a family — which is where deep learning comes in, and which this course returns to.
+
+85
+00:08:18.475 --> 00:08:21.975
+De novo modelling, when no template exists.
+
+86
+00:08:21.975 --> 00:08:29.775
+Generate many candidate conformations, by varying the backbone angles or by assembling short fragments of known structures.
+
+87
+00:08:29.775 --> 00:08:33.925
+Score each one for how well it packs and how it treats the solvent.
+
+88
+00:08:33.925 --> 00:08:35.650
+Keep the best.
+
+89
+00:08:35.650 --> 00:08:39.075
+Two things can go wrong, and they are different failures.
+
+90
+00:08:39.075 --> 00:08:42.300
+The search may never generate the right fold.
+
+91
+00:08:42.300 --> 00:08:47.250
+Or it may generate it and the scoring function may rank it below a wrong one.
+
+92
+00:08:47.250 --> 00:08:50.650
+Both have been the limiting problem at different times.
+
+93
+00:08:51.250 --> 00:08:58.300
+Template-based modelling starts from the observation that related sequences usually have similar folds.
+
+94
+00:08:58.300 --> 00:09:04.525
+Find a known structure whose sequence resembles the target, align target to template, and build.
+
+95
+00:09:04.525 --> 00:09:06.525
+The limits are clear.
+
+96
+00:09:06.525 --> 00:09:12.800
+There may be no suitable template, and a genuinely new fold cannot be predicted this way at all.
+
+97
+00:09:12.800 --> 00:09:19.775
+Where the alignment is wrong the model is wrong, and where the template has no coverage the model has nothing to build on.
+
+98
+00:09:20.375 --> 00:09:25.150
+For complexes there are two quite different questions, and they get confused.
+
+99
+00:09:25.150 --> 00:09:27.600
+Do A and B bind at all?
+
+100
+00:09:27.600 --> 00:09:30.725
+That is the interaction prediction question.
+
+101
+00:09:30.725 --> 00:09:34.275
+Given that they do, what does the complex look like?
+
+102
+00:09:34.275 --> 00:09:36.925
+That is the structural question.
+
+103
+00:09:36.925 --> 00:09:41.200
+A method that answers the first says nothing about the second.
+
+104
+00:09:41.800 --> 00:09:44.500
+Three routes to the second question.
+
+105
+00:09:44.500 --> 00:09:50.050
+Template-free docking: move one protein around the other and score every arrangement.
+
+106
+00:09:50.050 --> 00:09:58.500
+Template-based docking: find a known complex whose components resemble ours, by sequence or by structure, and copy its arrangement.
+
+107
+00:09:58.500 --> 00:10:03.550
+And deep learning methods that take both sequences and model the chains together.
+
+108
+00:10:04.150 --> 00:10:06.850
+Template-free docking in outline.
+
+109
+00:10:06.850 --> 00:10:12.425
+Hold one protein fixed and call it the receptor; move the other and call it the ligand.
+
+110
+00:10:12.425 --> 00:10:20.175
+Six degrees of freedom, exactly as in the rigid-body transformation earlier: three for position, three for orientation.
+
+111
+00:10:20.175 --> 00:10:24.725
+Generate candidate poses across that space, score them, and rank.
+
+112
+00:10:24.725 --> 00:10:31.775
+The search is coarse first and refined afterwards, because six dimensions is a very large space to cover finely.
+
+113
+00:10:32.375 --> 00:10:36.900
+Docking by sequence similarity extends a familiar idea.
+
+114
+00:10:36.900 --> 00:10:41.550
+For a single protein, similar sequence usually means similar fold.
+
+115
+00:10:41.550 --> 00:10:51.125
+For a pair: if A resembles A-prime and B resembles B-prime, and A-prime and B-prime are known to form a complex, then A and B probably bind the same way.
+
+116
+00:10:51.125 --> 00:10:53.975
+The graph shows how far that holds.
+
+117
+00:10:53.975 --> 00:11:06.925
+Interaction RMSD stays low while the minimum sequence identity between target and template is high, and degrades as it falls — with the useful range reaching down to around twenty to thirty per cent.
+
+118
+00:11:07.525 --> 00:11:16.550
+In practice: take both sequences, search for templates for each, and then look for a complex that contains a good template for both chains at once.
+
+119
+00:11:16.550 --> 00:11:18.675
+That is the key step.
+
+120
+00:11:18.675 --> 00:11:25.475
+A common template gives the fold of each protein and their relative position and orientation in one go.
+
+121
+00:11:25.475 --> 00:11:31.575
+Model each monomer on its chain of the template, join the files, and you have a model of the complex.
+
+122
+00:11:32.175 --> 00:11:42.700
+And the same can be done with structural similarity rather than sequence similarity, which reaches further — a structural search can find a template that no sequence search would.
+
+123
+00:11:42.700 --> 00:11:46.350
+Note how close this is to the other two approaches.
+
+124
+00:11:46.350 --> 00:11:52.750
+Like template-based modelling, it borrows a known arrangement; like docking, it produces a complex.
+
+125
+00:11:52.750 --> 00:11:56.175
+The difference is only where the arrangement comes from.
+
+126
+00:11:56.775 --> 00:11:58.250
+To close.
+
+127
+00:11:58.250 --> 00:12:12.975
+From atoms to proteins: the backbone can turn about two bonds per residue and not the third, and the side chains, driven by the hydrophobic effect and held by hydrogen bonds, salt bridges and van der Waals contacts, decide the fold.
+
+128
+00:12:12.975 --> 00:12:28.875
+Comparing and classifying: RMSD and the superposition-based scores, lDDT and Foldseek without superposition, and SCOPe, CATH and ECOD to organise the results — remembering that they do not even agree on where a domain ends.
+
+129
+00:12:28.875 --> 00:12:36.200
+And prediction: a single chain de novo or from a template, and complexes by docking, by templates, or by both.
+
+130
+00:12:36.200 --> 00:12:43.725
+The question at the start was how two residues sixty-three apart in sequence can sit seven ångströms apart in space.
+
+131
+00:12:43.725 --> 00:12:46.300
+The answer is the whole lecture.
+

@@ -1,0 +1,56 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Session 6 Lab: Protein Structure</title><style>
+:root { --bg: #fff; --fg: #1f2933; --muted: #52606d; --card: #f4f6f9; --border: #d9e2ec; --accent: #2b6cb0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181d; --fg: #e4e7eb; --muted: #9aa5b1; --card: #1f252c;
+  --border: #323f4b; --accent: #63a4ff; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; } .meta { color: var(--muted); font-size: 0.9rem; }
+.text { border-left: 4px solid var(--accent); padding: 4px 14px; margin: 26px 0 10px; }
+.text h2 { font-size: 1.15rem; margin: 6px 0; }
+.q { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
+.qhead { color: var(--muted); font-size: 0.85rem; } .q ul { margin: 6px 0; } .q li p { margin: 0; }
+pre { overflow-x: auto; background: var(--card); padding: 8px; border-radius: 6px; } img { max-width: 100%; }
+a { color: var(--accent); }
+</style></head><body><main>
+<h1>Session 6 Lab: Protein Structure</h1>
+<p class='meta'>Preview without answers, from <code>labs/session06-pymol-structure.text2qti.md</code> (fcbe9bd 2026-12-27). <a href='index.html'>All labs</a></p>
+<p><b>Lab notebook:</b> <a href='../../notebooks/session06-lab.ipynb' download>download session06-lab.ipynb</a> (the same link the students get) and open it in VS Code.</p>
+<p>Ten questions, one point each, on protein structure, answered from the measurements and notes you made in session06-lab.ipynb.</p>
+<div class='text'><h2>The notebook</h2><p>Use the measurements and notes from your <a href="../../notebooks/session06-lab.ipynb">Session 6 lab notebook</a>. Run the notebook in Google Colab or in VS Code with a hosted Colab kernel, as described in the <a href="../../setup.html">setup guide</a>.</p>
+<p>Allow 20 minutes for the quiz. Questions 3, 7 and 8 ask you to <strong>select all that apply</strong>. An incorrect selection reduces partial credit on these questions. For other choice questions, select one answer. Each choice question has six options.</p>
+<p>For questions 2, 5 and 6, enter a number rounded to two decimal places. Omit units. Questions 2 and 6 use angstroms. The DockQ score in question 5 is dimensionless.</p></div>
+<div class='text'><h2>1. Backbone, chains and representations</h2><p>Use the PyMOL views of deoxyhaemoglobin (2HHB) to distinguish protein chains, secondary structure and the haem group.</p></div>
+<div class='q'><div class='qhead'>Question 1 · choose one · 1 point</div><p>You want one view of 2HHB that shows how the helices pack in β chain B and makes the bonded atoms in its haem group easy to recognise. Which combination best serves both goals?</p>
+<ul><li><p>Show chain B as a Cα trace and display only the iron as a sphere.</p></li><li><p>Show chain B as a cartoon and display its haem group as sticks.</p></li><li><p>Show the entire assembly as a molecular surface and hide the haem group.</p></li><li><p>Show chain B as a cartoon and label the haem without displaying its atoms.</p></li><li><p>Show the assembly as a Cα trace and label the four chains.</p></li><li><p>Show only the haem group as sticks and label the iron.</p></li></ul>
+</div>
+<div class='text'><h2>2. Coordinates and contact maps</h2><p>In the 2HHB chain B contact map, a pair of different residues counts as a contact if its Cα–Cα distance is strictly less than 8 Å. Question 2 uses a separate pair of practice coordinates.</p></div>
+<div class='q'><div class='qhead'>Question 2 · number · 1 point</div><p>Two Cα atoms are at (0, 0, 0) and (4, 4, 5) in angstroms. What is the distance between them in Å?</p>
+</div>
+<div class='q'><div class='qhead'>Question 3 · choose all that apply · 1 point</div><p>Which statements about the full intrachain Cα contact map for 2HHB chain B are true? Select ALL that apply.</p>
+<ul><li><p>A contact far from the diagonal can connect residues separated by many positions along the sequence.</p></li><li><p>A contact far from the diagonal identifies an interaction between two different chains.</p></li><li><p>Rotating and translating the whole chain leaves the contact map unchanged.</p></li><li><p>An entry of 0 means one of the two residues is missing from the coordinate file.</p></li><li><p>Swapping the two residue indices leaves a contact entry unchanged.</p></li><li><p>Increasing the distance cutoff from 8 to 10 Å removes some of the original contacts.</p></li></ul>
+</div>
+<div class='text'><h2>3. Superposition and fold comparison</h2><p>Use your TM-align output from Section 3 of the lab. For each comparison, use the TM-score normalised by the length of the query, human β-globin (2HHB chain B).</p></div>
+<div class='q'><div class='qhead'>Question 4 · choose one · 1 point</div><p>Compare the alignments of β-globin to human myoglobin (3RGK chain A) and to GFP (1EMA chain A). Consider the TM-score and the fraction of each chain aligned. Which conclusion do your results support?</p>
+<ul><li><p>The myoglobin TM-score gives the fraction of aligned residues with identical amino acids.</p></li><li><p>GFP shares the overall globin fold because more than half of β-globin has a partner in GFP.</p></li><li><p>Both alignments support a shared fold equally well because the scores use the same normalisation length.</p></li><li><p>The myoglobin alignment shows that myoglobin and haemoglobin form the same biological assembly.</p></li><li><p>The high TM-score for myoglobin and near-complete coverage of both chains support a shared overall fold.</p></li><li><p>GFP is a better match because its lower TM-score indicates a smaller distance between paired atoms.</p></li></ul>
+</div>
+<div class='text'><h2>4. Haemoglobin T and R assemblies</h2><p>Use the DockQ equation from Section 4 for a hypothetical docking model in question 5. For questions 6 and 7, return to your measurements of the deoxy (2HHB, T) and oxygenated (1HHO, R) haemoglobin assemblies.</p></div>
+<div class='q'><div class='qhead'>Question 5 · number · 1 point</div><p>A model recovers 5 of 10 native contacts. Its interface RMSD is 1.5 Å and its ligand RMSD is 2.0 Å. Using A = 1.5 Å for the interface and B = 8.5 Å for the ligand, what is the DockQ score? Round only the final result.</p>
+</div>
+<div class='q'><div class='qhead'>Question 6 · number · 1 point</div><p>In your table of all six Fe–Fe distances, compare the R − T values for all chain pairs. What is the largest increase in separation on going from T to R? Enter the positive change in Å.</p>
+</div>
+<div class='q'><div class='qhead'>Question 7 · choose all that apply · 1 point</div><p>The β-chain fold superposes closely across the two structures, while the β–β haem distance changes. The deposited 1HHO asymmetric unit contains one α chain and one β chain. Which statements about the comparison are correct? Select ALL that apply.</p>
+<ul><li><p>The 1HHO biological assembly supplies the second αβ pair needed for the tetramer measurement.</p></li><li><p>The 1HHO asymmetric unit alone provides two β-chain haem irons.</p></li><li><p>A close fit of individually superposed β chains is compatible with a change in subunit placement.</p></li><li><p>A rigid rotation of the whole 2HHB assembly can make its internal β–β distance equal that in 1HHO.</p></li><li><p>The shorter β–β distance shows that every interchain distance decreases by the same amount.</p></li><li><p>The β–β Fe–Fe distance measures a feature of the assembly because the two haems belong to different subunits.</p></li></ul>
+</div>
+<div class='text'><h2>5. Structure evidence and database search</h2><p>The lab compares an experimental human myoglobin construct to a predicted model of the reference sequence, then uses saved structure-search results and domain annotations.</p></div>
+<div class='q'><div class='qhead'>Question 8 · choose all that apply · 1 point</div><p>Compare the X-ray myoglobin construct 3RGK with the AlphaFold DB model for reference sequence P02144. Which statements correctly interpret the evidence? Select ALL that apply.</p>
+<ul><li><p>A pLDDT of 95 means 95 percent of the experimental structure&rsquo;s atoms are present in the predicted model.</p></li><li><p>The experimental resolution of 1.65 Å describes detail in the diffraction data used to model 3RGK.</p></li><li><p>Experimental resolution is the mean deviation of the experimental coordinates from the AlphaFold model.</p></li><li><p>pLDDT is the model&rsquo;s per-residue estimate of confidence in local structure.</p></li><li><p>A Cα RMSD describes the separation of paired Cα atoms after superposition and is interpreted with the alignment coverage.</p></li><li><p>High pLDDT establishes that the prediction and 3RGK contain the same bound haem group.</p></li></ul>
+</div>
+<div class='q'><div class='qhead'>Question 9 · choose one · 1 point</div><p>Your TM-align run pairs some residues of β-globin with GFP. The saved Foldseek search reports no GFP hit. Which explanation agrees with both your GFP coverage and the way the two methods were used?</p>
+<ul><li><p>The alignment covers most of GFP, so the Foldseek result indicates that the query and target were reversed.</p></li><li><p>A nonzero TM-score guarantees a reported Foldseek hit whenever both proteins have experimental coordinates.</p></li><li><p>TM-align can align a limited part of GFP in a requested pairwise comparison even when no match passes the search criteria in Foldseek.</p></li><li><p>Foldseek assigns a TM-score of zero to every pair of structures for which it reports no hit.</p></li><li><p>The fraction of GFP covered by TM-align is the fraction of identical amino acids required by Foldseek.</p></li><li><p>The two results disagree because Foldseek compares only amino acid sequences and ignores the structures.</p></li></ul>
+</div>
+<div class='q'><div class='qhead'>Question 10 · choose one · 1 point</div><p>Human β-globin and the truncated bacterial haemoglobin in 1IDR belong to CATH homologous superfamily 1.10.490.10. Their Pfam families are PF00042 and PF01152, respectively. What best explains this result?</p>
+<ul><li><p>A CATH homologous superfamily contains only domains with identical amino-acid sequences.</p></li><li><p>A shared CATH homologous superfamily requires the two proteins to have the same domain boundaries.</p></li><li><p>Both schemes always group domains at the same evolutionary depth, so sharing CATH implies an annotation error.</p></li><li><p>Different Pfam families show that the two solved folds cannot share detectable structural similarity.</p></li><li><p>The CATH identifier indicates experimentally solved chains, so both sequences have the same sequence-profile match.</p></li><li><p>CATH can group domains with evidence for distant common ancestry while Pfam separates distinct sequence families.</p></li></ul>
+</div>
+</main></body></html>

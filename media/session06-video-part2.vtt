@@ -1,0 +1,1490 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.675
+Second block, and this is where structure earns its keep.
+
+2
+00:00:03.675 --> 00:00:09.650
+Session five ended at a wall: a real relative whose sequence signal had vanished completely.
+
+3
+00:00:09.650 --> 00:00:12.575
+Structure walks straight through that wall.
+
+4
+00:00:12.575 --> 00:00:22.650
+We will align two globins residue by residue, measure the fit in two different ways, and then find two ways of comparing structures without superimposing them at all.
+
+5
+00:00:23.250 --> 00:00:25.200
+Two proteins.
+
+6
+00:00:25.200 --> 00:00:29.500
+One comes from the root nodules of a lupin, the other from a human.
+
+7
+00:00:29.500 --> 00:00:35.775
+Here are sixteen amino acids from each, and only five positions hold the same amino acid.
+
+8
+00:00:35.775 --> 00:00:44.425
+Both stretches form alpha-helices, which on its own is a weak argument for anything: we have seen helices in every protein this morning.
+
+9
+00:00:44.425 --> 00:00:52.850
+The interesting question is whether the rest of the two chains also fit together once those helices are brought into the same region of space.
+
+10
+00:00:52.850 --> 00:00:54.150
+They do.
+
+11
+00:00:54.150 --> 00:01:04.400
+Follow the blue helices from the two separate structures into the superposition, and notice how many other helices line up as well, without having been given any special colour.
+
+12
+00:01:04.400 --> 00:01:10.300
+For the next half hour we keep the lupin leghaemoglobin fixed and move the human cytoglobin.
+
+13
+00:01:10.300 --> 00:01:16.125
+The two coordinate sets contain a hundred and fifty-three and a hundred and fifty-four residues.
+
+14
+00:01:16.125 --> 00:01:26.250
+T-M-align pairs a hundred and fifty-one of them, and only twenty-seven of those pairs hold identical amino acids: seventeen point nine per cent identity.
+
+15
+00:01:26.250 --> 00:01:29.175
+Two words to keep apart from here on.
+
+16
+00:01:29.175 --> 00:01:35.700
+A structural alignment uses the geometry of the two chains to decide which residues correspond.
+
+17
+00:01:35.700 --> 00:01:42.375
+A superposition is what puts both chains into one coordinate system so that we can see and measure the fit.
+
+18
+00:01:42.975 --> 00:01:45.400
+Start with the correspondence.
+
+19
+00:01:45.400 --> 00:01:54.075
+We would like to draw a line between every pair of corresponding atoms — but what do we do with asparagine fifty-seven and serine seventy-five?
+
+20
+00:01:54.075 --> 00:01:57.400
+They have different numbers of side-chain atoms.
+
+21
+00:01:57.400 --> 00:02:04.275
+So for a first comparison we represent each residue by the one atom that both of them have: the alpha-carbon.
+
+22
+00:02:04.275 --> 00:02:06.400
+Now read the picture.
+
+23
+00:02:06.400 --> 00:02:14.700
+Each dashed line joins a red alpha-carbon to its partner in yellow, and the same correspondence reads as alignment columns underneath.
+
+24
+00:02:14.700 --> 00:02:23.050
+Asparagine fifty-seven pairs with serine seventy-five, proline fifty-eight with proline seventy-six, and so on along the helix.
+
+25
+00:02:23.050 --> 00:02:27.875
+Green marks the positions where the two amino acids happen to be identical.
+
+26
+00:02:27.875 --> 00:02:30.700
+And here is the tempting shortcut.
+
+27
+00:02:30.700 --> 00:02:34.575
+Every partner number is eighteen higher than the red one.
+
+28
+00:02:34.575 --> 00:02:38.650
+Could we just add eighteen to every residue number and go home?
+
+29
+00:02:38.650 --> 00:02:43.075
+Follow the chains a few residues further back and you will see why not.
+
+30
+00:02:43.675 --> 00:02:46.900
+Here is that same region, a little earlier.
+
+31
+00:02:46.900 --> 00:02:52.000
+From valine fifty-three to proline fifty-four the red chain takes one step.
+
+32
+00:02:52.000 --> 00:02:57.100
+From proline sixty-nine to methionine seventy-two the yellow chain takes three.
+
+33
+00:02:57.100 --> 00:03:06.700
+Leucine seventy and glutamate seventy-one are present in cytoglobin: they have coordinates, we can see them on the slide, and neither of them has a partner.
+
+34
+00:03:06.700 --> 00:03:10.250
+The two dashes in the alignment record that choice.
+
+35
+00:03:10.250 --> 00:03:14.950
+Both polypeptide chains are completely continuous through this region.
+
+36
+00:03:14.950 --> 00:03:21.125
+A gap in a structural alignment never means a break in a chain, and it never means missing density.
+
+37
+00:03:21.125 --> 00:03:25.100
+It means the program decided not to pair those residues.
+
+38
+00:03:25.100 --> 00:03:31.600
+So why pair proline fifty-four with methionine seventy-two rather than with glutamate seventy-one?
+
+39
+00:03:31.600 --> 00:03:41.525
+In this superposition those two alpha-carbons are one point nine nine ångströms apart, against two point nine five for the alternative, so locally the choice is clear.
+
+40
+00:03:41.525 --> 00:03:46.775
+But a program cannot simply take the nearest atom at each position independently.
+
+41
+00:03:46.775 --> 00:03:53.725
+It has to keep neighbouring pairs in sequence order, and choosing greedily could even assign the same partner twice.
+
+42
+00:03:54.325 --> 00:04:01.025
+Keep those hundred and fifty-one pairs fixed, and ask a different question: where should the second protein go?
+
+43
+00:04:01.025 --> 00:04:10.225
+If the two coordinate files use different origins and different axes, then even two copies of the same protein could appear to be nowhere near each other.
+
+44
+00:04:10.225 --> 00:04:11.800
+Two steps.
+
+45
+00:04:11.800 --> 00:04:13.875
+First, translate.
+
+46
+00:04:13.875 --> 00:04:19.325
+Average the x, y and z coordinates of each set of paired alpha-carbons separately.
+
+47
+00:04:19.325 --> 00:04:24.825
+That gives the centre of each set, the centroid, and we bring the two centroids together.
+
+48
+00:04:24.825 --> 00:04:26.800
+Second, rotate.
+
+49
+00:04:26.800 --> 00:04:34.600
+Turn the yellow protein about that common centre, and at each orientation measure the distance in every pair and add up the squares.
+
+50
+00:04:34.600 --> 00:04:38.100
+Keep the orientation where that sum is smallest.
+
+51
+00:04:38.100 --> 00:04:47.350
+The numbers come from the chapter's interactive version, where the centres are already together and the yellow chain has been deliberately turned away from its best fit.
+
+52
+00:04:47.350 --> 00:04:52.875
+At zero degrees the sum is about twenty-eight thousand nine hundred ångströms squared.
+
+53
+00:04:52.875 --> 00:04:57.250
+At sixty-three degrees it has fallen to twelve hundred and nineteen.
+
+54
+00:04:57.250 --> 00:05:01.450
+Now the second pair of numbers, because this is the real point.
+
+55
+00:05:01.450 --> 00:05:13.025
+Turn a further eighteen degrees and one particular pair, valine ninety-eight against leucine one hundred and fifteen, gets closer: three point seven eight down to two point two two ångströms.
+
+56
+00:05:13.025 --> 00:05:16.725
+And the total rises to three thousand seven hundred.
+
+57
+00:05:16.725 --> 00:05:21.525
+The best fit for all the pairs leaves individual pairs some distance apart.
+
+58
+00:05:21.525 --> 00:05:23.725
+That is not a failure.
+
+59
+00:05:23.725 --> 00:05:26.600
+That is what a compromise looks like.
+
+60
+00:05:26.600 --> 00:05:38.025
+In general we need rotations in three dimensions, and for a fixed set of pairs the Kabsch algorithm finds the best one directly, in a single calculation, instead of searching for it.
+
+61
+00:05:38.625 --> 00:05:42.025
+We now have a hundred and fifty-one distances.
+
+62
+00:05:42.025 --> 00:05:44.600
+How do we turn them into one number?
+
+63
+00:05:44.600 --> 00:05:50.325
+The root-mean-square deviation tells you exactly what to do, if you read the name backwards.
+
+64
+00:05:50.325 --> 00:05:52.500
+Square each distance.
+
+65
+00:05:52.500 --> 00:05:54.725
+Take the mean of the squares.
+
+66
+00:05:54.725 --> 00:06:01.375
+Take the square root, which brings us back into ångströms, where the number can be compared with the size of an atom.
+
+67
+00:06:01.375 --> 00:06:06.575
+For our two globins the sum of squares is twelve hundred and nineteen point three.
+
+68
+00:06:06.575 --> 00:06:14.775
+Divide by a hundred and fifty-one, take the square root: two point eight four ångströms, over a hundred and fifty-one alpha-carbon pairs.
+
+69
+00:06:14.775 --> 00:06:17.400
+Why square the distances at all?
+
+70
+00:06:17.400 --> 00:06:20.275
+Take two fits with two pairs each.
+
+71
+00:06:20.275 --> 00:06:23.925
+In the first the distances are two and two ångströms.
+
+72
+00:06:23.925 --> 00:06:26.350
+In the second, one and three.
+
+73
+00:06:26.350 --> 00:06:29.125
+The mean distance is two in both.
+
+74
+00:06:29.125 --> 00:06:33.700
+But the R-M-S-Ds are two point nought nought and two point two four.
+
+75
+00:06:33.700 --> 00:06:44.100
+Squaring gives the larger separation extra influence, and that is deliberate: one badly placed region is worse news than a slight blur spread evenly over everything.
+
+76
+00:06:44.700 --> 00:06:48.600
+Now a trick that every one of you will meet in a paper one day.
+
+77
+00:06:48.600 --> 00:06:53.550
+Every bar on this graph is one squared distance from the fit we have just made.
+
+78
+00:06:53.550 --> 00:06:58.900
+Look for a run of consecutive pairs that contributes as much as possible to the total.
+
+79
+00:06:58.900 --> 00:07:07.250
+The highlighted eight are residues eighty-two to eighty-nine of leghaemoglobin against ninety-nine to one hundred and six of cytoglobin.
+
+80
+00:07:07.250 --> 00:07:14.625
+Eight pairs out of a hundred and fifty-one: five point three per cent of the pairs, and twenty per cent of the sum of squares.
+
+81
+00:07:14.625 --> 00:07:28.475
+Five of those eight distances are over six ångströms, and the worst of them, threonine eighty-nine against leucine one hundred and six, is seven point three five ångströms and contributes almost fifty-four ångströms squared on its own.
+
+82
+00:07:28.475 --> 00:07:31.725
+Now leave the proteins exactly where they are.
+
+83
+00:07:31.725 --> 00:07:33.775
+Move nothing at all.
+
+84
+00:07:33.775 --> 00:07:37.350
+Simply omit those eight pairs from the calculation.
+
+85
+00:07:37.350 --> 00:07:47.050
+The sum falls by two hundred and forty-four, the count falls by eight, and the R-M-S-D comes out at two point six one ångströms instead of two point eight four.
+
+86
+00:07:47.050 --> 00:07:49.325
+Has the fit improved?
+
+87
+00:07:49.325 --> 00:07:54.475
+Every pair we kept is exactly as far from its partner as it was a moment ago.
+
+88
+00:07:54.475 --> 00:07:57.875
+What changed is which pairs we chose to report.
+
+89
+00:07:57.875 --> 00:08:06.875
+Which is why an R-M-S-D quoted without the atom selection, the number of pairs and a description of how the structures were fitted is not a measurement.
+
+90
+00:08:06.875 --> 00:08:08.875
+It is just a number.
+
+91
+00:08:09.475 --> 00:08:16.850
+So we would like a score that rewards a close match and also tells us how much of the reference chain we actually accounted for.
+
+92
+00:08:16.850 --> 00:08:26.700
+Zhang and Skolnick's answer is to give each pair a weight that falls smoothly with its distance: one over one plus the distance divided by d-zero, all squared.
+
+93
+00:08:26.700 --> 00:08:34.275
+The scaling factor d-zero is the easy part to interpret, because at exactly that distance a pair earns half a point.
+
+94
+00:08:34.275 --> 00:08:43.325
+And d-zero depends on the length of the reference: one point two four times the cube root of the reference length minus fifteen, minus one point eight.
+
+95
+00:08:43.325 --> 00:08:49.475
+For our hundred and fifty-three residue reference that comes to about four point six one ångströms.
+
+96
+00:08:49.475 --> 00:08:54.450
+So the pair at two point six one ångströms earns nought point seven five eight.
+
+97
+00:08:54.450 --> 00:08:59.950
+And even the worst pair, at seven point three five, still earns nought point two eight two.
+
+98
+00:08:59.950 --> 00:09:02.775
+Nothing is thrown away entirely.
+
+99
+00:09:02.775 --> 00:09:10.625
+Then add the weights up and divide — and here is the detail that matters — divide by the full reference length, not by the number of pairs.
+
+100
+00:09:10.625 --> 00:09:15.650
+We sum a hundred and fifty-one weights and divide by a hundred and fifty-three.
+
+101
+00:09:15.650 --> 00:09:21.425
+Cover half the reference perfectly and you can still earn at most half the available points.
+
+102
+00:09:21.425 --> 00:09:24.075
+Which brings our eight pairs back.
+
+103
+00:09:24.075 --> 00:09:29.500
+Leave them out and the R-M-S-D improves, two point eight four to two point six one.
+
+104
+00:09:29.500 --> 00:09:40.425
+The score S gets worse, nought point seven six one to nought point seven three six, because we threw away eight positive contributions and are still dividing by a hundred and fifty-three.
+
+105
+00:09:40.425 --> 00:09:45.200
+For R-M-S-D you want a smaller number; for S you want a larger one.
+
+106
+00:09:45.200 --> 00:09:48.225
+You cannot flatter both at the same time.
+
+107
+00:09:48.225 --> 00:09:54.075
+The T-M-score is the largest S a program can find over all the superpositions it tries.
+
+108
+00:09:54.075 --> 00:09:59.150
+A score of one would need a partner at zero distance for every reference position.
+
+109
+00:09:59.150 --> 00:10:05.100
+Above about nought point five usually means the same overall fold, for single domains.
+
+110
+00:10:05.100 --> 00:10:11.250
+A guide to interpretation, not a law — and never, on its own, evidence of shared ancestry.
+
+111
+00:10:11.850 --> 00:10:14.900
+How to read a TM-score in practice.
+
+112
+00:10:14.900 --> 00:10:18.650
+It runs from zero to one, where one is identical.
+
+113
+00:10:18.650 --> 00:10:23.900
+Unrelated proteins typically land between nought point two and nought point three.
+
+114
+00:10:23.900 --> 00:10:28.575
+Above about nought point five usually means the same overall fold.
+
+115
+00:10:28.575 --> 00:10:34.475
+That is a rule of thumb, not a law, and it is worth being honest about where it is reliable.
+
+116
+00:10:34.475 --> 00:10:37.200
+Our examples at the ends are clear.
+
+117
+00:10:37.200 --> 00:10:44.250
+The truncated haemoglobin at nought point five seven is genuinely the same fold, and CATH agrees.
+
+118
+00:10:44.250 --> 00:10:48.150
+GFP at nought point three three is genuinely not.
+
+119
+00:10:48.150 --> 00:10:56.875
+But a score of nought point four eight is not evidence that two proteins have different folds, and nought point five two is not proof that they share one.
+
+120
+00:10:56.875 --> 00:11:05.325
+Scores in the middle need other evidence — a classification, a domain assignment, conserved functional residues, anything independent.
+
+121
+00:11:05.325 --> 00:11:11.875
+A number on a continuous scale with a threshold drawn across it will always be ambiguous near the threshold.
+
+122
+00:11:11.875 --> 00:11:17.650
+That is not a defect in the TM-score; it is what fold similarity is actually like.
+
+123
+00:11:18.250 --> 00:11:24.875
+Five proteins compared with beta-globin, both ways, from a close relative to something unrelated.
+
+124
+00:11:24.875 --> 00:11:27.550
+Watch the two columns diverge.
+
+125
+00:11:27.550 --> 00:11:33.425
+Human alpha-globin: forty-three per cent identical, TM-score nought point eight eight.
+
+126
+00:11:33.425 --> 00:11:39.125
+Human myoglobin: twenty-five per cent identical, TM-score nought point nine one.
+
+127
+00:11:39.125 --> 00:11:47.125
+Notice that already — the identity has dropped by eighteen points and the structural similarity has gone *up* slightly.
+
+128
+00:11:47.125 --> 00:11:51.450
+Human neuroglobin: twenty-two per cent, nought point eight two.
+
+129
+00:11:51.450 --> 00:11:59.025
+The truncated haemoglobin N from Mycobacterium tuberculosis: sixteen per cent, nought point five seven.
+
+130
+00:11:59.025 --> 00:12:02.025
+Still above the same-fold threshold.
+
+131
+00:12:02.025 --> 00:12:07.925
+And GFP, a genuinely unrelated fold: six per cent, nought point three three.
+
+132
+00:12:07.925 --> 00:12:10.625
+Read the columns against each other.
+
+133
+00:12:10.625 --> 00:12:21.175
+Sequence identity falls from forty-three to sixteen per cent across the four globins, which is the difference between an obvious relative and a sequence you would not look at twice.
+
+134
+00:12:21.175 --> 00:12:29.300
+The TM-score falls from nought point eight eight to nought point five seven, which is the difference between "same fold" and "same fold".
+
+135
+00:12:29.300 --> 00:12:35.000
+One note on the identity figures: they are measured over the structurally aligned residues.
+
+136
+00:12:35.000 --> 00:12:41.725
+That is the honest way to do it, because it does not reward an alignment for leaving out the parts it handled badly.
+
+137
+00:12:42.325 --> 00:12:50.000
+Now the column that makes the argument, which is how well the sequence alignment pairs up the same residues the structure alignment does.
+
+138
+00:12:50.000 --> 00:12:53.575
+Alpha-globin: ninety-five per cent of pairs agree.
+
+139
+00:12:53.575 --> 00:12:56.600
+Myoglobin: ninety-seven per cent.
+
+140
+00:12:56.600 --> 00:13:02.775
+For these two the sequence alignment has a strong signal and is essentially getting the right answer.
+
+141
+00:13:02.775 --> 00:13:05.025
+You do not need structure.
+
+142
+00:13:05.025 --> 00:13:08.025
+Neuroglobin: sixty-six per cent.
+
+143
+00:13:08.025 --> 00:13:16.075
+The signal is still clear — the score is well above anything shuffled sequences produce — but a third of the residue pairs are wrong.
+
+144
+00:13:16.075 --> 00:13:25.050
+Not because the alignment missed the relationship, but because the gaps went in the wrong places, shifting stretches of the alignment by a residue or two.
+
+145
+00:13:25.050 --> 00:13:28.450
+A plausible alignment that is wrong in detail.
+
+146
+00:13:28.450 --> 00:13:33.125
+Then the truncated haemoglobin, and this is the result to remember.
+
+147
+00:13:33.125 --> 00:13:36.350
+Its sequence alignment scores twenty-eight.
+
+148
+00:13:36.350 --> 00:13:42.300
+The best of two hundred alignments against shuffled versions of the same sequence scores forty-nine.
+
+149
+00:13:42.300 --> 00:13:45.475
+The real relative scores *worse than noise*.
+
+150
+00:13:45.475 --> 00:13:49.300
+And the fraction of residue pairs it gets right is zero.
+
+151
+00:13:49.300 --> 00:13:52.725
+There is no parameter you can tune to fix that.
+
+152
+00:13:52.725 --> 00:13:55.375
+It is not a threshold problem.
+
+153
+00:13:55.375 --> 00:13:58.250
+The pairwise sequence signal is gone.
+
+154
+00:13:58.250 --> 00:14:07.750
+And yet the structure alignment finds the globin fold over more than a hundred residues, and CATH puts both proteins in the same homologous superfamily.
+
+155
+00:14:07.750 --> 00:14:13.150
+That is the central lesson of this session: structure is more conserved than sequence.
+
+156
+00:14:13.150 --> 00:14:25.275
+When the sequence evidence has faded to nothing, structural evidence can still show the relationship — because what evolution is conserving is the fold, and the sequence is only its implementation.
+
+157
+00:14:25.275 --> 00:14:33.275
+And recall from Session five that BLAST with default settings missed myoglobin — which is two rows above the hard case here.
+
+158
+00:14:33.275 --> 00:14:36.450
+Heuristic search makes the gap wider still.
+
+159
+00:14:37.050 --> 00:14:41.225
+There is a chicken-and-egg problem buried in everything we have just done.
+
+160
+00:14:41.225 --> 00:14:45.350
+To find a good placement we needed corresponding residues.
+
+161
+00:14:45.350 --> 00:14:50.300
+To recognise corresponding residues it helps to have a good placement.
+
+162
+00:14:50.300 --> 00:14:52.150
+Where do we start?
+
+163
+00:14:52.150 --> 00:14:55.625
+Take a smaller version: three proposed pairs.
+
+164
+00:14:55.625 --> 00:15:04.150
+Join the three alpha-carbons in each protein and you get two triangles, and their shapes differ, so we cannot make all three corners coincide.
+
+165
+00:15:04.150 --> 00:15:07.650
+Choose one pair as a starting point — a seed.
+
+166
+00:15:07.650 --> 00:15:15.125
+Make its two alpha-carbons coincide, and line up the backbone atoms on either side so that the orientation is fixed too.
+
+167
+00:15:15.125 --> 00:15:18.050
+Then measure all three distances.
+
+168
+00:15:18.050 --> 00:15:25.400
+Seed one gives zero, six point five and eight point eight ångströms, and the weights sum to one point five five.
+
+169
+00:15:25.400 --> 00:15:30.850
+Seed two gives six point five, zero and ten point five: one point five oh.
+
+170
+00:15:30.850 --> 00:15:36.100
+Seed three gives eight point eight, ten point five and zero: one point three eight.
+
+171
+00:15:36.100 --> 00:15:42.975
+Notice that seeds one and two both earn a full point and the same contribution at six point five ångströms.
+
+172
+00:15:42.975 --> 00:15:49.125
+The third pair is what separates them, and it does better at eight point eight than at ten point five.
+
+173
+00:15:49.125 --> 00:15:58.000
+So seed one wins this small contest — and a slight turn might improve it further, losing a little on the first pair and gaining more on the other two.
+
+174
+00:15:58.000 --> 00:16:02.100
+That is why a promising starting point is worth refining.
+
+175
+00:16:02.100 --> 00:16:05.025
+T-M-align does this at full scale.
+
+176
+00:16:05.025 --> 00:16:09.600
+Several initial alignments, one of them based on secondary structure.
+
+177
+00:16:09.600 --> 00:16:20.900
+Superimpose; score the possible partners from the resulting distances; update the alignment by dynamic programming, the same dynamic programming as Session four; and repeat.
+
+178
+00:16:20.900 --> 00:16:23.700
+It keeps the best result it finds.
+
+179
+00:16:23.700 --> 00:16:29.475
+That is an honest description of a heuristic, not a guarantee of the best possible answer.
+
+180
+00:16:30.075 --> 00:16:34.725
+Each of those starting alignments put the yellow protein somewhere different.
+
+181
+00:16:34.725 --> 00:16:40.825
+How do we tell a computer to move thousands of atoms together without changing the shape of the protein?
+
+182
+00:16:40.825 --> 00:16:43.375
+The picture is the whole idea.
+
+183
+00:16:43.375 --> 00:16:50.800
+The ice floe turns, the penguins keep their feet planted, and the tape measure between them goes on reading the same number.
+
+184
+00:16:50.800 --> 00:17:00.375
+Stretch that tape between the alpha-carbons of serine seventy-five and glutamine sixty-two, both inside cytoglobin: eight point nought eight ångströms.
+
+185
+00:17:00.375 --> 00:17:08.250
+Turn cytoglobin from zero to sixty-three degrees and it still reads eight point nought eight, because both ends moved together.
+
+186
+00:17:08.250 --> 00:17:15.750
+Now leave one end on serine seventy-five and attach the other to asparagine fifty-seven in the fixed red protein.
+
+187
+00:17:15.750 --> 00:17:18.500
+Repeat exactly the same turn.
+
+188
+00:17:18.500 --> 00:17:26.150
+This time only one end moves, and the distance falls from fifteen point nought seven to two point six one ångströms.
+
+189
+00:17:26.150 --> 00:17:28.975
+The fit between the proteins changed.
+
+190
+00:17:28.975 --> 00:17:31.775
+The shape of each protein did not.
+
+191
+00:17:31.775 --> 00:17:34.800
+That is a rigid-body transformation.
+
+192
+00:17:34.800 --> 00:17:41.175
+The new position of an atom is the rotation matrix times the old position, plus the translation.
+
+193
+00:17:41.175 --> 00:17:55.675
+Each row of the matrix produces one new coordinate, and every row uses all three of the original coordinates — feed the new x into the second row and you are mixing two different positions, which is the classic way to get this wrong by hand.
+
+194
+00:17:55.675 --> 00:18:06.950
+And although we found the transformation from a hundred and fifty-one alpha-carbon pairs, it moves everything: the side chains, and the residues opposite gaps that took no part in the fit at all.
+
+195
+00:18:07.550 --> 00:18:10.700
+The rotation matrix has nine entries.
+
+196
+00:18:10.700 --> 00:18:13.625
+How many of them can we actually choose?
+
+197
+00:18:13.625 --> 00:18:17.950
+Imagine three perpendicular unit arrows glued to the protein.
+
+198
+00:18:17.950 --> 00:18:26.375
+A rotation has to keep them perpendicular and of unit length, and once you have said where two of them point, the third has no freedom left.
+
+199
+00:18:26.375 --> 00:18:28.575
+Three numbers are enough.
+
+200
+00:18:28.575 --> 00:18:38.100
+One way to write those three numbers is as Euler angles — and to use them you have to say which axes, in which order, and whether the axes travel with the protein.
+
+201
+00:18:38.100 --> 00:18:42.675
+Here we use the right-handed, moving-axis Z-X-Z convention.
+
+202
+00:18:42.675 --> 00:18:46.500
+Turn sixty degrees about the original z-axis.
+
+203
+00:18:46.500 --> 00:18:52.725
+Find where the x-axis has been taken by that first turn, and turn seventy-five degrees about it.
+
+204
+00:18:52.725 --> 00:18:57.300
+Find where the z-axis is now, and turn ninety degrees about that.
+
+205
+00:18:57.300 --> 00:18:59.825
+Compare the last two panels.
+
+206
+00:18:59.825 --> 00:19:07.525
+The final turn changes the orientation of the protein while leaving the direction of that last axis exactly where it was.
+
+207
+00:19:07.525 --> 00:19:12.300
+Three angles for the rotation and three components for the translation.
+
+208
+00:19:12.300 --> 00:19:16.750
+A rigid protein in three dimensions has six degrees of freedom.
+
+209
+00:19:16.750 --> 00:19:23.600
+Remember that number, because it comes back in the third block, when we have to place one whole protein against another.
+
+210
+00:19:24.200 --> 00:19:31.725
+That eight point nought eight ångströms between serine seventy-five and glutamine sixty-two survived every turn we tried.
+
+211
+00:19:31.725 --> 00:19:35.175
+Was there anything special about those two atoms?
+
+212
+00:19:35.175 --> 00:19:36.825
+There was not.
+
+213
+00:19:36.825 --> 00:19:44.350
+Pick any two atoms in a rigid protein: when both ends of the line between them move together, its length does not change.
+
+214
+00:19:44.350 --> 00:19:50.100
+And we can use that to describe an entire chain without choosing a coordinate system at all.
+
+215
+00:19:50.100 --> 00:19:53.950
+Back to the two whispering residues of human beta-globin.
+
+216
+00:19:53.950 --> 00:20:04.000
+Threonine twelve and leucine seventy-five are sixty-three positions apart along the chain, and their alpha-carbons are seven point six nine ångströms apart in space.
+
+217
+00:20:04.000 --> 00:20:08.200
+How would we record that for somebody who has never seen the protein?
+
+218
+00:20:08.200 --> 00:20:14.775
+Number the rows and the columns of a square array from one to a hundred and forty-six, one for each residue.
+
+219
+00:20:14.775 --> 00:20:20.375
+Find row twelve, move across to column seventy-five, and write seven point six nine.
+
+220
+00:20:20.375 --> 00:20:24.025
+Now, what goes in row seventy-five, column twelve?
+
+221
+00:20:24.025 --> 00:20:28.600
+The same number — we have just measured the same distance in the other direction.
+
+222
+00:20:28.600 --> 00:20:32.950
+Do that for every pair of alpha-carbons and we have a distance map.
+
+223
+00:20:32.950 --> 00:20:41.275
+It is symmetric about the main diagonal, and the diagonal itself is all zeros, because every atom is at no distance from itself.
+
+224
+00:20:41.875 --> 00:20:52.175
+A structure file is a list of atomic coordinates, but coordinates are often not the most useful representation, and here is an alternative that matters enormously later.
+
+225
+00:20:52.175 --> 00:20:55.650
+Take the distance between every pair of residues.
+
+226
+00:20:55.650 --> 00:21:00.100
+For a chain of L residues that gives an L by L distance map.
+
+227
+00:21:00.100 --> 00:21:09.100
+Threshold it — here, C-beta atoms within eight ångström — and you get a contact map: one where two residues are close, zero elsewhere.
+
+228
+00:21:09.100 --> 00:21:12.650
+The property that makes these useful is invariance.
+
+229
+00:21:12.650 --> 00:21:19.300
+Coordinates change when you rotate or translate a protein; the distances between its residues do not.
+
+230
+00:21:19.300 --> 00:21:27.100
+So two structures can be compared as maps without first superimposing them, which removes a whole step and a whole class of problem.
+
+231
+00:21:27.100 --> 00:21:29.475
+Read the map on the slide.
+
+232
+00:21:29.475 --> 00:21:37.475
+The band along the diagonal is each helix in contact with itself — local interactions, residues near each other in sequence.
+
+233
+00:21:37.475 --> 00:21:46.500
+The stripes away from the diagonal are helices packed against one another — long-range interactions, exactly the ones a sequence window cannot see.
+
+234
+00:21:46.500 --> 00:21:51.150
+The eight red bars are the eight alpha-helices from the PDB file.
+
+235
+00:21:51.150 --> 00:22:04.850
+The notebook counts a hundred and ninety-seven contacts between residues at least six apart in sequence, which is the number that matters: contacts between near-neighbours in sequence are trivially there, and the interesting ones are the rest.
+
+236
+00:22:04.850 --> 00:22:07.875
+This representation returns twice.
+
+237
+00:22:07.875 --> 00:22:15.950
+In Session ten, because an L by L map looks like an image, and image-processing networks turn out to be good at predicting it.
+
+238
+00:22:15.950 --> 00:22:25.850
+And in Session twelve, where coevolution, contact prediction and AlphaFold's pair representation all work on residue-pair information shaped exactly like this.
+
+239
+00:22:26.450 --> 00:22:31.950
+Step back for a second, because this is one of the ideas the course keeps returning to.
+
+240
+00:22:31.950 --> 00:22:34.775
+The same protein can be a sequence.
+
+241
+00:22:34.775 --> 00:22:37.550
+Or a profile, from Session five.
+
+242
+00:22:37.550 --> 00:22:39.850
+Or a set of coordinates.
+
+243
+00:22:39.850 --> 00:22:42.950
+Or a distance map, or a contact map.
+
+244
+00:22:42.950 --> 00:22:46.325
+Or — from Session eleven — a learned embedding.
+
+245
+00:22:46.325 --> 00:22:50.750
+None of these is the protein, and none is more correct than the others.
+
+246
+00:22:50.750 --> 00:22:55.250
+They are descriptions, and each one makes different patterns easy to see.
+
+247
+00:22:55.250 --> 00:22:58.500
+A sequence makes it easy to see a motif.
+
+248
+00:22:58.500 --> 00:23:04.900
+A contact map makes it easy to see which helices pack together, which the sequence hides completely.
+
+249
+00:23:04.900 --> 00:23:11.275
+And later in the course the choice does more than that: it decides which patterns a model can easily learn.
+
+250
+00:23:11.275 --> 00:23:17.725
+A network given coordinates has to work out for itself that rotating a protein does not change it.
+
+251
+00:23:17.725 --> 00:23:21.300
+A network given a distance map gets that for free.
+
+252
+00:23:21.300 --> 00:23:31.375
+Much of the progress in this field has come from changing the representation rather than from changing the model, and Foldseek, later this session, is a clean example.
+
+253
+00:23:31.975 --> 00:23:38.575
+DALI, from Holm and Sander in nineteen ninety-three, uses the distance-map idea from the first block.
+
+254
+00:23:38.575 --> 00:23:51.300
+The reasoning: if two proteins have the same fold, their distance maps should look alike, even when their sequences do not — because the map records internal geometry, and the fold is the internal geometry.
+
+255
+00:23:51.300 --> 00:24:00.575
+So rather than superimposing coordinates, DALI looks for residue correspondences that make the two patterns of intramolecular distances agree.
+
+256
+00:24:00.575 --> 00:24:02.775
+The figure makes the case.
+
+257
+00:24:02.775 --> 00:24:10.900
+Beta-globin and myoglobin, only a quarter of their residues identical, give distance maps that are almost indistinguishable.
+
+258
+00:24:10.900 --> 00:24:18.300
+GFP's beta-barrel gives a completely different pattern — not a degraded version of the globin pattern, a different one.
+
+259
+00:24:18.300 --> 00:24:22.425
+The analogy with Session four is direct and worth stating.
+
+260
+00:24:22.425 --> 00:24:26.850
+A sequence alignment compares residues along two sequences.
+
+261
+00:24:26.850 --> 00:24:31.125
+DALI compares patterns of residue-to-residue geometry.
+
+262
+00:24:31.125 --> 00:24:34.700
+Same alignment idea, different thing being aligned.
+
+263
+00:24:34.700 --> 00:24:46.175
+DALI and TM-align — Zhang and Skolnick, two thousand and five, which finds the superposition maximising the TM-score — are accurate and still used for careful pairwise comparisons.
+
+264
+00:24:46.175 --> 00:24:52.975
+And they are far too slow to search hundreds of millions of structures, which is the problem the next slides solve.
+
+265
+00:24:53.575 --> 00:24:58.075
+Here is a simpler situation than aligning two different proteins.
+
+266
+00:24:58.075 --> 00:25:05.150
+We have an experimental structure and a prediction of the same protein, so we already know which atom goes with which.
+
+267
+00:25:05.150 --> 00:25:10.300
+The question is how accurately the prediction placed the neighbours of a particular residue.
+
+268
+00:25:10.300 --> 00:25:21.075
+The white sphere is the C-beta of isoleucine seven: on the left in the X-ray structure of seven-E-L-one, chain E, and on the right in an AlphaFold-two model of the same chain.
+
+269
+00:25:21.075 --> 00:25:28.725
+Follow the green line to phenylalanine thirty-two — ten point four ångströms in the experiment, ten point three in the model.
+
+270
+00:25:28.725 --> 00:25:34.575
+The yellow line to valine thirty-seven: eleven point nought against nine point six.
+
+271
+00:25:34.575 --> 00:25:42.475
+Now the pink one, to phenylalanine eighty-three: six point seven ångströms in the experiment, fifteen point six in the model.
+
+272
+00:25:42.475 --> 00:25:45.575
+Compare that with what we did for R-M-S-D.
+
+273
+00:25:45.575 --> 00:25:49.975
+There we drew a line from one structure to the other, after fitting them.
+
+274
+00:25:49.975 --> 00:25:54.175
+Here we measure inside each structure and compare the two lengths.
+
+275
+00:25:54.175 --> 00:26:01.950
+And that distinction matters, because no rotation of the whole model could ever repair that eight point nine ångström error.
+
+276
+00:26:01.950 --> 00:26:04.725
+The penguin can still reach the fish.
+
+277
+00:26:04.725 --> 00:26:07.550
+Somebody has moved the alarm clock.
+
+278
+00:26:07.550 --> 00:26:10.500
+One decision worth saying out loud.
+
+279
+00:26:10.500 --> 00:26:17.950
+The pairs are selected in the reference: non-hydrogen atoms of different residues, less than fifteen ångströms apart.
+
+280
+00:26:17.950 --> 00:26:29.800
+Isoleucine seven and phenylalanine eighty-three are fifteen point six apart in the model, and we keep them anyway, because selecting on the model would quietly discard the very error we are trying to find.
+
+281
+00:26:30.400 --> 00:26:33.475
+Now turn those differences into a score.
+
+282
+00:26:33.475 --> 00:26:37.400
+We need one more decision: how much error will we allow?
+
+283
+00:26:37.400 --> 00:26:39.500
+Call the tolerance t.
+
+284
+00:26:39.500 --> 00:26:49.425
+A distance counts as preserved if the absolute difference is smaller than t — absolute, because too short by two ångströms is exactly as wrong as too long by two.
+
+285
+00:26:49.425 --> 00:26:59.850
+And rather than argue about the right value of t, the local distance difference test uses four of them: nought point five, one, two and four ångströms, each with equal weight.
+
+286
+00:26:59.850 --> 00:27:02.825
+Read our three pairs down each column.
+
+287
+00:27:02.825 --> 00:27:07.225
+The nought point one ångström error passes all four tests.
+
+288
+00:27:07.225 --> 00:27:13.650
+The one point four ångström error fails at nought point five and at one, and passes at two and four.
+
+289
+00:27:13.650 --> 00:27:17.725
+The eight point nine ångström error fails all four.
+
+290
+00:27:17.725 --> 00:27:26.450
+So the fractions preserved are a third, a third, two thirds and two thirds, and the average of those four fractions is nought point five nought.
+
+291
+00:27:26.450 --> 00:27:31.050
+Six passes out of twelve tests, if you prefer to count it that way.
+
+292
+00:27:31.050 --> 00:27:33.700
+Then say the caveat out loud.
+
+293
+00:27:33.700 --> 00:27:38.575
+Nought point five nought is the score for these three illustrative C-beta pairs.
+
+294
+00:27:38.575 --> 00:27:43.500
+A score for a whole model would include every eligible pair throughout the structure.
+
+295
+00:27:43.500 --> 00:27:47.400
+And l-D-D-T is not the same thing as p-L-D-D-T.
+
+296
+00:27:47.400 --> 00:27:51.575
+Here we had an experimental reference and measured the agreement.
+
+297
+00:27:51.575 --> 00:27:59.825
+AlphaFold's p-L-D-D-T predicts, per residue, how well the local arrangement would agree with a reference that nobody has seen yet.
+
+298
+00:27:59.825 --> 00:28:02.650
+Session twelve comes back to that.
+
+299
+00:28:03.250 --> 00:28:07.150
+Put the two halves of the course's search story side by side.
+
+300
+00:28:07.150 --> 00:28:13.550
+For sequences, Session five: BLAST and MMseqs2, searching with the amino-acid sequence.
+
+301
+00:28:13.550 --> 00:28:18.200
+For structures, today: Foldseek, searching with a structural sequence.
+
+302
+00:28:18.200 --> 00:28:22.200
+That phrase is doing the work, and the next slide unpacks it.
+
+303
+00:28:22.200 --> 00:28:31.025
+Foldseek comes from the same group as MMseqs2, and it is tens of thousands of times faster than TM-align at comparable sensitivity.
+
+304
+00:28:31.025 --> 00:28:35.000
+Notice the shape of the problem is the same as Session five's.
+
+305
+00:28:35.000 --> 00:28:42.150
+An accurate pairwise method exists — TM-align there, Smith-Waterman here — and it is too slow for a database.
+
+306
+00:28:42.150 --> 00:28:48.500
+The answer in both cases is to change what you are comparing so that fast machinery applies.
+
+307
+00:28:49.100 --> 00:28:53.425
+Here is the idea, and it is one of the most elegant in the course.
+
+308
+00:28:53.425 --> 00:29:05.350
+For each residue, Foldseek looks at the local three-dimensional environment — the geometry between that residue and its nearest neighbour in space — and assigns one of twenty discrete structural states.
+
+309
+00:29:05.350 --> 00:29:08.050
+That is the 3Di alphabet.
+
+310
+00:29:08.050 --> 00:29:12.600
+A structure becomes a string of 3Di letters, one per residue.
+
+311
+00:29:12.600 --> 00:29:17.500
+And once a structure is a string, you can search it with sequence machinery.
+
+312
+00:29:17.500 --> 00:29:26.900
+The same prefilter-and-align cascade as MMseqs2: index the database by k-mers, find double hits on a diagonal, filter, then align.
+
+313
+00:29:26.900 --> 00:29:30.900
+No geometric superposition anywhere in the fast path.
+
+314
+00:29:30.900 --> 00:29:40.950
+So: coordinates, to local geometry around each residue, to one 3Di state per residue, to a structural sequence, to fast alignment and database search.
+
+315
+00:29:40.950 --> 00:29:48.525
+The hundreds of millions of structures in the PDB and the AlphaFold Database become searchable in seconds to minutes.
+
+316
+00:29:48.525 --> 00:29:52.150
+Now the part that belongs to the second half of this course.
+
+317
+00:29:52.150 --> 00:29:55.550
+Nobody designed those twenty states by hand.
+
+318
+00:29:55.550 --> 00:30:08.775
+A machine-learning model — a variational autoencoder — was trained on pairs of structurally aligned residues to find a compact set of recurring three-dimensional environments that are conserved between related structures.
+
+319
+00:30:08.775 --> 00:30:11.400
+Compare that with Session five.
+
+320
+00:30:11.400 --> 00:30:20.825
+There, humans chose the representation, amino acids, and humans chose the scoring scheme, BLOSUM sixty-two, by counting substitutions.
+
+321
+00:30:20.825 --> 00:30:24.825
+In Foldseek, machine learning chose the representation.
+
+322
+00:30:24.825 --> 00:30:33.125
+You do not need to know how a variational autoencoder works to take the point: a useful representation can itself be learned from data.
+
+323
+00:30:33.125 --> 00:30:36.500
+Sessions seven to twelve build that machinery.
+
+324
+00:30:37.100 --> 00:30:42.275
+To calculate l-D-D-T we had to be told which residues corresponded.
+
+325
+00:30:42.275 --> 00:30:44.450
+Now take that away.
+
+326
+00:30:44.450 --> 00:30:48.825
+Somebody hands us two globin structures and no alignment at all.
+
+327
+00:30:48.825 --> 00:30:51.625
+How do we find the matching residues?
+
+328
+00:30:51.625 --> 00:30:59.550
+The picture is the idea in one line: a penguin and a flamingo, the same pose, very different legs, and both earn the letter S.
+
+329
+00:30:59.550 --> 00:31:02.425
+Foldseek does this with proteins.
+
+330
+00:31:02.425 --> 00:31:13.350
+Each residue gets a second letter describing how its stretch of backbone sits relative to a neighbouring stretch in space, and there are twenty such letters: the three-D-i structural alphabet.
+
+331
+00:31:13.350 --> 00:31:18.900
+Glutamine sixty-one in the lupin and arginine seventy-nine in the human both get S.
+
+332
+00:31:18.900 --> 00:31:19.675
+How?
+
+333
+00:31:19.675 --> 00:31:21.675
+First, which neighbour?
+
+334
+00:31:21.675 --> 00:31:29.000
+Not the nearest alpha-carbon, which would usually be the next residue along the chain, so that we kept rediscovering the chain.
+
+335
+00:31:29.000 --> 00:31:38.000
+Foldseek places a small calculated point near each residue, a virtual centre, using the positions of N, alpha-carbon and C-beta.
+
+336
+00:31:38.000 --> 00:31:46.100
+The nearest virtual centre to glutamine sixty-one's belongs to isoleucine twenty-two, three point one five ångströms away.
+
+337
+00:31:46.100 --> 00:31:54.225
+Then the virtual centres have done their job, and we go back to the real alpha-carbons, which are six point seven nine ångströms apart.
+
+338
+00:31:54.225 --> 00:32:07.000
+Then the geometry: seven angles between arrows running along the two stretches and the line joining them, the distance between the two central alpha-carbons, and two measures of how far apart the residues are in the sequence.
+
+339
+00:32:07.000 --> 00:32:09.100
+Ten numbers in all.
+
+340
+00:32:09.100 --> 00:32:16.800
+A trained network turns those ten into two, which is a point on this map, and the nearest of twenty reference points gives the letter.
+
+341
+00:32:16.800 --> 00:32:19.300
+Now look at where things land.
+
+342
+00:32:19.300 --> 00:32:30.350
+The angle between arrows two and three is sixty-two degrees for glutamine sixty-one and ninety-six point five for arginine seventy-nine — and both of them land in the S region.
+
+343
+00:32:30.350 --> 00:32:44.550
+Meanwhile valine one hundred and two is at sixty-two point one degrees, almost exactly glutamine sixty-one's angle, and lands in N instead, because its partner is only ten positions away and its other angles are quite different.
+
+344
+00:32:44.550 --> 00:32:49.000
+A three-D-i letter tells you which region the whole arrangement falls in.
+
+345
+00:32:49.000 --> 00:32:51.925
+You cannot read the angles back out of it.
+
+346
+00:32:52.525 --> 00:32:54.325
+Now the payoff.
+
+347
+00:32:54.325 --> 00:33:04.350
+Take six positions from each of the blue helices we superimposed at the start of the block, and write them out twice: once in amino acids, once in three-D-i.
+
+348
+00:33:04.350 --> 00:33:13.800
+In amino acids: glutamine, alanine, histidine, alanine, glycine, lysine — against arginine, lysine, histidine, alanine, serine, arginine.
+
+349
+00:33:13.800 --> 00:33:16.050
+Two of the six match.
+
+350
+00:33:16.050 --> 00:33:19.050
+In three-D-i: S, V, V, S, V, V.
+
+351
+00:33:19.050 --> 00:33:21.500
+And S, V, V, S, V, V.
+
+352
+00:33:21.500 --> 00:33:23.275
+Six of six.
+
+353
+00:33:23.275 --> 00:33:26.200
+One caveat about how that was done.
+
+354
+00:33:26.200 --> 00:33:36.225
+We encoded each complete chain before taking these six positions, because a residue's neighbour in space can easily lie well outside the fragment you happen to be looking at.
+
+355
+00:33:36.225 --> 00:33:42.075
+And once the structure is a string of letters, everything from Session four applies unchanged.
+
+356
+00:33:42.075 --> 00:33:50.825
+Foldseek uses Smith-Waterman to find a local alignment, and Gotoh's algorithm to keep track of the cost of opening a gap against extending one.
+
+357
+00:33:50.825 --> 00:34:02.825
+A diagonal step pairs two residues, and it looks up two scores: glutamine against arginine in BLOSUM sixty-two, plus one; S against S in the three-D-i matrix, plus six.
+
+358
+00:34:02.825 --> 00:34:07.200
+Foldseek weights the two and combines them into a single alignment.
+
+359
+00:34:07.200 --> 00:34:13.225
+Which gives us a proposal for which residues correspond, before doing any superposition at all.
+
+360
+00:34:13.825 --> 00:34:16.300
+So let us actually run it.
+
+361
+00:34:16.300 --> 00:34:23.625
+We gave Foldseek the two complete chains from the start of this block, with no alignment, and let it decide for itself.
+
+362
+00:34:23.625 --> 00:34:33.950
+Its local alignment runs from leucine three to alanine one hundred and fifty-three in the lupin, and from leucine nineteen to glycine one hundred and seventy in the human.
+
+363
+00:34:33.950 --> 00:34:41.400
+A hundred and fifty-seven columns: a hundred and forty-six of them pair two residues, and eleven contain a gap.
+
+364
+00:34:41.400 --> 00:34:48.475
+Of those pairs, twenty-nine have identical amino acids and eighty-three have identical three-D-i letters.
+
+365
+00:34:48.475 --> 00:34:58.525
+Then we fixed the red chain, moved the gold one as a single rigid body, and fitted all hundred and forty-six alpha-carbon pairs: two point nine five ångströms.
+
+366
+00:34:58.525 --> 00:35:00.700
+Three things to look at.
+
+367
+00:35:00.700 --> 00:35:12.700
+Glutamine sixty-one and arginine seventy-nine, our two S residues, come out two point nought seven ångströms apart; two columns further along, the two histidines are one point four three apart.
+
+368
+00:35:12.700 --> 00:35:28.425
+But alanine seventy-four and threonine ninety-one share the letter Q and sit six point eight six ångströms apart — because the letter describes a residue and its neighbour within one protein, while that distance is measured between the two proteins after fitting the whole set.
+
+369
+00:35:28.425 --> 00:35:30.500
+And the gap has moved.
+
+370
+00:35:30.500 --> 00:35:35.000
+T-M-align paired proline fifty-four with methionine seventy-two.
+
+371
+00:35:35.000 --> 00:35:43.225
+Foldseek pairs proline fifty-four with leucine seventy and leaves glutamate seventy-one and methionine seventy-two unpaired.
+
+372
+00:35:43.225 --> 00:35:48.050
+Two methods, two defensible answers, within the same five residues.
+

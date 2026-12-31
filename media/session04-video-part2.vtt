@@ -1,0 +1,818 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:01.775
+Second block.
+
+2
+00:00:01.775 --> 00:00:10.650
+The algorithm finds the best alignment for a scoring scheme — so now let us look hard at the scoring scheme, which is where the biology actually lives.
+
+3
+00:00:11.250 --> 00:00:16.850
+Until now the gap penalty has been one flat number, g, charged per gap position.
+
+4
+00:00:16.850 --> 00:00:19.700
+That choice matters far more than it looks.
+
+5
+00:00:19.700 --> 00:00:24.800
+A linear penalty means n consecutive gaps cost n times g-open.
+
+6
+00:00:24.800 --> 00:00:35.000
+Do the arithmetic and notice what it implies: the total is identical whether those gap positions are bunched into one block or scattered one at a time across the alignment.
+
+7
+00:00:35.000 --> 00:00:39.350
+Five single gaps cost exactly what one gap of five costs.
+
+8
+00:00:39.350 --> 00:00:42.250
+The scheme has no opinion about it.
+
+9
+00:00:42.250 --> 00:00:44.825
+Biology does have an opinion.
+
+10
+00:00:44.825 --> 00:00:52.025
+Insertions and deletions are mutational events, and one event usually affects a contiguous stretch of residues.
+
+11
+00:00:52.025 --> 00:00:56.550
+A single insertion of five residues is one thing that happened.
+
+12
+00:00:56.550 --> 00:01:03.750
+Five separate single-residue insertions are five things that happened, and five events are far less likely than one.
+
+13
+00:01:03.750 --> 00:01:09.400
+A scoring scheme indifferent between those will cheerfully produce the implausible version.
+
+14
+00:01:09.400 --> 00:01:17.150
+It sprinkles single gaps wherever they buy a point or two, and in doing so it breaks up blocks that evolution conserved as units.
+
+15
+00:01:17.150 --> 00:01:20.575
+The top pair on this slide shows exactly that.
+
+16
+00:01:20.575 --> 00:01:27.050
+Scattered gaps, and the shared Q-Q-W motif has been chopped apart to squeeze out a slightly better score.
+
+17
+00:01:27.050 --> 00:01:30.525
+Every individual choice was locally rational.
+
+18
+00:01:30.525 --> 00:01:33.725
+The result is not a believable history.
+
+19
+00:01:34.325 --> 00:01:40.950
+The fix is an affine gap penalty, and it works by charging for the event rather than for the positions.
+
+20
+00:01:40.950 --> 00:01:44.500
+Opening a new gap costs a large amount, g-open.
+
+21
+00:01:44.500 --> 00:01:49.075
+Extending a gap that is already open costs much less, g-extend.
+
+22
+00:01:49.075 --> 00:01:54.300
+So a gap of length n costs g-open plus n minus one times g-extend.
+
+23
+00:01:54.300 --> 00:02:02.650
+The first position is expensive because it represents an event; each further position is cheap because it is the same event continuing.
+
+24
+00:02:02.650 --> 00:02:11.250
+With gap open minus ten and extend minus zero point five, a ten-residue gap as one block costs minus fourteen point five.
+
+25
+00:02:11.250 --> 00:02:19.375
+Compare that with charging minus ten at every position, which is the linear scheme with the same opening cost: minus one hundred.
+
+26
+00:02:19.375 --> 00:02:28.025
+The affine scheme has made the single long gap roughly seven times cheaper than the scattered equivalent, which is precisely the preference we wanted.
+
+27
+00:02:28.025 --> 00:02:33.400
+The bottom pair on the slide is the same two sequences under affine penalties.
+
+28
+00:02:33.400 --> 00:02:39.975
+The gaps have consolidated into contiguous stretches and the Q-Q-W motif has stayed intact.
+
+29
+00:02:39.975 --> 00:02:47.100
+Same sequences, same algorithm, different gap model — and now the alignment proposes a history you can believe.
+
+30
+00:02:47.100 --> 00:02:50.875
+Affine penalties are what every real tool uses.
+
+31
+00:02:50.875 --> 00:02:53.625
+The defaults are usually sensible.
+
+32
+00:02:53.625 --> 00:02:59.225
+But they are parameters, and you will see in the lab how much the answer moves when you change them.
+
+33
+00:02:59.825 --> 00:03:06.600
+The other half of the score is the substitution score — what we get for aligning residue a against residue b.
+
+34
+00:03:06.600 --> 00:03:11.700
+Treating all mismatches alike throws away most of what we know about proteins.
+
+35
+00:03:11.700 --> 00:03:17.875
+Real substitution scores are log-odds scores, the same construction as Session one's log-odds.
+
+36
+00:03:17.875 --> 00:03:29.475
+Roughly: take how often a and b are seen aligned in genuinely related proteins, divide by how often they would be paired by chance given how common each residue is, and take the logarithm.
+
+37
+00:03:29.475 --> 00:03:32.075
+The ratio is the whole point.
+
+38
+00:03:32.075 --> 00:03:40.200
+A positive score means the pair turns up among relatives more often than chance predicts — so seeing it is evidence for relatedness.
+
+39
+00:03:40.200 --> 00:03:45.225
+A negative score means it turns up less often than chance — evidence against.
+
+40
+00:03:45.225 --> 00:03:55.200
+Conservative swaps like lysine for arginine, or isoleucine for valine, come out positive, because they happen in real families without breaking the protein.
+
+41
+00:03:55.200 --> 00:03:59.275
+And the denominator explains something that surprises people.
+
+42
+00:03:59.275 --> 00:04:06.775
+Tryptophan against tryptophan scores plus seventeen in BLOSUM sixty-two, far higher than most identities.
+
+43
+00:04:06.775 --> 00:04:10.125
+That is not because tryptophan is important.
+
+44
+00:04:10.125 --> 00:04:19.075
+It is because tryptophan is rare, so two sequences both having one in the same column is unlikely by chance and therefore highly informative.
+
+45
+00:04:19.075 --> 00:04:21.700
+Rarity carries information.
+
+46
+00:04:21.700 --> 00:04:27.800
+Session five builds profiles on exactly this idea, applied one alignment column at a time.
+
+47
+00:04:28.400 --> 00:04:31.650
+Here is BLOSUM sixty-two in full.
+
+48
+00:04:31.650 --> 00:04:37.050
+Rather than reading off numbers, look at the structure, because the structure is chemistry.
+
+49
+00:04:37.050 --> 00:04:43.000
+The diagonal is identities, and it is the highest-scoring part of the matrix — unsurprising.
+
+50
+00:04:43.000 --> 00:04:47.075
+What is more interesting is that the diagonal is not flat.
+
+51
+00:04:47.075 --> 00:04:52.525
+Rare residues score higher on it than common ones, for the reason we just discussed.
+
+52
+00:04:52.525 --> 00:04:56.375
+Off the diagonal, positive scores cluster into blocks.
+
+53
+00:04:56.375 --> 00:05:04.750
+There is a hydrophobic block — alanine, valine, isoleucine, leucine, methionine — where the members substitute for one another readily.
+
+54
+00:05:04.750 --> 00:05:09.475
+There is an aromatic block of phenylalanine, tryptophan and tyrosine.
+
+55
+00:05:09.475 --> 00:05:14.200
+Lysine with arginine, the two long basic residues, is positive.
+
+56
+00:05:14.200 --> 00:05:18.475
+Aspartate with glutamate, the two acidic ones, is positive.
+
+57
+00:05:18.475 --> 00:05:20.950
+Nobody put the chemistry in.
+
+58
+00:05:20.950 --> 00:05:26.800
+These matrices were built by counting substitutions in real alignments of real proteins.
+
+59
+00:05:26.800 --> 00:05:35.050
+The blocks emerged because evolution tolerates swaps that preserve a residue's chemical role and does not tolerate swaps that destroy it.
+
+60
+00:05:35.050 --> 00:05:39.800
+The matrix is a record of what proteins have actually been able to survive.
+
+61
+00:05:40.400 --> 00:05:48.375
+PAM and BLOSUM both answer one question: how surprising is it to find x aligned with y in related proteins?
+
+62
+00:05:48.375 --> 00:06:03.975
+They gather the evidence in completely different ways, and it is worth following each one from its raw counts to a number in the table, because most people meet BLOSUM62 as a wall of integers without ever learning that those integers were counted from something.
+
+63
+00:06:03.975 --> 00:06:06.675
+Keep one thing in mind throughout.
+
+64
+00:06:06.675 --> 00:06:10.725
+In a fixed matrix the score depends only on the two letters.
+
+65
+00:06:10.725 --> 00:06:20.075
+Isoleucine against valine gets the same score wherever it occurs, at a position that tolerates anything and at one that tolerates almost nothing.
+
+66
+00:06:20.075 --> 00:06:25.050
+Scoring that varies by position is a profile, and that is Session five.
+
+67
+00:06:25.650 --> 00:06:32.625
+Two families of substitution matrix dominate, and they differ in the data they come from and in the model behind them.
+
+68
+00:06:32.625 --> 00:06:44.750
+PAM — Point Accepted Mutations, from Dayhoff, Schwartz and Orcutt in nineteen seventy-eight — is built from global alignments of closely related proteins, with an explicit evolutionary model.
+
+69
+00:06:44.750 --> 00:06:53.975
+The sequences are arranged into phylogenetic trees, ancestral sequences are inferred, and substitutions are counted along the tree's branches.
+
+70
+00:06:53.975 --> 00:06:56.500
+Three quantities do the work.
+
+71
+00:06:56.500 --> 00:07:00.350
+A residue's frequency is how often it occurs at all.
+
+72
+00:07:00.350 --> 00:07:12.050
+Its mutability is how often it was seen to change, divided by how often it could have changed — and the first surprise in Dayhoff's paper is that frequency and mutability do not track each other.
+
+73
+00:07:12.050 --> 00:07:28.450
+Dividing an observed rate by what chance alone would give is an odds ratio; its logarithm turns "rarer than chance" into a negative number and "commoner than chance" into a positive one, which is why every substitution matrix holds log-odds rather than probabilities.
+
+74
+00:07:28.450 --> 00:07:40.100
+Matrices for greater distances are then extrapolated by matrix multiplication: PAM two is PAM one applied twice, PAM two-fifty is PAM one applied two hundred and fifty times.
+
+75
+00:07:40.100 --> 00:07:49.075
+BLOSUM — BLOcks SUbstitution Matrix, Henikoff and Henikoff, nineteen ninety-two — takes the opposite approach on every count.
+
+76
+00:07:49.075 --> 00:07:52.875
+Local, ungapped alignments instead of global ones.
+
+77
+00:07:52.875 --> 00:07:56.725
+Distantly related proteins instead of close ones.
+
+78
+00:07:56.725 --> 00:08:07.050
+Substitution frequencies counted directly from conserved blocks of real multiple alignments, with no tree, no inferred ancestors, and no extrapolation.
+
+79
+00:08:07.050 --> 00:08:12.400
+Each BLOSUM matrix is derived independently from its own data.
+
+80
+00:08:12.400 --> 00:08:15.700
+That independence is the practical difference.
+
+81
+00:08:15.700 --> 00:08:26.075
+A PAM matrix for distant relatives is an extrapolation from close ones, and it inherits whatever the model got wrong, amplified two hundred and fifty times over.
+
+82
+00:08:26.075 --> 00:08:31.775
+A BLOSUM matrix for distant relatives was counted from distant relatives.
+
+83
+00:08:32.375 --> 00:08:36.075
+This is the step that makes PAM a model rather than a tally.
+
+84
+00:08:36.075 --> 00:08:40.100
+You do not count the differences between the observed sequences.
+
+85
+00:08:40.100 --> 00:08:46.525
+You use the tree to infer what the ancestors probably had, and then count changes along each branch.
+
+86
+00:08:46.525 --> 00:08:55.475
+Human and chimpanzee both have D in the second position; their shared ancestor is inferred to have D as well, and the ancestor before that has E.
+
+87
+00:08:55.475 --> 00:09:04.050
+So there was one E-to-D replacement, on the shared branch — counted once, where it happened, rather than twice because two descendants carry it.
+
+88
+00:09:04.050 --> 00:09:07.925
+Six branches in this small example show a replacement.
+
+89
+00:09:07.925 --> 00:09:14.950
+Dayhoff and colleagues counted one thousand five hundred and seventy-two of them in closely related proteins.
+
+90
+00:09:14.950 --> 00:09:20.475
+The phrase to notice is accepted replacement: one that was retained in the lineage.
+
+91
+00:09:20.475 --> 00:09:29.500
+Selection has already removed the changes that did not work, so these matrices describe what evolution tolerates, not what chemistry allows.
+
+92
+00:09:30.100 --> 00:09:34.150
+The number of replacements, on its own, tells you very little.
+
+93
+00:09:34.150 --> 00:09:41.600
+A common amino acid has many opportunities to change, so it piles up changes without being especially changeable.
+
+94
+00:09:41.600 --> 00:09:55.425
+The honest comparison is the rate per opportunity: ten changes in a hundred opportunities is ten per cent, five in twenty-five is twenty per cent, and the second residue changes twice as often per chance it gets.
+
+95
+00:09:55.425 --> 00:09:57.875
+So we need two quantities.
+
+96
+00:09:57.875 --> 00:10:07.225
+The background frequency of x is simply the fraction of all residues that are x: eight hundred alanines among ten thousand residues is eight per cent.
+
+97
+00:10:07.225 --> 00:10:14.100
+The mutability of x is the total number of replacements of x divided by the number of times x occurs.
+
+98
+00:10:14.100 --> 00:10:17.875
+The scale is arbitrary, and it is worth saying so.
+
+99
+00:10:17.875 --> 00:10:26.950
+Everything is divided by alanine's mutability and multiplied by a hundred, so alanine comes out at exactly a hundred by construction.
+
+100
+00:10:26.950 --> 00:10:33.100
+Leucine's forty means it changes about forty per cent as often as alanine, per opportunity.
+
+101
+00:10:33.700 --> 00:10:42.175
+PAM1 is defined by an amount of evolution, not an amount of time: on average, one accepted replacement per hundred residues.
+
+102
+00:10:42.175 --> 00:10:50.325
+A single scaling factor turns each mutability into the probability that the residue changes at all during one PAM1 step.
+
+103
+00:10:50.325 --> 00:10:56.975
+Multiply that by the chance that the new residue is specifically y, and you have the off-diagonal entry.
+
+104
+00:10:56.975 --> 00:11:06.125
+The diagonal is whatever is left over, one minus the chance of changing, so each column adds up to one across all twenty possible ending residues.
+
+105
+00:11:06.125 --> 00:11:10.900
+On screen is the real thing, as printed in nineteen seventy-eight.
+
+106
+00:11:10.900 --> 00:11:18.625
+Columns are the starting residue, rows the ending residue, and the entries are probabilities multiplied by ten thousand.
+
+107
+00:11:18.625 --> 00:11:28.125
+Column D meets row E at fifty-six, which is nought point five six per cent: the chance that an aspartate has become a glutamate at PAM1 distance.
+
+108
+00:11:28.725 --> 00:11:33.250
+Here is where the model earns its keep, and also where its limit lies.
+
+109
+00:11:33.250 --> 00:11:39.475
+Nobody counted replacements between distantly related proteins to build PAM250.
+
+110
+00:11:39.475 --> 00:11:47.150
+They counted between close ones, where ancestors can actually be inferred, and then multiplied that matrix by itself.
+
+111
+00:11:47.150 --> 00:11:51.700
+Two steps give you M-two, and n steps give you M-one to the power n.
+
+112
+00:11:51.700 --> 00:11:55.150
+PAM250 is two hundred and fifty steps.
+
+113
+00:11:55.150 --> 00:12:03.675
+That is a real assumption: that long-range evolution is short-range evolution repeated, each step independent of the one before.
+
+114
+00:12:03.675 --> 00:12:08.150
+And if you push it far enough it fails in a precise and instructive way.
+
+115
+00:12:08.150 --> 00:12:14.650
+The ending residue stops depending on the starting residue and simply follows its background frequency.
+
+116
+00:12:14.650 --> 00:12:22.025
+The ratio inside the log-odds goes to one, the logarithm goes to zero, and every score goes to zero with it.
+
+117
+00:12:22.025 --> 00:12:27.075
+A matrix that scores everything zero cannot tell relatives from strangers.
+
+118
+00:12:27.075 --> 00:12:31.500
+BLOSUM was built to avoid exactly this extrapolation.
+
+119
+00:12:32.100 --> 00:12:35.350
+No tree, and no inferred ancestors.
+
+120
+00:12:35.350 --> 00:12:41.650
+BLOSUM takes regions that are already confidently aligned and counts what is actually there.
+
+121
+00:12:41.650 --> 00:12:52.600
+Columns five to nine of this ten-row alignment have an amino acid in every row, with no gaps — that is an ungapped block, and inside it the columns are renumbered one to five.
+
+122
+00:12:52.600 --> 00:12:55.250
+The clustering is the clever part.
+
+123
+00:12:55.250 --> 00:13:05.900
+Without it, a family with forty nearly identical members would swamp the counts with its own internal similarity, and the matrix would mostly be a description of that one family.
+
+124
+00:13:05.900 --> 00:13:09.800
+So rows that are highly similar are grouped together first.
+
+125
+00:13:09.800 --> 00:13:18.975
+With an eighty per cent cutoff in a five-position block, two rows are linked when at least four of their five letters match, and links chain together indirectly.
+
+126
+00:13:18.975 --> 00:13:25.675
+Here rows one to eight collapse into cluster one, row nine is cluster two, and row ten is cluster three.
+
+127
+00:13:25.675 --> 00:13:28.575
+The number in the name is that cutoff.
+
+128
+00:13:28.575 --> 00:13:32.800
+BLOSUM62 clustered at sixty-two per cent.
+
+129
+00:13:33.400 --> 00:13:38.700
+Let us do one cell out loud, because the weighting is easier to see than to state.
+
+130
+00:13:38.700 --> 00:13:44.450
+A cluster carries a total weight of one at each position, however many rows it contains.
+
+131
+00:13:44.450 --> 00:13:48.200
+If all its rows agree, that letter takes the whole weight.
+
+132
+00:13:48.200 --> 00:13:58.775
+If they disagree, the weight is split in proportion: at position four, six of cluster one's eight rows have E, so E gets six eighths, and the H and the Q get an eighth each.
+
+133
+00:13:58.775 --> 00:14:08.500
+Pairs are then counted between different clusters only, never within one, because similarity inside a cluster is exactly the redundancy we just removed.
+
+134
+00:14:08.500 --> 00:14:12.950
+Each pair of clusters contributes the product of the two letters' weights.
+
+135
+00:14:12.950 --> 00:14:19.825
+C against C at position two: all three cluster pairs contribute one times one, so three in total.
+
+136
+00:14:19.825 --> 00:14:22.675
+And that gives a check on the whole table.
+
+137
+00:14:22.675 --> 00:14:27.500
+Three cluster pairs, one unit of weight each, five positions: fifteen.
+
+138
+00:14:27.500 --> 00:14:32.325
+The seventeen occupied cells of the count table must add up to fifteen.
+
+139
+00:14:32.925 --> 00:14:42.150
+Both families end in the same place, and this is the slide to come back to whenever somebody asks what a number in BLOSUM62 actually means.
+
+140
+00:14:42.150 --> 00:14:48.975
+Compare how often a pair turns up in related sequences with how often random pairing would produce it.
+
+141
+00:14:48.975 --> 00:14:50.900
+Take the ratio.
+
+142
+00:14:50.900 --> 00:14:56.275
+Take its logarithm, so that scores from different columns can simply be added together.
+
+143
+00:14:56.275 --> 00:15:07.200
+In the worked block, C against C is twenty per cent of the pairs and would be four per cent by chance — five times as common as expected, which is plus five on the half-bit scale.
+
+144
+00:15:07.200 --> 00:15:12.825
+A positive score means the pair is more common than chance and aligning it earns points.
+
+145
+00:15:12.825 --> 00:15:17.000
+A negative score means it is rarer than chance and costs them.
+
+146
+00:15:17.000 --> 00:15:20.725
+Zero means the two explanations are equally good.
+
+147
+00:15:20.725 --> 00:15:24.500
+It also explains a pattern you will notice in the matrix.
+
+148
+00:15:24.500 --> 00:15:29.900
+Tryptophan scores highest on the diagonal, and not because it is chemically special.
+
+149
+00:15:29.900 --> 00:15:38.025
+It is rare, so two tryptophans lining up is very hard to achieve by accident, and that is precisely what a log-odds score rewards.
+
+150
+00:15:38.625 --> 00:15:47.475
+One thing to memorise, because it is the most reliable way to get a search quietly wrong: the two numbering schemes run in opposite directions.
+
+151
+00:15:47.475 --> 00:15:51.150
+A higher PAM number means a more distant comparison.
+
+152
+00:15:51.150 --> 00:15:56.675
+PAM two-fifty is for divergent sequences, PAM one hundred for closer ones.
+
+153
+00:15:56.675 --> 00:16:05.300
+It follows directly from the construction — the number counts how many times the one-step matrix was applied, so more evolutionary time.
+
+154
+00:16:05.300 --> 00:16:09.275
+A higher BLOSUM number means a closer comparison.
+
+155
+00:16:09.275 --> 00:16:16.025
+BLOSUM eighty is for similar sequences, BLOSUM forty-five for divergent ones.
+
+156
+00:16:16.025 --> 00:16:22.500
+That number is the identity threshold at which sequences were clustered when the matrix was built.
+
+157
+00:16:22.500 --> 00:16:31.025
+So PAM two-fifty and BLOSUM forty-five do a similar job, and PAM one hundred and BLOSUM eighty do a similar job.
+
+158
+00:16:31.025 --> 00:16:34.200
+High PAM goes with low BLOSUM.
+
+159
+00:16:34.200 --> 00:16:42.875
+The scales are not aligned with each other and there is no reason they should be, since they were built by different people from different data for different purposes.
+
+160
+00:16:42.875 --> 00:16:50.075
+Why it matters: picking a matrix built for close relatives when you are hunting distant ones does not produce an error.
+
+161
+00:16:50.075 --> 00:16:57.475
+It produces a search that finds nothing, and silence looks the same whether there is nothing there or you asked the wrong question.
+
+162
+00:16:57.475 --> 00:17:10.025
+BLOSUM sixty-two is BLAST's default in Session five, and it is a reasonable middle-of-the-road choice — which is why it is the default, and why it is also the wrong choice for the hardest cases.
+
+163
+00:17:10.625 --> 00:17:18.800
+Here is global against local on two real fragments — one from beta-globin, one from myoglobin — scored with PAM two-fifty.
+
+164
+00:17:18.800 --> 00:17:23.775
+These two proteins are genuinely related but have diverged a long way.
+
+165
+00:17:23.775 --> 00:17:31.225
+The global alignment has to use all of S-A-V-T-A-L-W-G-K-V-N and all of Q-L-V-L-N-V-W-G-K-V-E.
+
+166
+00:17:31.225 --> 00:17:33.825
+Every residue must appear.
+
+167
+00:17:33.825 --> 00:17:36.075
+It scores thirty-three.
+
+168
+00:17:36.075 --> 00:17:43.675
+The local alignment is free to drop the beginnings, which do not correspond well, and keep the shared W-G-K-V region.
+
+169
+00:17:43.675 --> 00:17:45.850
+It scores forty-three.
+
+170
+00:17:45.850 --> 00:17:50.225
+Now, the question worth sitting with: why is the local score higher?
+
+171
+00:17:50.225 --> 00:17:56.275
+Both algorithms are finding an optimum, and the local alignment is a subset of the global one.
+
+172
+00:17:56.275 --> 00:17:58.800
+How can taking less give more?
+
+173
+00:17:58.800 --> 00:18:02.100
+Because the first few aligned pairs cost points.
+
+174
+00:18:02.100 --> 00:18:11.475
+S against Q, A against L — these are poorly scoring pairs under PAM two-fifty, and the global alignment has no choice but to include them and pay.
+
+175
+00:18:11.475 --> 00:18:19.525
+The local alignment simply declines, starts where the correspondence actually begins, and keeps only the part carrying signal.
+
+176
+00:18:19.525 --> 00:18:22.300
+Look also at the two matrices.
+
+177
+00:18:22.300 --> 00:18:27.450
+The local one has no negative numbers in it at all — that is the flooring at zero.
+
+178
+00:18:27.450 --> 00:18:33.400
+Its path starts at the highest cell and stops at a zero, rather than running corner to corner.
+
+179
+00:18:33.400 --> 00:18:42.475
+The same two sequences, the same matrix, the same gap penalties: two different questions, two different answers, and the local one found the biology.
+
+180
+00:18:43.075 --> 00:18:46.375
+We now have a score for any pair of sequences.
+
+181
+00:18:46.375 --> 00:18:51.925
+The uncomfortable question is what a score means, and the answer is: on its own, nothing.
+
+182
+00:18:51.925 --> 00:18:54.775
+There is no universal threshold.
+
+183
+00:18:54.775 --> 00:19:02.475
+A raw score depends on how long the sequences are, which substitution matrix was used, and what the gap penalties were.
+
+184
+00:19:02.475 --> 00:19:09.625
+A score of forty is impressive for a short alignment under one matrix and unremarkable for a long one under another.
+
+185
+00:19:09.625 --> 00:19:12.950
+You cannot carry a number between contexts.
+
+186
+00:19:12.950 --> 00:19:16.025
+The intuitive fix is calibration.
+
+187
+00:19:16.025 --> 00:19:24.350
+Take your two sequences, shuffle one of them — same length, same amino acid composition, no relationship — and align it the same way.
+
+188
+00:19:24.350 --> 00:19:31.250
+Do that many times and you get a distribution of scores achievable by chance alone with sequences of this shape.
+
+189
+00:19:31.250 --> 00:19:34.200
+Now ask where your real score sits.
+
+190
+00:19:34.200 --> 00:19:39.000
+Far above almost all of them, and chance is an unlikely explanation.
+
+191
+00:19:39.000 --> 00:19:41.725
+Buried in the middle, and you have nothing.
+
+192
+00:19:41.725 --> 00:19:46.975
+For local alignments this can be made precise, and there is a subtlety that matters.
+
+193
+00:19:46.975 --> 00:19:52.200
+The best scores of unrelated sequences do not follow a normal distribution.
+
+194
+00:19:52.200 --> 00:20:07.075
+They follow an extreme-value distribution, with a long right tail — and that makes sense, because a local alignment score is the maximum over many possible sub-alignments, and maxima of random quantities have their own characteristic distribution.
+
+195
+00:20:07.075 --> 00:20:15.025
+Treat them as normal and you will underestimate how often chance produces a high score, which means believing hits you should not.
+
+196
+00:20:15.025 --> 00:20:17.650
+Database tools build on this.
+
+197
+00:20:17.650 --> 00:20:26.725
+An E-value is the number of hits this good you would expect by chance in a database of this size — which turns a score into something you can actually interpret.
+
+198
+00:20:26.725 --> 00:20:29.825
+Session five does E-values properly.
+
+199
+00:20:29.825 --> 00:20:32.725
+One more useful rule, about length.
+
+200
+00:20:32.725 --> 00:20:42.450
+Each aligned residue pair carries a certain amount of information in bits, set by the substitution matrix; this is the matrix's relative entropy.
+
+201
+00:20:42.450 --> 00:20:48.325
+Multiply by the number of aligned residues and you get the information in the whole alignment.
+
+202
+00:20:48.325 --> 00:20:53.675
+Roughly thirty bits is the threshold for an alignment to be convincing by itself.
+
+203
+00:20:53.675 --> 00:21:05.300
+The practical consequence is sharp: a matrix built for distant relatives carries less information per residue, so finding a distant homologue needs a longer alignment, not merely a higher score.
+
+204
+00:21:05.300 --> 00:21:08.950
+There is a limit to what a short sequence can ever prove.
+

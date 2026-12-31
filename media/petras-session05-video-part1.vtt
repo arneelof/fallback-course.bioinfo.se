@@ -1,0 +1,502 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:07.925
+This is the advanced database search lecture for KB8029, Bioinformatics, given by Petras Kundrotas.
+
+2
+00:00:07.925 --> 00:00:19.325
+It covers BLAST and how it finds candidates without aligning everything, how an alignment score is judged against chance, and the two ways of searching with a profile rather than a single sequence.
+
+3
+00:00:19.925 --> 00:00:21.425
+Three parts.
+
+4
+00:00:21.425 --> 00:00:30.250
+Word search, which is BLAST: short word seeds, extension, the rule for when to stop extending, and what a bit score and an E-value actually mean.
+
+5
+00:00:30.250 --> 00:00:41.375
+Then profile search, which is PSI-BLAST: a position-specific scoring matrix built from the hits of the previous round, used to search again, and the drift that iterating can cause.
+
+6
+00:00:41.375 --> 00:00:51.300
+Then profile hidden Markov models, which do the same job with a proper probabilistic model: states, transitions, emissions, and the Viterbi algorithm.
+
+7
+00:00:51.300 --> 00:00:53.700
+The motivation is scale.
+
+8
+00:00:53.700 --> 00:01:02.925
+Session 3 put UniProt at around a hundred and fifty million entries, and Session 4's dynamic programming fills a matrix for every comparison.
+
+9
+00:01:02.925 --> 00:01:06.450
+That cannot be done a hundred and fifty million times.
+
+10
+00:01:07.050 --> 00:01:16.450
+The way out is a heuristic: a cheap rule that uses something specific about the problem to decide which comparisons deserve the expensive calculation.
+
+11
+00:01:16.450 --> 00:01:18.875
+The bargain is explicit.
+
+12
+00:01:18.875 --> 00:01:24.275
+You gain enormous speed, and you give up the guarantee of finding the optimal answer.
+
+13
+00:01:24.275 --> 00:01:27.075
+Some real relatives will be missed.
+
+14
+00:01:27.075 --> 00:01:29.800
+BLAST's clue is the short word.
+
+15
+00:01:29.800 --> 00:01:39.950
+If two sequences share a good local alignment, they almost certainly share at least one short, high-scoring word — so look for the word first, and only then do the work.
+
+16
+00:01:40.550 --> 00:01:48.950
+BLAST — Basic Local Alignment Search Tool — came from Altschul and colleagues in nineteen ninety, with the gapped version in ninety-seven.
+
+17
+00:01:48.950 --> 00:01:50.825
+Three stages.
+
+18
+00:01:50.825 --> 00:01:57.550
+Seeding compiles a list of short words from the query, together with every other word that scores well against them.
+
+19
+00:01:57.550 --> 00:02:02.500
+Extension scans the database for those words and grows each hit outwards.
+
+20
+00:02:02.500 --> 00:02:07.425
+Evaluation then asks whether the resulting alignment is better than chance.
+
+21
+00:02:08.025 --> 00:02:09.900
+Seeding first.
+
+22
+00:02:09.900 --> 00:02:19.575
+For proteins a word is three residues, so there are twenty cubed — eight thousand — possible words, and the scores for every pair of them can be worked out in advance.
+
+23
+00:02:19.575 --> 00:02:22.550
+Look down the column for LWG.
+
+24
+00:02:22.550 --> 00:02:27.950
+IWG scores nineteen against it; triple alanine scores minus four.
+
+25
+00:02:27.950 --> 00:02:32.650
+Those are very different answers, and where they come from is the next slide.
+
+26
+00:02:33.250 --> 00:02:40.125
+The same table, with each word encoded as an integer rather than spelled out, which is how a program stores it.
+
+27
+00:02:40.125 --> 00:02:44.450
+The nineteen is still LWG against IWG.
+
+28
+00:02:45.050 --> 00:02:51.075
+Encoded that way, a word becomes an index — a hash key — and looking one up costs nothing.
+
+29
+00:02:51.675 --> 00:02:56.550
+The score for a pair of words is just the sum of the three substitution scores.
+
+30
+00:02:56.550 --> 00:03:05.400
+LWG against IWG: leucine with isoleucine gives two, tryptophan with tryptophan eleven, glycine with glycine six.
+
+31
+00:03:05.400 --> 00:03:08.700
+Two plus eleven plus six is nineteen.
+
+32
+00:03:08.700 --> 00:03:10.925
+Note the first position.
+
+33
+00:03:10.925 --> 00:03:14.525
+The letters differ, and the score is still positive.
+
+34
+00:03:14.525 --> 00:03:19.400
+That is exactly why a word with a substitution in it is worth looking for.
+
+35
+00:03:20.000 --> 00:03:27.025
+The same sum for triple alanine against IWG gives minus one, minus three and zero: minus four.
+
+36
+00:03:27.025 --> 00:03:32.875
+Any substitution matrix can be used here; BLOSUM62 is the default.
+
+37
+00:03:32.875 --> 00:03:38.700
+Now we have a way to rank candidate words, and the remaining question is where to draw the line.
+
+38
+00:03:39.300 --> 00:03:46.500
+Take the query and slide a three-residue window along it, one residue at a time, giving every overlapping word.
+
+39
+00:03:46.500 --> 00:03:54.175
+For each of those, look up its column, sort it, and keep every word scoring above a threshold T — twelve, for proteins.
+
+40
+00:03:54.175 --> 00:04:04.200
+LWG itself scores twenty-one against itself; IWG nineteen; LYG exactly twelve and just makes it; LPG eleven and does not.
+
+41
+00:04:04.200 --> 00:04:09.025
+Do that for every word in the query and you have the list of things to look for.
+
+42
+00:04:09.625 --> 00:04:15.875
+The database is pre-processed into a lookup table: for every word, the positions where it occurs.
+
+43
+00:04:15.875 --> 00:04:23.825
+In this fragment PAD starts at position three, AWG at twelve, and SFP occurs twice, at twenty-three and thirty-four.
+
+44
+00:04:23.825 --> 00:04:26.875
+A zero means the word is not there at all.
+
+45
+00:04:26.875 --> 00:04:30.825
+Scanning the database then costs one lookup per position.
+
+46
+00:04:31.425 --> 00:04:33.500
+Here a real hit.
+
+47
+00:04:33.500 --> 00:04:41.225
+The query word is LWG, the database word AWG; they score sixteen, which clears the threshold of twelve.
+
+48
+00:04:41.225 --> 00:04:46.775
+That gives a position in each sequence, and a reason to look at the residues on either side.
+
+49
+00:04:46.775 --> 00:04:53.275
+The first extension runs without gaps; a region that still looks good can then be realigned allowing them.
+
+50
+00:04:53.275 --> 00:04:58.650
+Which leaves the question the next ten slides answer: how far do you keep extending?
+
+51
+00:04:59.250 --> 00:05:01.825
+Before that, one refinement.
+
+52
+00:05:01.825 --> 00:05:09.025
+A single short word match happens by chance all the time, so extending every one of them wastes most of the work.
+
+53
+00:05:09.025 --> 00:05:19.425
+Gapped BLAST, in ninety-seven, added the two-hit rule: extend only where two non-overlapping word hits lie on the same diagonal and within forty residues of each other.
+
+54
+00:05:19.425 --> 00:05:26.750
+Here one hit sits at a diagonal offset of zero and the other at plus two, so they are close but not on the same diagonal.
+
+55
+00:05:27.350 --> 00:05:31.600
+To see the stopping rule, something small enough to follow by eye.
+
+56
+00:05:31.600 --> 00:05:39.850
+The query is "The quick brown fox jumps over the lazy dog" and the database sequence is "The quiet brown cat purrs when she sees him".
+
+57
+00:05:39.850 --> 00:05:44.750
+Both start with "The", so that is the seed, and we extend only to the right.
+
+58
+00:05:44.750 --> 00:05:48.775
+A match earns a point, a mismatch costs one, no gaps.
+
+59
+00:05:48.775 --> 00:05:55.275
+Keep the running score, keep the best score so far, and stop when the running score falls five below the best.
+
+60
+00:05:55.875 --> 00:05:58.325
+Q, U and I all match.
+
+61
+00:05:58.325 --> 00:06:00.975
+Three becomes four, five, six.
+
+62
+00:06:00.975 --> 00:06:05.100
+Every step is a new best, so the drop is zero throughout.
+
+63
+00:06:05.700 --> 00:06:08.275
+First mismatch: C against E.
+
+64
+00:06:08.275 --> 00:06:10.950
+The running score falls to five.
+
+65
+00:06:10.950 --> 00:06:15.550
+The best is still six, so the drop is one, and one is less than five.
+
+66
+00:06:16.150 --> 00:06:20.200
+Another mismatch, K against T, and we are down to four.
+
+67
+00:06:20.200 --> 00:06:22.100
+The drop is two.
+
+68
+00:06:22.100 --> 00:06:26.300
+Note that a rule which gave up after two mismatches would stop here.
+
+69
+00:06:26.900 --> 00:06:29.125
+B matches in both.
+
+70
+00:06:29.125 --> 00:06:32.250
+Back up to five, and the drop shrinks to one.
+
+71
+00:06:32.250 --> 00:06:34.475
+The recovery has begun.
+
+72
+00:06:35.075 --> 00:06:38.125
+And here is why it was worth continuing.
+
+73
+00:06:38.125 --> 00:06:42.075
+R, O, W, N all match: six, seven, eight, nine.
+
+74
+00:06:42.075 --> 00:06:44.075
+Remember this point.
+
+75
+00:06:44.075 --> 00:06:48.275
+Position thirteen, at the end of "brown", with a best score of nine.
+
+76
+00:06:48.875 --> 00:06:51.800
+Now the sentences diverge properly.
+
+77
+00:06:51.800 --> 00:07:00.200
+F against C, O against A, X against T, J against P — four mismatches take the running score from nine down to five.
+
+78
+00:07:00.200 --> 00:07:03.850
+Four below the best, so still just inside the rule.
+
+79
+00:07:04.450 --> 00:07:09.400
+A single match, U against U, brings it back to six and the drop to three.
+
+80
+00:07:09.400 --> 00:07:12.625
+The best endpoint, though, is still back at "brown".
+
+81
+00:07:13.225 --> 00:07:16.275
+Two more mismatches: five, then four.
+
+82
+00:07:16.275 --> 00:07:23.600
+Four against a best of nine is a drop of five, which is the threshold, so the extension stops at letter twenty.
+
+83
+00:07:23.600 --> 00:07:28.175
+But letter twenty is how far we looked, not where the alignment ends.
+
+84
+00:07:28.775 --> 00:07:34.900
+The alignment is trimmed back to the best-scoring point, which is letter thirteen, the end of "brown".
+
+85
+00:07:34.900 --> 00:07:41.675
+The two mismatches inside that stretch stay in; the tail after it comes off, because the score never recovered.
+
+86
+00:07:41.675 --> 00:07:45.250
+So: twenty letters inspected, thirteen kept.
+
+87
+00:07:45.250 --> 00:07:48.975
+That is one high-scoring segment pair and a raw score.
+
+88
+00:07:48.975 --> 00:07:53.100
+What remains is to decide whether such a score is surprising.
+
+89
+00:07:53.700 --> 00:07:57.350
+To judge a score you need to know what chance would produce.
+
+90
+00:07:57.350 --> 00:08:04.250
+Imagine running the same search against random sequences many times and recording the best score each time.
+
+91
+00:08:04.250 --> 00:08:08.300
+Suppose for a moment those scores were normally distributed.
+
+92
+00:08:08.300 --> 00:08:16.725
+The bell curve has area one; its mean, median and mode all coincide at the centre; and the standard deviation sets its width.
+
+93
+00:08:17.325 --> 00:08:25.475
+The cumulative distribution gives the area to the left of a cut-off, so one minus it is the chance of reaching that score or better.
+
+94
+00:08:25.475 --> 00:08:31.150
+That is the number we want — and the only question is whether the normal curve is the right one.
+
+95
+00:08:31.750 --> 00:08:33.400
+It is not.
+
+96
+00:08:33.400 --> 00:08:46.825
+Karlin and Altschul showed in nineteen ninety that the best score from a chance search follows an extreme value, or Gumbel, distribution — which is what you expect when you take the maximum of many trials rather than their average.
+
+97
+00:08:46.825 --> 00:08:50.025
+Compare it with the normal curve behind it.
+
+98
+00:08:50.025 --> 00:08:57.450
+The Gumbel has a much heavier right tail, so very high scores happen by chance more often than a normal curve would suggest.
+
+99
+00:08:57.450 --> 00:09:04.200
+Its mode is at zero, its median about nought point three seven, and its mean about nought point five eight.
+
+100
+00:09:04.800 --> 00:09:09.425
+Put the same observed score on both curves and they give different answers.
+
+101
+00:09:09.425 --> 00:09:16.975
+The Gumbel leaves considerably more area to the right, so the same alignment is less surprising than a normal model would claim.
+
+102
+00:09:16.975 --> 00:09:21.400
+This is the difference between a hit you can believe and one you cannot.
+
+103
+00:09:22.000 --> 00:09:30.475
+Written in terms of the raw score directly, the cumulative form gives the probability that a chance search produces less than the score you saw.
+
+104
+00:09:30.475 --> 00:09:37.425
+The parameter x-nought is the mode expressed in raw-score units — where the peak of the chance distribution sits.
+
+105
+00:09:38.025 --> 00:09:41.725
+And that mode depends on how much sequence you searched.
+
+106
+00:09:41.725 --> 00:09:50.275
+More query, or a bigger database, means more opportunities for a high score by chance, so the whole chance distribution shifts to the right.
+
+107
+00:09:50.275 --> 00:09:58.100
+That is the point of this correction, and it is why a hit that looks good against a small database can be worthless against a large one.
+
+108
+00:09:58.700 --> 00:10:02.575
+Which gives the Karlin-Altschul equation, and the E-value.
+
+109
+00:10:02.575 --> 00:10:08.500
+Multiply the length of the query by the total length of the database: that is the search space.
+
+110
+00:10:08.500 --> 00:10:18.750
+Multiply by K, which calibrates the count, and by an exponential in minus lambda times the score, which controls how fast the count falls as the score rises.
+
+111
+00:10:18.750 --> 00:10:24.875
+E is then the number of high-scoring pairs with that score or better that you would expect by chance.
+
+112
+00:10:24.875 --> 00:10:28.050
+Not a probability — an expected count.
+
+113
+00:10:28.050 --> 00:10:31.900
+K and lambda are printed in every BLAST report.
+
+114
+00:10:32.500 --> 00:10:39.425
+The bit score converts the raw score onto a scale that is comparable across runs, using the same lambda and K.
+
+115
+00:10:39.425 --> 00:10:45.350
+The useful rule is that in a fixed search space, one extra bit halves the number of chance hits.
+
+116
+00:10:45.350 --> 00:10:53.750
+A raw score only means something alongside the matrix and gap penalties that produced it; a bit score means the same thing everywhere.
+
+117
+00:10:54.350 --> 00:10:56.250
+One refinement.
+
+118
+00:10:56.250 --> 00:11:03.800
+Multiplying the full lengths counts alignments that would start right at the end of a sequence, where there is no room to build up a score.
+
+119
+00:11:03.800 --> 00:11:10.850
+The effective search space subtracts a length adjustment from each, which is roughly the length a typical alignment needs.
+
+120
+00:11:10.850 --> 00:11:15.800
+It is a small correction, and it is the number BLAST actually reports.
+
+121
+00:11:16.400 --> 00:11:22.125
+MMseqs2 is a modern descendant built for very large batches of sequences.
+
+122
+00:11:22.125 --> 00:11:28.325
+It keeps the ideas: short similar words, two hits on the same diagonal, extension from there.
+
+123
+00:11:28.325 --> 00:11:36.250
+It changes the engineering — longer words so fewer chance hits, a database index instead of a scan, and parallel scoring.
+
+124
+00:11:36.250 --> 00:11:38.950
+The trade-offs are the usual ones.
+
+125
+00:11:38.950 --> 00:11:46.075
+The index has to be rebuilt when the database changes, and turning the sensitivity up costs the speed you came for.
+

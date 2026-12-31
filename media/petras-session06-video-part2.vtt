@@ -1,0 +1,510 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.875
+Three databases classify them.
+
+2
+00:00:02.875 --> 00:00:07.025
+SCOPe — Structural Classification of Proteins, extended.
+
+3
+00:00:07.025 --> 00:00:11.000
+CATH — Class, Architecture, Topology, Homology.
+
+4
+00:00:11.000 --> 00:00:16.200
+And ECOD — Evolutionary Classification of Protein Domains.
+
+5
+00:00:16.200 --> 00:00:21.500
+All three take a structure identifier and place its domains in a hierarchy.
+
+6
+00:00:21.500 --> 00:00:26.625
+They disagree in useful ways, because they weigh shape and ancestry differently.
+
+7
+00:00:27.225 --> 00:00:29.700
+SCOPe has four main levels.
+
+8
+00:00:29.700 --> 00:00:34.350
+Class is the broadest: what kinds of secondary structure are present.
+
+9
+00:00:34.350 --> 00:00:38.375
+The coenzyme-binding domain here is alpha-slash-beta.
+
+10
+00:00:38.375 --> 00:00:44.300
+Fold is the arrangement and connectivity of those elements — this one is a Rossmann fold.
+
+11
+00:00:44.300 --> 00:00:49.600
+Note that two proteins can share a fold with no evolutionary relationship at all.
+
+12
+00:00:49.600 --> 00:00:57.950
+Superfamily is where ancestry enters: structural and functional evidence of common descent, even without sequence similarity.
+
+13
+00:00:57.950 --> 00:01:03.275
+And family is closer still, where the sequences themselves show the relationship.
+
+14
+00:01:03.875 --> 00:01:07.300
+CATH splits the middle of that into two.
+
+15
+00:01:07.300 --> 00:01:11.000
+Class, again, is the secondary structure content.
+
+16
+00:01:11.000 --> 00:01:20.500
+Architecture is the shape — how the elements are arranged in space, here three layers, alpha-beta-alpha — but without regard to how the chain threads through them.
+
+17
+00:01:20.500 --> 00:01:25.500
+Topology adds the connectivity, which is where the Rossmann fold appears.
+
+18
+00:01:25.500 --> 00:01:30.100
+Homologous superfamily is then the level of common ancestry.
+
+19
+00:01:30.100 --> 00:01:40.400
+The extra level is the point: architecture and topology are different questions, and separating them lets CATH group domains that look alike but are connected differently.
+
+20
+00:01:41.000 --> 00:01:47.725
+ECOD is organised around evolution rather than shape, which changes what sits next to what.
+
+21
+00:01:47.725 --> 00:01:58.550
+Its levels run architecture, X-group for possible common ancestry, H-group for strong evidence of homology, T-group for shared topology, and F-group for a sequence family.
+
+22
+00:01:58.550 --> 00:02:01.575
+The beta-propeller example makes the point.
+
+23
+00:02:01.575 --> 00:02:13.250
+A six-bladed and a seven-bladed propeller have different topologies and sit in different T-groups, but ECOD still places them in the same H-group, because the evidence says they are related.
+
+24
+00:02:13.250 --> 00:02:17.000
+Shape and ancestry are not the same classification.
+
+25
+00:02:17.600 --> 00:02:22.175
+Side by side, the three agree on the principle and differ on the detail.
+
+26
+00:02:22.175 --> 00:02:28.725
+All three identify domains, describe their structures, and group those likely to share an ancestor.
+
+27
+00:02:28.725 --> 00:02:37.425
+For the propellers, SCOPe calls six and seven blades different folds, CATH calls them different topologies, and both then separate them.
+
+28
+00:02:37.425 --> 00:02:43.575
+ECOD keeps them in one homologous group while separating their topologies underneath.
+
+29
+00:02:43.575 --> 00:02:49.475
+Which raises the harder question: do the three even agree on where a domain begins and ends?
+
+30
+00:02:50.075 --> 00:02:51.675
+They do not.
+
+31
+00:02:51.675 --> 00:03:00.850
+CATH gives the coenzyme-binding domain of alcohol dehydrogenase as residues a hundred and sixty-two to two hundred and ninety-two.
+
+32
+00:03:00.850 --> 00:03:07.775
+SCOPe and ECOD give a hundred and forty to three hundred and thirteen — forty-three residues more.
+
+33
+00:03:07.775 --> 00:03:13.325
+If you are cutting a domain out to work with, the database you chose changes what you get.
+
+34
+00:03:13.325 --> 00:03:15.550
+Say which one you used.
+
+35
+00:03:16.150 --> 00:03:19.100
+Now, comparing structures directly.
+
+36
+00:03:19.100 --> 00:03:23.750
+The reason to bother is that structure survives far longer than sequence.
+
+37
+00:03:23.750 --> 00:03:37.050
+Lupin leghaemoglobin and human cytoglobin share about eighteen per cent sequence identity over their aligned residues — around the level where sequence methods stop being reliable — and their folds are plainly the same.
+
+38
+00:03:37.050 --> 00:03:43.325
+So superimposing structures can reveal a relationship that no sequence alignment would find.
+
+39
+00:03:43.925 --> 00:03:53.875
+Superimposed, the two globins have a hundred and fifty-one aligned residue pairs, of which twenty-seven are identical residues: seventeen point nine per cent.
+
+40
+00:03:53.875 --> 00:03:56.800
+Watch the two helices marked in blue.
+
+41
+00:03:56.800 --> 00:04:04.200
+Only five of their sixteen positions hold the same amino acid, and they lie almost exactly on top of each other.
+
+42
+00:04:04.800 --> 00:04:10.975
+Which raises the question a structural alignment has to answer: which residue corresponds to which?
+
+43
+00:04:10.975 --> 00:04:16.425
+Not the ones with the same number — the numbering is unrelated between the two proteins.
+
+44
+00:04:16.425 --> 00:04:21.650
+Not the ones with the same letter — different amino acids correspond all the time.
+
+45
+00:04:21.650 --> 00:04:25.875
+Correspondence here means occupying the same place in the fold.
+
+46
+00:04:26.475 --> 00:04:29.425
+And not every residue has a partner.
+
+47
+00:04:29.425 --> 00:04:39.850
+Here two consecutive residues in one protein correspond to residues that are not consecutive in the other, because the second protein has two extra residues in that loop.
+
+48
+00:04:39.850 --> 00:04:41.950
+Those two get gaps.
+
+49
+00:04:41.950 --> 00:04:47.700
+One thing to be clear about: a gap in a structural alignment does not mean a break in the chain.
+
+50
+00:04:47.700 --> 00:04:52.650
+The chain is continuous; it simply has nothing to pair with at that point.
+
+51
+00:04:53.250 --> 00:04:57.225
+Given the correspondence, how do you actually superimpose?
+
+52
+00:04:57.225 --> 00:05:00.375
+Note first what is fixed and what is free.
+
+53
+00:05:00.375 --> 00:05:09.400
+The pairing is decided; what remains is where one structure sits and which way it faces — three translations and three rotations, and nothing else.
+
+54
+00:05:09.400 --> 00:05:12.550
+Neither molecule is bent or stretched.
+
+55
+00:05:13.150 --> 00:05:15.425
+First the translation.
+
+56
+00:05:15.425 --> 00:05:26.750
+Average the coordinates of the hundred and fifty-one alpha carbons on each side to get two centroids — where each set of points would balance — and slide one protein until the centroids coincide.
+
+57
+00:05:26.750 --> 00:05:31.525
+Residues aligned with gaps are left out of that average, on both sides.
+
+58
+00:05:32.125 --> 00:05:37.900
+Then the rotation, chosen to minimise the sum of squared distances between paired atoms.
+
+59
+00:05:37.900 --> 00:05:39.800
+Watch the numbers.
+
+60
+00:05:39.800 --> 00:05:49.175
+At the start, three sample pairs are fifteen, twenty and nearly seventeen ångströms apart, and the sum over all pairs is twenty-nine thousand.
+
+61
+00:05:49.175 --> 00:05:58.375
+Turn through sixty-three degrees and those three come down to about two and a half ångströms each, with a sum of one thousand two hundred and nineteen.
+
+62
+00:05:58.375 --> 00:06:02.600
+Turn further, to eighty-one degrees, and the sum rises again.
+
+63
+00:06:02.600 --> 00:06:07.475
+Sixty-three is the optimum, and there is a closed-form solution for it.
+
+64
+00:06:08.075 --> 00:06:12.200
+Now reduce a hundred and fifty-one distances to one number.
+
+65
+00:06:12.200 --> 00:06:19.100
+The usual one is the root-mean-square deviation: square each distance, average the squares, take the square root.
+
+66
+00:06:19.100 --> 00:06:23.825
+Residues opposite gaps have no distance and are simply not counted.
+
+67
+00:06:24.425 --> 00:06:27.375
+Why square, rather than just average?
+
+68
+00:06:27.375 --> 00:06:31.000
+Two pairs at two ångströms each average two.
+
+69
+00:06:31.000 --> 00:06:34.950
+One pair at one and another at three also average two.
+
+70
+00:06:34.950 --> 00:06:41.250
+But the root-mean-square of the second case is larger, because squaring gives the big deviation more weight.
+
+71
+00:06:41.250 --> 00:06:45.950
+That is usually what you want: one badly misplaced region should show.
+
+72
+00:06:46.550 --> 00:06:49.750
+It also makes the measure easy to abuse.
+
+73
+00:06:49.750 --> 00:06:55.975
+Over all hundred and fifty-one pairs, these two globins give two point eight four ångströms.
+
+74
+00:06:55.975 --> 00:07:07.575
+Eight consecutive pairs at the top are much worse than the rest — five of them over six ångströms, one at seven point three five — and together they contribute a fifth of the whole sum of squares.
+
+75
+00:07:07.575 --> 00:07:12.525
+Drop those eight and the remaining hundred and forty-three give two point six one.
+
+76
+00:07:12.525 --> 00:07:14.350
+Nothing moved.
+
+77
+00:07:14.350 --> 00:07:16.250
+Not one atom.
+
+78
+00:07:16.250 --> 00:07:24.975
+The number improved because the alignment got shorter, which is why an RMSD without the number of pairs it was computed over means nothing at all.
+
+79
+00:07:25.575 --> 00:07:31.925
+The deeper problem is that every pair counts the same way, and squaring means the worst ones dominate.
+
+80
+00:07:31.925 --> 00:07:39.350
+Should a pair two and a half ångströms apart and a pair seven ångströms apart really be weighted as they are?
+
+81
+00:07:39.350 --> 00:07:43.700
+One is a good match; the other is a different part of the structure.
+
+82
+00:07:44.300 --> 00:07:46.500
+So score it differently.
+
+83
+00:07:46.500 --> 00:07:55.500
+Give each pair a weight that is one when the atoms coincide and falls smoothly towards zero as they separate, with a scaling distance setting how fast.
+
+84
+00:07:55.500 --> 00:08:05.625
+Here a pair at two point six one ångströms earns nought point seven six, and one at seven point three five earns nought point two eight — small, but not dominating.
+
+85
+00:08:05.625 --> 00:08:10.125
+Then divide by a reference length rather than by the number of pairs.
+
+86
+00:08:10.125 --> 00:08:16.000
+Now dropping eight bad pairs no longer helps: the sum falls and the denominator does not.
+
+87
+00:08:16.000 --> 00:08:21.450
+A score of this kind rewards a close fit and an extensive one at the same time.
+
+88
+00:08:22.050 --> 00:08:24.775
+The score runs from zero to one.
+
+89
+00:08:24.775 --> 00:08:35.275
+Randomly paired structures sit around nought point one seven; nought point five is roughly the threshold above which two structures share the same fold; one is a perfect match.
+
+90
+00:08:35.275 --> 00:08:46.625
+Note that the superposition minimising RMSD is not necessarily the one maximising this score — they reward different things — so the score is taken as the maximum over all superpositions.
+
+91
+00:08:47.225 --> 00:08:54.075
+Which leaves a practical problem that has been assumed away all along: we do not know the correspondence to begin with.
+
+92
+00:08:54.075 --> 00:08:56.750
+The usual approach is to seed.
+
+93
+00:08:56.750 --> 00:09:08.300
+Pick a small set of residues in one structure, guess their partners in the other, superimpose on those alone, see which other residues fall close together, extend the correspondence, and repeat.
+
+94
+00:09:08.300 --> 00:09:10.600
+Then try another seed.
+
+95
+00:09:10.600 --> 00:09:17.375
+The answer you get depends on where you started, which is why structural alignment programs disagree with each other.
+
+96
+00:09:17.975 --> 00:09:22.875
+To see why the seed matters, follow three residue pairs and nothing else.
+
+97
+00:09:22.875 --> 00:09:28.825
+Start by superimposing on the first pair, so that its backbone atoms coincide exactly.
+
+98
+00:09:28.825 --> 00:09:31.225
+That pair earns a full point.
+
+99
+00:09:31.225 --> 00:09:37.275
+The other two are then six and a half and eight point eight ångströms apart, and earn less.
+
+100
+00:09:37.275 --> 00:09:40.550
+The three weights sum to one point five five.
+
+101
+00:09:41.150 --> 00:09:43.800
+Seed on the second pair instead.
+
+102
+00:09:43.800 --> 00:09:51.750
+Now the second distance is zero and the first is six and a half — those two have simply swapped, so their contribution is unchanged.
+
+103
+00:09:51.750 --> 00:09:59.225
+The third pair has moved from eight point eight to ten and a half, so the total drops slightly, to one point four nine six.
+
+104
+00:09:59.825 --> 00:10:08.075
+Seed on the third and the other two come out at eight point eight and ten and a half together: one point three seven seven, the worst of the three.
+
+105
+00:10:08.075 --> 00:10:14.300
+Same correspondence, same structures, three different answers depending purely on where you started.
+
+106
+00:10:14.300 --> 00:10:17.625
+This is why these programs try many seeds.
+
+107
+00:10:18.225 --> 00:10:21.325
+A note on what moving a protein means here.
+
+108
+00:10:21.325 --> 00:10:27.650
+The same transformation is applied to every atom, so distances within the structure never change.
+
+109
+00:10:27.650 --> 00:10:35.650
+Pull one residue towards its partner and leave the others behind and you would be deforming the molecule, which is not what we are doing.
+
+110
+00:10:35.650 --> 00:10:38.950
+That restriction is what "rigid-body" means.
+
+111
+00:10:39.550 --> 00:10:42.900
+A rigid-body move has exactly two parts.
+
+112
+00:10:42.900 --> 00:10:48.975
+A translation, which shifts every atom the same distance in the same direction and turns nothing.
+
+113
+00:10:48.975 --> 00:11:05.225
+And a rotation, which turns everything together: the separation between serine seventy-five and glutamine sixty-two stays at eight point zero eight ångströms before and after, while its distance to its partner in the other protein falls from fifteen to two point six one.
+
+114
+00:11:05.825 --> 00:11:15.425
+Mathematically: take an atom's three coordinates as a column, multiply by a three-by-three rotation matrix, add a translation vector of three numbers.
+
+115
+00:11:15.425 --> 00:11:19.825
+The same matrix and the same vector for every atom in the structure.
+
+116
+00:11:20.425 --> 00:11:24.375
+Which is exactly what a structural alignment program prints.
+
+117
+00:11:24.375 --> 00:11:31.175
+TM-align reports four columns: the translation vector and the three rows of the rotation matrix.
+
+118
+00:11:31.175 --> 00:11:36.875
+It matters which file you give first, because the output moves chain one onto chain two.
+
+119
+00:11:37.475 --> 00:11:40.450
+And applying it is three dot products.
+
+120
+00:11:40.450 --> 00:11:48.200
+Each row of the matrix, times the old coordinates, plus the corresponding translation component, gives one new coordinate.
+
+121
+00:11:48.800 --> 00:11:52.375
+Nine numbers for a rotation is more than are needed.
+
+122
+00:11:52.375 --> 00:12:02.250
+Three will do — Euler angles, here in the Z-X-Z convention: turn about the original z axis, then about the new x axis, then about the newest z axis.
+
+123
+00:12:02.250 --> 00:12:09.225
+So a rigid-body transformation has six degrees of freedom: three for translation and three for rotation.
+
+124
+00:12:09.225 --> 00:12:13.925
+That is the size of the search space a docking program has to cover.
+
+125
+00:12:13.925 --> 00:12:17.575
+Conventions differ, so always say which one you mean.
+
+126
+00:12:18.175 --> 00:12:24.600
+Each of the three turns is its own simple matrix, and multiplying them in order gives the nine numbers.
+
+127
+00:12:24.600 --> 00:12:31.025
+A turn about z leaves the z coordinate alone, which is why its bottom row is zero, zero, one.
+

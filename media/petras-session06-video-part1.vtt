@@ -1,0 +1,478 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:07.400
+This is the protein structure lecture for KB8029, Bioinformatics, given by Petras Kundrotas.
+
+2
+00:00:07.400 --> 00:00:16.975
+It covers what a protein structure is and how it is built, how two structures are compared, how structures are predicted, and how complexes are compared and modelled.
+
+3
+00:00:17.575 --> 00:00:25.000
+The question left hanging at the end of the last lecture was how two residues far apart in a sequence can influence each other.
+
+4
+00:00:25.000 --> 00:00:28.225
+Take the beta chain of human haemoglobin.
+
+5
+00:00:28.225 --> 00:00:37.850
+Threonine twelve and leucine seventy-five are sixty-three positions apart in the sequence, which you can work out without knowing anything at all about the structure.
+
+6
+00:00:37.850 --> 00:00:41.325
+How far apart are they in ångströms?
+
+7
+00:00:41.325 --> 00:00:43.725
+For that you need the fold.
+
+8
+00:00:43.725 --> 00:00:48.175
+So: from atoms to proteins, with the backbone and the side chains.
+
+9
+00:00:48.175 --> 00:00:55.675
+Then comparing and classifying structures — how similarity is measured and how domains and folds are recognised.
+
+10
+00:00:55.675 --> 00:00:59.500
+Then prediction, for a single chain and for a complex.
+
+11
+00:01:00.100 --> 00:01:02.325
+Proteins are large.
+
+12
+00:01:02.325 --> 00:01:12.875
+Even a small one has hundreds of non-hydrogen atoms: this alcohol dehydrogenase chain has two thousand six hundred and forty-three, and insulin four hundred and three.
+
+13
+00:01:12.875 --> 00:01:15.075
+Watch the scale bars.
+
+14
+00:01:15.075 --> 00:01:25.400
+Both are marked ten ångströms, and the one under insulin is twice as long on the screen, because insulin has been magnified twice as much to make its atoms visible.
+
+15
+00:01:25.400 --> 00:01:31.650
+Alcohol dehydrogenase is sixty-five ångströms across; insulin about thirty-four.
+
+16
+00:01:32.250 --> 00:01:38.150
+Closer in, at the same magnification for both, and across about twelve ångströms.
+
+17
+00:01:38.150 --> 00:01:43.825
+Four colours: grey for carbon, blue for nitrogen, red for oxygen, yellow for sulphur.
+
+18
+00:01:43.825 --> 00:01:49.650
+One element is missing from both pictures — hydrogen, which crystallography rarely sees.
+
+19
+00:01:50.250 --> 00:01:53.125
+And that is almost the whole inventory.
+
+20
+00:01:53.125 --> 00:01:56.250
+Five elements build every protein.
+
+21
+00:01:56.250 --> 00:02:03.200
+Carbon and nitrogen form the long polymer chains, which is not unique to proteins; nylon does the same.
+
+22
+00:02:03.200 --> 00:02:08.325
+Oxygen and hydrogen give the hydrogen bonds and the ionisable groups.
+
+23
+00:02:08.325 --> 00:02:12.900
+Sulphur gives the disulphide bonds that cross-link a chain to itself.
+
+24
+00:02:13.500 --> 00:02:18.725
+Two words in "flexible polymer chain" carry the structure of this whole section.
+
+25
+00:02:18.725 --> 00:02:21.400
+Polymer first, then flexible.
+
+26
+00:02:22.000 --> 00:02:26.500
+Polymer means a large molecule built from many copies of a small one.
+
+27
+00:02:26.500 --> 00:02:30.025
+For proteins the monomer is the amino acid.
+
+28
+00:02:30.025 --> 00:02:38.800
+Follow the repeating unit: a nitrogen, then the alpha carbon, then a carbonyl carbon with its oxygen, then the next nitrogen, and so on.
+
+29
+00:02:38.800 --> 00:02:42.575
+That is the backbone, identical in every protein.
+
+30
+00:02:42.575 --> 00:02:48.250
+The bond heading downwards from each alpha carbon is deliberately left unfinished for now.
+
+31
+00:02:48.850 --> 00:02:51.550
+Flexible does not mean stretchy.
+
+32
+00:02:51.550 --> 00:02:57.550
+Stretching a covalent bond costs a great deal of energy and does not happen at room temperature.
+
+33
+00:02:57.550 --> 00:03:00.600
+What happens instead is rotation.
+
+34
+00:03:00.600 --> 00:03:08.050
+Two of the backbone bonds at each alpha carbon can turn freely, and the angles of those rotations are called phi and psi.
+
+35
+00:03:08.050 --> 00:03:18.650
+The third, the peptide bond itself, has partial double-bond character and is essentially rigid — that is the omega angle, and it is almost always a hundred and eighty degrees.
+
+36
+00:03:18.650 --> 00:03:26.425
+So a protein chain explores shapes by turning, not by stretching, and two angles per residue describe the whole backbone.
+
+37
+00:03:27.025 --> 00:03:30.525
+Which means you can throw most of the atoms away.
+
+38
+00:03:30.525 --> 00:03:37.825
+Keep one atom per residue — the alpha carbon — join consecutive ones with a line, and you have the backbone trace.
+
+39
+00:03:37.825 --> 00:03:43.900
+Two and a half thousand atoms become a few hundred points, and the fold is still perfectly clear.
+
+40
+00:03:43.900 --> 00:03:48.300
+This is how structures are usually drawn when the question is about shape.
+
+41
+00:03:48.900 --> 00:03:55.775
+The side chains are what was attached to that unfinished bond, drawn here in thin yellow against the white backbone.
+
+42
+00:03:55.775 --> 00:03:59.125
+Look at insulin, where they are easier to pick out.
+
+43
+00:03:59.125 --> 00:04:03.600
+Some are a single atom, some are long, some branch, some carry rings.
+
+44
+00:04:03.600 --> 00:04:07.775
+They are the flesh on the skeleton, and they are where the chemistry is.
+
+45
+00:04:08.375 --> 00:04:13.800
+Twenty standard side chains, sorted by how they treat water at neutral pH.
+
+46
+00:04:13.800 --> 00:04:22.775
+The hydrophobic ones, like alanine and leucine, are carbon and hydrogen only; in a soluble protein they are usually packed into the interior.
+
+47
+00:04:22.775 --> 00:04:38.450
+The polar ones carry an uneven distribution of charge without a net charge — the oxygen in a serine hydroxyl pulls electrons towards it, leaving the oxygen slightly negative and the hydrogen slightly positive, which is enough to hydrogen bond with water.
+
+48
+00:04:38.450 --> 00:04:42.225
+And the charged ones carry a net charge at neutral pH.
+
+49
+00:04:42.825 --> 00:04:45.675
+The hydrophobic group in detail.
+
+50
+00:04:45.675 --> 00:04:50.375
+Alanine is a single methyl group; add two more and you have valine.
+
+51
+00:04:50.375 --> 00:04:56.400
+Leucine and isoleucine have exactly the same atoms and differ only in where the branch is.
+
+52
+00:04:56.400 --> 00:05:00.025
+Methionine carries a sulphur in the middle of its chain.
+
+53
+00:05:00.025 --> 00:05:03.950
+Phenylalanine and tryptophan carry aromatic rings.
+
+54
+00:05:03.950 --> 00:05:13.525
+Glycine has no side chain at all, which makes it unusually flexible, and proline loops back to its own backbone nitrogen, which makes it unusually rigid.
+
+55
+00:05:13.525 --> 00:05:16.900
+Those two are the exceptions worth remembering.
+
+56
+00:05:17.500 --> 00:05:19.225
+The polar group.
+
+57
+00:05:19.225 --> 00:05:27.900
+Put a hydroxyl onto the phenylalanine ring and you have tyrosine — one oxygen added, and its behaviour towards water changes completely.
+
+58
+00:05:27.900 --> 00:05:31.650
+The same hydroxyl appears in serine and threonine.
+
+59
+00:05:31.650 --> 00:05:34.800
+Asparagine and glutamine carry an amide.
+
+60
+00:05:34.800 --> 00:05:40.050
+Cysteine carries a thiol, which is the one that can form a disulphide bond.
+
+61
+00:05:40.050 --> 00:05:47.975
+Histidine is the interesting case, because at physiological pH it sits on the boundary between neutral and positively charged.
+
+62
+00:05:48.575 --> 00:05:52.450
+And the ionisable ones, shown here deprotonated.
+
+63
+00:05:52.450 --> 00:05:59.450
+Aspartate and glutamate carry a carboxyl group, which loses its proton and is negative at neutral pH.
+
+64
+00:05:59.450 --> 00:06:04.475
+Lysine and arginine carry nitrogens that gain a proton and are positive.
+
+65
+00:06:04.475 --> 00:06:11.125
+These are the residues that form salt bridges, and the ones whose charge depends on where in the protein they sit.
+
+66
+00:06:11.725 --> 00:06:14.300
+The same four, protonated.
+
+67
+00:06:14.300 --> 00:06:20.875
+Aspartate and glutamate have taken a proton onto one of their carboxyl oxygens and are now neutral.
+
+68
+00:06:20.875 --> 00:06:26.150
+Lysine and arginine have taken a proton onto a nitrogen and are now plus one.
+
+69
+00:06:26.150 --> 00:06:34.250
+Which form you get depends on the pH and on the local environment, and that dependence is what drives a great deal of enzyme chemistry.
+
+70
+00:06:34.850 --> 00:06:41.475
+The order of the residues is the primary structure, read from the amino terminus to the carboxy terminus.
+
+71
+00:06:41.475 --> 00:06:43.800
+Order, not composition.
+
+72
+00:06:43.800 --> 00:06:52.075
+Take aspartate, glutamate, lysine and arginine and you can arrange them several ways: same atoms, same mass, different protein.
+
+73
+00:06:52.075 --> 00:06:54.725
+The sequence is the information.
+
+74
+00:06:54.725 --> 00:06:57.775
+And notice that water is in the picture.
+
+75
+00:06:57.775 --> 00:07:00.500
+The chain does not fold on its own.
+
+76
+00:07:01.100 --> 00:07:04.050
+Here is why water is in the picture.
+
+77
+00:07:04.050 --> 00:07:09.375
+Two non-polar groups in water have to be surrounded by ordered water molecules.
+
+78
+00:07:09.375 --> 00:07:18.800
+Bring them together and the total non-polar surface exposed to water falls, so fewer water molecules are ordered, and the entropy of the water rises.
+
+79
+00:07:18.800 --> 00:07:23.850
+That is the hydrophobic effect, and it is the main force driving folding.
+
+80
+00:07:23.850 --> 00:07:29.250
+Note what it is not: it is not an attraction between the non-polar groups themselves.
+
+81
+00:07:29.250 --> 00:07:31.900
+It is water pushing them together.
+
+82
+00:07:32.500 --> 00:07:36.450
+Four more interactions hold the folded structure in place.
+
+83
+00:07:36.450 --> 00:07:45.450
+Van der Waals: a weak attraction at the right distance, and a very steep repulsion if atoms come closer — which is what a steric clash means.
+
+84
+00:07:45.450 --> 00:07:52.500
+Even a neutral atom has a fluctuating charge distribution, so nothing is truly indifferent to anything else.
+
+85
+00:07:52.500 --> 00:08:01.325
+Electrostatic: salt bridges between oppositely charged groups, as between a glutamate and a lysine here, at under three ångströms.
+
+86
+00:08:01.325 --> 00:08:07.400
+Hydrogen bonds, between a donor and an acceptor — here a backbone amide and a backbone carbonyl.
+
+87
+00:08:07.400 --> 00:08:11.950
+And disulphide bonds, which are covalent, between two cysteines.
+
+88
+00:08:11.950 --> 00:08:14.375
+Insulin has three of them.
+
+89
+00:08:14.975 --> 00:08:23.650
+Which brings us to secondary structure: the regular, locally repeating arrangements of the backbone, held together by backbone hydrogen bonds.
+
+90
+00:08:23.650 --> 00:08:28.650
+Two of them account for most of what you see — the alpha helix and the beta strand.
+
+91
+00:08:29.250 --> 00:08:31.175
+The alpha helix.
+
+92
+00:08:31.175 --> 00:08:40.350
+The backbone winds so that the carbonyl oxygen of residue i hydrogen bonds to the amide hydrogen of residue i plus four, all the way along.
+
+93
+00:08:40.350 --> 00:08:44.275
+That pattern is what holds phi and psi in their narrow range.
+
+94
+00:08:44.275 --> 00:08:53.800
+The side chains play no part in it: they project outwards, away from the axis, which is why a helix can be hydrophobic on one face and polar on the other.
+
+95
+00:08:54.400 --> 00:08:58.225
+The beta strand is the other answer to the same question.
+
+96
+00:08:58.225 --> 00:09:07.175
+Take two extended stretches, lay them side by side, and the same backbone groups hydrogen bond across between strands rather than within one.
+
+97
+00:09:07.175 --> 00:09:10.050
+Two or more strands make a sheet.
+
+98
+00:09:10.050 --> 00:09:21.975
+The arrow shows direction, from amino end to carboxy end, because strands can run the same way, parallel, or opposite ways, antiparallel, and the hydrogen bonding pattern differs between the two.
+
+99
+00:09:21.975 --> 00:09:25.475
+Side chains alternate above and below the sheet.
+
+100
+00:09:26.075 --> 00:09:35.000
+Tertiary structure is the arrangement of all of that within one chain: where the helices and sheets sit relative to each other and how the loops connect them.
+
+101
+00:09:35.000 --> 00:09:43.775
+It is held together by the hydrophobic effect, by the non-covalent interactions we just listed, and sometimes by disulphide bonds.
+
+102
+00:09:44.375 --> 00:09:52.675
+And quaternary structure is the arrangement of several chains in a complex — dimers, trimers, tetramers, and much larger assemblies.
+
+103
+00:09:52.675 --> 00:09:57.750
+Alcohol dehydrogenase is a homotetramer: four copies of the same chain.
+
+104
+00:09:57.750 --> 00:10:08.800
+What holds them together is exactly what held the fold together — the hydrophobic effect and non-covalent interactions across the interface, with the occasional interchain disulphide.
+
+105
+00:10:08.800 --> 00:10:14.800
+Insulin is the example of that last case: its A and B chains are covalently linked.
+
+106
+00:10:15.400 --> 00:10:18.025
+The four levels, in one enzyme.
+
+107
+00:10:18.025 --> 00:10:20.875
+Primary: the order of the residues.
+
+108
+00:10:20.875 --> 00:10:24.200
+Secondary: the regular backbone arrangements.
+
+109
+00:10:24.200 --> 00:10:27.825
+Tertiary: the three-dimensional fold of one chain.
+
+110
+00:10:27.825 --> 00:10:31.575
+Quaternary: the arrangement of chains in the complex.
+
+111
+00:10:31.575 --> 00:10:36.775
+Each level is built from the one before, and only the first is written in the gene.
+
+112
+00:10:37.375 --> 00:10:50.600
+Between secondary and tertiary structure there is a useful intermediate: the structural motif, a small arrangement of a few secondary structure elements that recurs in proteins of quite unrelated sequence and function.
+
+113
+00:10:50.600 --> 00:10:52.025
+Two here.
+
+114
+00:10:52.025 --> 00:10:56.600
+A beta hairpin: two antiparallel strands joined by a tight turn.
+
+115
+00:10:56.600 --> 00:11:02.225
+And a beta-alpha-beta motif: two parallel strands with a helix crossing between them.
+
+116
+00:11:02.825 --> 00:11:13.375
+Step back further and a chain often divides into domains — compact units that can fold independently, often have their own function, and can move relative to one another.
+
+117
+00:11:13.375 --> 00:11:19.500
+Alcohol dehydrogenase splits into a catalytic domain and a coenzyme-binding domain.
+
+118
+00:11:19.500 --> 00:11:28.650
+Calmodulin is the clearer example of movement: two domains on a flexible linker, shown here in two quite different arrangements of the same protein.
+
+119
+00:11:28.650 --> 00:11:33.325
+The domain, not the chain, is the unit of structural classification.
+

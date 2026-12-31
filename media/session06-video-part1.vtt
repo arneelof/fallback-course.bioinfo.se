@@ -1,0 +1,1758 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.325
+Welcome to Session six, the session where the structure itself becomes the data.
+
+2
+00:00:05.325 --> 00:00:10.650
+Let me start with the joke from the page, because it is also the plot of the third block.
+
+3
+00:00:10.650 --> 00:00:13.200
+Haemoglobin walks into a bar.
+
+4
+00:00:13.200 --> 00:00:23.050
+The bartender says, "You look tense." Haemoglobin says, "Give me some oxygen and I'll relax." That is a real description of a real mechanism, and we come back to it.
+
+5
+00:00:23.050 --> 00:00:34.150
+The question for the session is this: what information about a protein is contained in its sequence, what becomes visible only in three dimensions, and how can a computer connect the two?
+
+6
+00:00:34.150 --> 00:00:40.400
+Sessions three to five worked with sequences — retrieving them, aligning them, searching for families.
+
+7
+00:00:40.400 --> 00:00:49.325
+Structures appeared in Session three, but only as database records: a PDB entry, an AlphaFold model, an accession to write down.
+
+8
+00:00:49.325 --> 00:00:52.925
+Today the coordinates themselves are what we work with.
+
+9
+00:00:52.925 --> 00:01:00.975
+We turn them into distances, into secondary structure, into domains and interfaces, and we compare them with other structures.
+
+10
+00:01:00.975 --> 00:01:03.700
+And the globin thread continues.
+
+11
+00:01:03.700 --> 00:01:07.425
+Session three found beta-globin's identifiers.
+
+12
+00:01:07.425 --> 00:01:10.725
+Session four aligned globin sequences.
+
+13
+00:01:10.725 --> 00:01:14.000
+Session five searched for the globin family.
+
+14
+00:01:14.000 --> 00:01:20.325
+Today we compare globin structures — and we will see them succeed exactly where Session five hit a wall.
+
+15
+00:01:20.325 --> 00:01:21.950
+Three blocks.
+
+16
+00:01:21.950 --> 00:01:26.875
+First, how a sequence becomes a structure, and what the levels of structure are.
+
+17
+00:01:26.875 --> 00:01:30.625
+Second, comparing proteins in three dimensions.
+
+18
+00:01:30.625 --> 00:01:38.650
+Third, domains, conformational states, and structure as something to predict — which is where the second half of this course begins.
+
+19
+00:01:39.250 --> 00:01:44.175
+One framing before we start, because it sets up the whole second half of the course.
+
+20
+00:01:44.175 --> 00:01:46.975
+Today the structure is the data.
+
+21
+00:01:46.975 --> 00:01:52.100
+We have the coordinates; we are going to look at what they tell us that a sequence cannot.
+
+22
+00:01:52.100 --> 00:01:58.900
+From Session seven onwards the question inverts: can a computer predict these things from the sequence alone?
+
+23
+00:01:58.900 --> 00:02:07.600
+Every structural property we meet today — the secondary structure, the contact map, the fold, the interface — becomes a prediction target later.
+
+24
+00:02:07.600 --> 00:02:15.425
+So it is worth paying attention today not only to what these properties are, but to how hard each one looks to guess from sequence.
+
+25
+00:02:15.425 --> 00:02:18.375
+Some of them turn out to be nearly easy.
+
+26
+00:02:18.375 --> 00:02:20.725
+Others took fifty years.
+
+27
+00:02:21.325 --> 00:02:25.300
+Three blocks, each about fifty minutes, with a break between them.
+
+28
+00:02:25.300 --> 00:02:37.300
+Block one goes from single atoms to the four levels of structure, and then to the parts proteins are built from: motifs, domains, and the three classifications that disagree about where a domain ends.
+
+29
+00:02:37.300 --> 00:02:39.725
+Block two is comparison.
+
+30
+00:02:39.725 --> 00:02:49.325
+We take two globins whose sequences barely resemble each other, decide which residues correspond, superimpose them, and measure the fit two different ways.
+
+31
+00:02:49.325 --> 00:02:53.275
+Then we do it again without superimposing anything at all.
+
+32
+00:02:53.275 --> 00:03:05.775
+Block three puts two proteins together, works out how to tell a good model of a complex from a bad one, and ends by turning the whole morning around: everything we have measured becomes a way of marking a prediction.
+
+33
+00:03:06.375 --> 00:03:07.975
+First block.
+
+34
+00:03:07.975 --> 00:03:12.625
+A chain of amino acids becomes a specific three-dimensional shape.
+
+35
+00:03:12.625 --> 00:03:21.750
+Before we can talk about that shape we need to know what it is made of, what the chain is free to do, and why it settles into one arrangement rather than another.
+
+36
+00:03:22.350 --> 00:03:30.150
+Everything we will call a structure today is built from five chemical elements, and you can find all five in two amino acids.
+
+37
+00:03:30.150 --> 00:03:32.900
+Start at either of the gold spheres.
+
+38
+00:03:32.900 --> 00:03:38.625
+That is sulphur, and these two sulphurs belong to cysteines in different chains of insulin.
+
+39
+00:03:38.625 --> 00:03:42.050
+The bond between them holds the two chains together.
+
+40
+00:03:42.050 --> 00:03:45.950
+From a sulphur, follow the bonds through two grey carbons.
+
+41
+00:03:45.950 --> 00:03:53.075
+The second carbon has a blue nitrogen beside it, and the other branch leads to a carbon carrying a red oxygen.
+
+42
+00:03:53.075 --> 00:03:56.100
+The small white spheres are hydrogens.
+
+43
+00:03:56.100 --> 00:04:01.450
+Those hydrogens disappear from every later picture, and it is worth saying why.
+
+44
+00:04:01.450 --> 00:04:06.275
+Routine X-ray crystallography rarely locates hydrogen atoms.
+
+45
+00:04:06.275 --> 00:04:09.200
+They were added here to show the chemistry.
+
+46
+00:04:09.200 --> 00:04:14.725
+When we count atoms from now on, we count the non-hydrogen atoms of the protein.
+
+47
+00:04:15.325 --> 00:04:20.700
+These two proteins run through the whole first block, so let us fix their sizes now.
+
+48
+00:04:20.700 --> 00:04:34.525
+Alcohol dehydrogenase, chain A of entry one-Y-K-F, has two thousand six hundred and forty-three non-hydrogen atoms, and a box around it in this view measures roughly sixty-seven by fifty-five by fifty-nine ångströms.
+
+49
+00:04:34.525 --> 00:04:43.125
+Insulin, chains A and B of two-G-four-M, has four hundred and three atoms in a box of about twenty-seven by twenty-nine by thirty-four.
+
+50
+00:04:43.125 --> 00:04:46.200
+Ten ångströms make one nanometre.
+
+51
+00:04:46.200 --> 00:04:48.900
+Two cautions about that box.
+
+52
+00:04:48.900 --> 00:04:55.200
+Rotate the model and the numbers change, because the box is aligned with the page, not with the molecule.
+
+53
+00:04:55.200 --> 00:04:59.025
+Zoom in and nothing changes but the magnification.
+
+54
+00:04:59.025 --> 00:05:06.025
+What never changes is the distance between two atoms, and distances are what the rest of this lecture is built on.
+
+55
+00:05:06.025 --> 00:05:14.175
+One detail for the careful reader: insulin's file holds four hundred and eleven coordinate records for four hundred and three atoms.
+
+56
+00:05:14.175 --> 00:05:20.250
+Eight atoms of tyrosine fourteen in chain A were modelled in two alternative positions.
+
+57
+00:05:20.250 --> 00:05:26.750
+We take one position per atom, and we leave out water, ions and anything else bound to the protein.
+
+58
+00:05:27.350 --> 00:05:30.400
+Now from a collection of atoms to a chain.
+
+59
+00:05:30.400 --> 00:05:39.250
+Start at the nitrogen on the left and follow the bonds: nitrogen, then the alpha carbon, then the carbonyl carbon with its double-bonded oxygen.
+
+60
+00:05:39.250 --> 00:05:43.525
+What comes next is another nitrogen, and the pattern repeats.
+
+61
+00:05:43.525 --> 00:05:52.100
+A peptide bond joins the carbonyl carbon of one amino acid to the nitrogen of the next, and each unit in the chain is called a residue.
+
+62
+00:05:52.100 --> 00:05:56.550
+The bracket marks one residue, backbone and side chain together.
+
+63
+00:05:56.550 --> 00:06:02.725
+Here is the question students actually have: how does a chain of strong covalent bonds bend at all?
+
+64
+00:06:02.725 --> 00:06:08.225
+Hold three consecutive atoms still and let the fourth swing around the middle bond.
+
+65
+00:06:08.225 --> 00:06:10.800
+No bond length changes.
+
+66
+00:06:10.800 --> 00:06:18.925
+What changes is the angle between the plane through the first three atoms and the plane through the last three, and that is a dihedral angle.
+
+67
+00:06:18.925 --> 00:06:21.625
+There are three of them per residue.
+
+68
+00:06:21.625 --> 00:06:25.575
+Phi is rotation about nitrogen to alpha carbon.
+
+69
+00:06:25.575 --> 00:06:29.675
+Psi is rotation about alpha carbon to carbonyl carbon.
+
+70
+00:06:29.675 --> 00:06:43.925
+Omega is rotation about the peptide bond itself, and omega is the one that barely moves: the peptide group has partial double-bond character and stays nearly planar, almost always in the trans form near one hundred and eighty degrees.
+
+71
+00:06:43.925 --> 00:06:48.275
+The cis form turns up mostly when the next residue is a proline.
+
+72
+00:06:48.875 --> 00:06:58.400
+A protein chain is called flexible, and that is true, but it is far narrower than it sounds — and this narrowness is what makes structure prediction possible at all.
+
+73
+00:06:58.400 --> 00:07:02.750
+Each residue contributes three dihedral angles to the backbone.
+
+74
+00:07:02.750 --> 00:07:05.975
+Phi turns about the N-C-alpha bond.
+
+75
+00:07:05.975 --> 00:07:08.550
+Psi turns about C-alpha-C.
+
+76
+00:07:08.550 --> 00:07:13.450
+And omega turns about the peptide bond joining one residue to the next.
+
+77
+00:07:13.450 --> 00:07:16.200
+Only the first two actually turn.
+
+78
+00:07:16.200 --> 00:07:25.975
+The peptide bond has partial double-bond character, which means it resists rotation, so omega is held near a hundred and eighty degrees — the trans form.
+
+79
+00:07:25.975 --> 00:07:36.000
+About three residues in a thousand are found in the cis form instead, usually before a proline, and those are worth noticing when you meet one, but they are exceptions.
+
+80
+00:07:36.000 --> 00:07:40.400
+So a backbone conformation is two numbers per residue, not three.
+
+81
+00:07:40.400 --> 00:07:43.175
+That is the entire search space.
+
+82
+00:07:43.175 --> 00:07:51.125
+It is also why a Ramachandran plot — phi against psi — can show the conformation of a whole chain on a single pair of axes.
+
+83
+00:07:51.125 --> 00:07:54.575
+The right-hand panel is not a textbook diagram.
+
+84
+00:07:54.575 --> 00:07:56.975
+It is this chain, measured.
+
+85
+00:07:56.975 --> 00:08:01.425
+Every residue of beta-globin, plotted by its own two angles.
+
+86
+00:08:01.425 --> 00:08:08.900
+The helix residues fall into one tight cluster, because that is what a helix is: the same pair of angles, repeated.
+
+87
+00:08:08.900 --> 00:08:11.325
+The coil residues scatter.
+
+88
+00:08:11.325 --> 00:08:19.675
+And there are no strands at all — which agrees with the eighty point eight per cent helix and zero per cent strand we measure later in the lecture.
+
+89
+00:08:19.675 --> 00:08:22.650
+Nobody drew those clusters on the plot.
+
+90
+00:08:22.650 --> 00:08:25.725
+That is simply where the residues landed.
+
+91
+00:08:26.325 --> 00:08:32.750
+Keep one point per residue, its alpha carbon, join the points in order, and you have a C-alpha trace.
+
+92
+00:08:32.750 --> 00:08:39.725
+For insulin that is twenty-one points for chain A and thirty for chain B, and you can still follow where the chain goes.
+
+93
+00:08:39.725 --> 00:08:43.125
+What you cannot do is tell which residue is which.
+
+94
+00:08:43.125 --> 00:08:46.750
+You cannot recognise a valine from the trace alone.
+
+95
+00:08:46.750 --> 00:08:53.025
+The gold branches are the side chains, and they are what give each residue its chemical identity.
+
+96
+00:08:53.025 --> 00:08:55.775
+They also push back on the backbone.
+
+97
+00:08:55.775 --> 00:09:02.725
+Glycine has nothing but a hydrogen for a side chain, so it fits into tight turns that other residues cannot.
+
+98
+00:09:02.725 --> 00:09:08.475
+Proline closes a ring back onto its own backbone nitrogen, and that ring restricts phi.
+
+99
+00:09:08.475 --> 00:09:14.550
+Two residues with the same repeating backbone can therefore have quite different freedom to bend it.
+
+100
+00:09:15.150 --> 00:09:19.475
+These are the same twenty letters you have been aligning since Session four.
+
+101
+00:09:19.475 --> 00:09:23.550
+What changes today is that the letters have shapes and charges.
+
+102
+00:09:23.550 --> 00:09:43.875
+Grouped by how they behave near pH seven: the hydrophobic ones, with little capacity to hydrogen-bond to water for the size of the group; the polar but neutral ones, where charge is spread unevenly; and the charged ones, aspartate and glutamate carrying a carboxylate at minus one, lysine and arginine a protonated nitrogen at plus one.
+
+103
+00:09:43.875 --> 00:09:47.125
+The boundaries are more interesting than the boxes.
+
+104
+00:09:47.125 --> 00:09:53.900
+Tryptophan has a large hydrophobic ring system and yet its N-H group can donate a hydrogen bond.
+
+105
+00:09:53.900 --> 00:10:05.950
+Compare phenylalanine with tyrosine: replace one hydrogen on the ring with an O-H group and you have added a single oxygen atom, and given that end of the ring a way to hydrogen-bond with water.
+
+106
+00:10:05.950 --> 00:10:11.875
+And the surroundings matter: a residue's behaviour depends on where in the protein it sits.
+
+107
+00:10:12.475 --> 00:10:17.500
+Partial charge and net charge are different things, and they are easy to confuse.
+
+108
+00:10:17.500 --> 00:10:20.200
+Look at the O-H bond of serine.
+
+109
+00:10:20.200 --> 00:10:30.275
+Oxygen attracts the shared electrons more strongly than hydrogen does, so the oxygen carries a partial negative charge and the hydrogen a partial positive one.
+
+110
+00:10:30.275 --> 00:10:37.150
+That is enough for the oxygen of a nearby water molecule to accept a hydrogen bond from that hydrogen.
+
+111
+00:10:37.150 --> 00:10:41.350
+And yet the net charge of the serine side chain is still zero.
+
+112
+00:10:41.350 --> 00:10:47.550
+Net charge belongs to the group as a whole, and it changes when the group gains or loses a proton.
+
+113
+00:10:47.550 --> 00:10:53.725
+Add one to a carboxylate and it becomes C-O-O-H: the charge goes from minus one to zero.
+
+114
+00:10:53.725 --> 00:10:59.350
+Add one to an amino group and it becomes N-H-three-plus: from zero to plus one.
+
+115
+00:10:59.350 --> 00:11:06.525
+So near pH seven aspartate and glutamate usually carry a negative charge and lysine a positive one.
+
+116
+00:11:06.525 --> 00:11:15.425
+Histidine's ring can accept a proton and go from neutral to plus one, which is why histidine behaves differently in different parts of a protein.
+
+117
+00:11:16.025 --> 00:11:18.600
+Why does the chain fold at all?
+
+118
+00:11:18.600 --> 00:11:21.150
+A chain folds in water.
+
+119
+00:11:21.150 --> 00:11:27.625
+As it folds, side chains give up contacts with water and gain new neighbours inside the protein.
+
+120
+00:11:27.625 --> 00:11:31.925
+A glutamine side chain can hydrogen-bond with water happily.
+
+121
+00:11:31.925 --> 00:11:35.675
+The two methyl groups of valine cannot offer much.
+
+122
+00:11:35.675 --> 00:11:38.875
+Now watch the water rather than the protein.
+
+123
+00:11:38.875 --> 00:11:46.150
+Water molecules swap hydrogen-bond partners constantly, and next to a nonpolar surface their options are fewer.
+
+124
+00:11:46.150 --> 00:11:54.200
+When the two groups come together, the water that was trapped between them returns to the bulk, where it has far more arrangements available.
+
+125
+00:11:54.200 --> 00:11:59.400
+Its entropy goes up, and the free energy of chain and water together goes down.
+
+126
+00:11:59.400 --> 00:12:03.625
+That is the hydrophobic effect, and notice what it is not.
+
+127
+00:12:03.625 --> 00:12:08.125
+The two methyl groups are not pulled together by an attraction between them.
+
+128
+00:12:08.125 --> 00:12:11.250
+They are pushed together by what the water gains.
+
+129
+00:12:11.250 --> 00:12:20.500
+It is the main reason the interior of a soluble protein is densely packed and nonpolar, and why valine is more likely than glutamine to be buried.
+
+130
+00:12:21.100 --> 00:12:26.900
+If burying nonpolar surface is favourable, why not squeeze the interior tighter still?
+
+131
+00:12:26.900 --> 00:12:29.400
+Because atoms take up room.
+
+132
+00:12:29.400 --> 00:12:39.775
+The electrons around two neutral atoms fluctuate, a temporary imbalance in one induces one in the other, and the result is a weak attraction called London dispersion.
+
+133
+00:12:39.775 --> 00:12:44.200
+Bring them closer and the electron clouds overlap and repel steeply.
+
+134
+00:12:44.200 --> 00:12:49.250
+The distance where the energy is lowest is the preferred separation for that pair.
+
+135
+00:12:49.250 --> 00:12:54.600
+These van der Waals interactions favour close packing with room for each atom.
+
+136
+00:12:54.600 --> 00:12:57.675
+Then there are stronger and fussier contacts.
+
+137
+00:12:57.675 --> 00:13:12.425
+In chain A of alcohol dehydrogenase, an oxygen of glutamate sixty lies two point eight four ångströms from the terminal nitrogen of lysine three hundred and forty-six, and the attraction between those opposite charges helps form a salt bridge.
+
+138
+00:13:12.425 --> 00:13:20.850
+Ask yourself whether any window of sequence around residue sixty could have predicted a partner at residue three hundred and forty-six.
+
+139
+00:13:20.850 --> 00:13:25.175
+It could not, and that is the long-range problem in one example.
+
+140
+00:13:25.175 --> 00:13:28.075
+A hydrogen bond has a direction.
+
+141
+00:13:28.075 --> 00:13:35.000
+In insulin's B chain, the N-H of alanine fourteen donates to the carbonyl oxygen of histidine ten.
+
+142
+00:13:35.000 --> 00:13:44.050
+Donor, hydrogen and acceptor must be close and suitably aligned, so a short distance on its own does not establish that a hydrogen bond exists.
+
+143
+00:13:44.050 --> 00:13:51.150
+And cysteines offer one more option: oxidation can join two sulphurs in a covalent disulphide bond.
+
+144
+00:13:51.750 --> 00:13:56.400
+When you say you know the structure of a protein, how much do you actually know?
+
+145
+00:13:56.400 --> 00:14:04.725
+You might know which residues follow one another, or how the backbone bends, or how one whole chain folds, or how several chains fit together.
+
+146
+00:14:04.725 --> 00:14:08.175
+Those are four different claims, and they have names.
+
+147
+00:14:08.175 --> 00:14:12.275
+We will use the same few residues to see what each one adds.
+
+148
+00:14:12.875 --> 00:14:21.525
+Structural biology describes a folded protein at four levels, and haemoglobin has all four at once, which is why it is the example.
+
+149
+00:14:21.525 --> 00:14:25.100
+Primary structure is the amino-acid sequence.
+
+150
+00:14:25.100 --> 00:14:28.950
+That is what Sessions three to five worked with entirely.
+
+151
+00:14:28.950 --> 00:14:36.275
+Secondary structure is local backbone shape: alpha-helices, beta-strands, and everything else, which is called coil.
+
+152
+00:14:36.275 --> 00:14:43.275
+It is local in a precise sense — it is determined by interactions between residues close together in the chain.
+
+153
+00:14:43.275 --> 00:14:50.425
+Tertiary structure is the three-dimensional fold of one chain: how the helices and strands pack against each other.
+
+154
+00:14:50.425 --> 00:14:56.000
+This requires long-range interactions, between residues far apart in the sequence.
+
+155
+00:14:56.000 --> 00:15:01.225
+Quaternary structure is several folded chains packed together into an assembly.
+
+156
+00:15:01.225 --> 00:15:04.700
+Haemoglobin shows you all four simultaneously.
+
+157
+00:15:04.700 --> 00:15:13.450
+It has a sequence, it is largely helical, each chain folds into the globin fold, and four of those chains assemble into the working molecule.
+
+158
+00:15:13.450 --> 00:15:16.600
+The levels are not competing descriptions.
+
+159
+00:15:16.600 --> 00:15:21.000
+They are a hierarchy, and each one is built out of the one below it.
+
+160
+00:15:21.600 --> 00:15:27.425
+And each level brings its own computational problem, which is how this course is organised.
+
+161
+00:15:27.425 --> 00:15:31.175
+Primary structure: alignment, BLAST, profiles.
+
+162
+00:15:31.175 --> 00:15:33.750
+That was Sessions three to five.
+
+163
+00:15:33.750 --> 00:15:37.300
+Secondary structure: prediction from sequence.
+
+164
+00:15:37.300 --> 00:15:44.300
+That is Sessions seven to eleven — most of the machine-learning half of the course is aimed at this and its relatives.
+
+165
+00:15:44.300 --> 00:15:48.300
+Tertiary structure: comparing structures and predicting them.
+
+166
+00:15:48.300 --> 00:15:52.025
+Comparison is today; prediction is Session twelve.
+
+167
+00:15:52.025 --> 00:15:56.025
+Quaternary structure: interfaces and complexes.
+
+168
+00:15:56.025 --> 00:15:59.600
+Again, partly today and fully in Session twelve.
+
+169
+00:15:59.600 --> 00:16:03.800
+So the course follows the levels in order, and we are at the hinge.
+
+170
+00:16:03.800 --> 00:16:06.950
+Everything before today was sequences.
+
+171
+00:16:06.950 --> 00:16:09.975
+Everything after today is prediction.
+
+172
+00:16:09.975 --> 00:16:14.400
+Today is the one session where we simply look at structures as they are.
+
+173
+00:16:15.000 --> 00:16:27.575
+Here is a helix in insulin's B chain, residues nine to nineteen, and one hydrogen bond drawn in gold: from the carbonyl oxygen of histidine ten to the amide hydrogen of alanine fourteen.
+
+174
+00:16:27.575 --> 00:16:30.875
+Ten to fourteen is i to i plus four.
+
+175
+00:16:30.875 --> 00:16:33.500
+The magenta bond is the check.
+
+176
+00:16:33.500 --> 00:16:38.625
+If the rule is real, leucine eleven should reach leucine fifteen, and it does.
+
+177
+00:16:38.625 --> 00:16:50.575
+Nearly every residue supplies an N-H to donate and a carbonyl oxygen to accept, so the backbone can bond to itself over and over, and a helix is what you get when it does that at a fixed spacing.
+
+178
+00:16:50.575 --> 00:16:55.975
+One question to hold on to: what would happen if alanine fourteen were a proline?
+
+179
+00:16:55.975 --> 00:17:01.025
+Proline has no amide hydrogen to donate, so that bond cannot form.
+
+180
+00:17:01.025 --> 00:17:09.800
+That is why prolines break helices, and it is one of the regularities Session seven will use to predict secondary structure from sequence alone.
+
+181
+00:17:10.400 --> 00:17:15.025
+Three arrows, each running from the amino end to the carboxyl end.
+
+182
+00:17:15.025 --> 00:17:17.650
+How many chains are we looking at?
+
+183
+00:17:17.650 --> 00:17:18.600
+One.
+
+184
+00:17:18.600 --> 00:17:34.500
+These are residues one hundred and seventy to one hundred and seventy-three, one hundred and ninety-four to one hundred and ninety-seven, and two hundred and thirty-eight to two hundred and forty-one, all from the same chain of alcohol dehydrogenase, with the connecting stretches left out.
+
+185
+00:17:34.500 --> 00:17:45.400
+Valine one hundred and seventy pairs with isoleucine one hundred and ninety-five below it, and alanine one hundred and seventy-one with isoleucine two hundred and forty above.
+
+186
+00:17:45.400 --> 00:17:54.275
+So a beta sheet is built from stretches that are far apart in sequence and side by side in space, held edge to edge by backbone hydrogen bonds.
+
+187
+00:17:54.275 --> 00:17:59.575
+All three arrows here point the same way, which makes this part of the sheet parallel.
+
+188
+00:17:59.575 --> 00:18:03.375
+A helix can be built from one continuous run of chain.
+
+189
+00:18:03.375 --> 00:18:10.300
+A sheet usually cannot, and that is exactly the long-range information a window of sequence does not contain.
+
+190
+00:18:10.900 --> 00:18:15.475
+Tertiary structure is the arrangement of one whole chain in space.
+
+191
+00:18:15.475 --> 00:18:20.575
+The coral helix and the teal strand are the ones we have just been looking at closely.
+
+192
+00:18:20.575 --> 00:18:24.125
+Everything else was cropped away; now it is back.
+
+193
+00:18:24.125 --> 00:18:34.375
+This is also where the hydrophobic effect stops being a principle and becomes architecture: the nonpolar side chains are on the inside, the polar ones face the water.
+
+194
+00:18:34.975 --> 00:18:39.325
+One contact, chosen because it is ordinary rather than special.
+
+195
+00:18:39.325 --> 00:18:43.250
+Valine one hundred and eighty-three sits on a helix.
+
+196
+00:18:43.250 --> 00:18:47.225
+Valine one hundred and seventy-two sits on a strand.
+
+197
+00:18:47.225 --> 00:18:55.225
+Eleven residues apart along the chain, touching in space, both nonpolar, both buried, packed with just enough room for each atom.
+
+198
+00:18:55.225 --> 00:18:59.075
+Multiply this by a few hundred and you have the fold.
+
+199
+00:18:59.075 --> 00:19:07.925
+It is worth saying plainly that nothing holds these two together except van der Waals contact and the water's preference for being somewhere else.
+
+200
+00:19:07.925 --> 00:19:11.425
+No bond is drawn between them, because none exists.
+
+201
+00:19:12.025 --> 00:19:14.625
+Four penguins and one fish.
+
+202
+00:19:14.625 --> 00:19:17.175
+Which side would you escape through?
+
+203
+00:19:17.175 --> 00:19:22.575
+The right-hand side, because three penguins face the hole and the fourth is looking away.
+
+204
+00:19:22.575 --> 00:19:27.425
+Which surface faces which is the entire question of quaternary structure.
+
+205
+00:19:27.425 --> 00:19:38.400
+Knowing the fold of one chain tells you the shape of that chain and nothing whatever about how several copies are arranged, and an arrangement with a gap in it does a different job from one without.
+
+206
+00:19:39.000 --> 00:19:48.175
+Quaternary structure describes the positions and orientations of the chains relative to one another, and each chain in an assembly is called a subunit.
+
+207
+00:19:48.175 --> 00:19:52.325
+Two subunits make a dimer, three a trimer, four a tetramer.
+
+208
+00:19:52.325 --> 00:20:02.175
+Here are the four subunits of alcohol dehydrogenase: chain A in teal at the lower left, then B in gold, C in lavender and D in coral, going clockwise.
+
+209
+00:20:02.175 --> 00:20:08.300
+All four have identical sequences, so this is a homotetramer rather than a heterotetramer.
+
+210
+00:20:08.300 --> 00:20:11.950
+The seam where two subunits meet is an interface.
+
+211
+00:20:11.950 --> 00:20:20.100
+Interfaces come back in the third block, and again in Session twelve, where predicting them is the hard part of predicting a complex.
+
+212
+00:20:20.700 --> 00:20:30.600
+The three classes of secondary structure, defined by hydrogen bonds between backbone groups — the N-H and the C-equals-O of the backbone, not the side chains.
+
+213
+00:20:30.600 --> 00:20:37.375
+An alpha-helix is a coil held together by hydrogen bonds from residue i to residue i plus four.
+
+214
+00:20:37.375 --> 00:20:46.250
+That spacing is what produces the pitch of the helix, and it is strictly local: everything holding a helix together lies within four residues.
+
+215
+00:20:46.250 --> 00:20:53.075
+A beta-strand is an extended stretch, hydrogen-bonded edge to edge with other strands to form a sheet.
+
+216
+00:20:53.075 --> 00:20:56.875
+Note the difference — a strand is not stable by itself.
+
+217
+00:20:56.875 --> 00:21:01.500
+It needs its partners, and those partners can be anywhere in the sequence.
+
+218
+00:21:01.500 --> 00:21:07.100
+So a sheet is partly a long-range structure even though we call the strands secondary.
+
+219
+00:21:07.100 --> 00:21:09.400
+Everything else is coil.
+
+220
+00:21:09.400 --> 00:21:17.400
+Not disorder, and not an absence of structure: coil is a perfectly definite shape, it is just not one of the two repeating ones.
+
+221
+00:21:17.400 --> 00:21:22.050
+The protein shown is ubiquitin, because it has all three classes.
+
+222
+00:21:22.050 --> 00:21:26.800
+Haemoglobin has no strands at all, so it would be a poor illustration here.
+
+223
+00:21:26.800 --> 00:21:30.150
+And these labels are assigned, not observed.
+
+224
+00:21:30.150 --> 00:21:40.550
+Programs like DSSP, or PyMOL's dss, take the coordinates of a solved structure and apply hydrogen-bonding rules to decide which residue gets which label.
+
+225
+00:21:40.550 --> 00:21:49.300
+That matters later, because when we train a model to predict secondary structure, these program-assigned labels are the ground truth we train against.
+
+226
+00:21:49.900 --> 00:21:53.100
+What actually holds a tertiary fold together?
+
+227
+00:21:53.100 --> 00:21:56.350
+Mainly one thing: the hydrophobic effect.
+
+228
+00:21:56.350 --> 00:22:06.300
+Non-polar side chains are pushed away from water, so they end up buried in the interior of the protein, while polar and charged ones sit on the surface where water is.
+
+229
+00:22:06.300 --> 00:22:13.125
+The fold is to a large extent what you get when a chain arranges itself so the oily residues are inside.
+
+230
+00:22:13.125 --> 00:22:17.275
+This is why Session four's sequence logos showed what they showed.
+
+231
+00:22:17.275 --> 00:22:27.625
+Those columns that were not conserved as a residue but were always hydrophobic are buried positions — the constraint is "must be oily", and several residues satisfy it.
+
+232
+00:22:27.625 --> 00:22:30.250
+Other interactions contribute.
+
+233
+00:22:30.250 --> 00:22:34.800
+Hydrogen bonds, electrostatics, van der Waals contacts.
+
+234
+00:22:34.800 --> 00:22:37.475
+Two are worth naming specifically.
+
+235
+00:22:37.475 --> 00:22:47.025
+A salt bridge is an electrostatic interaction between oppositely charged side chains — a lysine or arginine against an aspartate or glutamate.
+
+236
+00:22:47.025 --> 00:22:58.675
+And a disulfide bond is a covalent link between two cysteine sulphurs, far stronger than any of the others, and the only one of these that is a real chemical bond rather than an attraction.
+
+237
+00:22:58.675 --> 00:23:00.600
+Finally, scale.
+
+238
+00:23:00.600 --> 00:23:03.700
+Many proteins work as a single chain.
+
+239
+00:23:03.700 --> 00:23:08.425
+Others assemble into complexes of anything from two chains to hundreds.
+
+240
+00:23:09.025 --> 00:23:11.450
+Haemoglobin specifically.
+
+241
+00:23:11.450 --> 00:23:20.175
+It is a heterotetramer: two alpha-globin chains of a hundred and forty-one residues, and two beta-globin chains of a hundred and forty-six.
+
+242
+00:23:20.175 --> 00:23:25.400
+Beta-globin is HBB, the protein this course has followed since Session three.
+
+243
+00:23:25.400 --> 00:23:31.400
+Each chain folds independently and carries one haem group, which is what binds the oxygen.
+
+244
+00:23:31.400 --> 00:23:36.500
+In the figure the alpha chains are blue and cyan, the beta chains salmon and pink.
+
+245
+00:23:36.500 --> 00:23:42.900
+Now a measurement, because this is the kind of thing you should get from the coordinates rather than from a textbook.
+
+246
+00:23:42.900 --> 00:23:54.725
+Using PyMOL's secondary-structure algorithm, one beta chain is a hundred and eighteen of a hundred and forty-six residues helical — eighty point eight per cent — and zero per cent strand.
+
+247
+00:23:54.725 --> 00:23:57.925
+A protein essentially made of helices.
+
+248
+00:23:57.925 --> 00:24:02.350
+One detail worth flagging, because it will matter in Session seven.
+
+249
+00:24:02.350 --> 00:24:09.900
+The PDB entry's own annotation gives a hundred and seventeen helical residues, not a hundred and eighteen.
+
+250
+00:24:09.900 --> 00:24:13.800
+The methods disagree about where exactly a helix ends.
+
+251
+00:24:13.800 --> 00:24:20.225
+That is a difference of one residue out of a hundred and forty-six, so it changes nothing biologically.
+
+252
+00:24:20.225 --> 00:24:29.350
+But if you are training a model to predict secondary structure, that one residue is a label, and your ground truth now depends on which program assigned it.
+
+253
+00:24:29.350 --> 00:24:34.450
+Keep that in mind when we start quoting prediction accuracies to the decimal point.
+
+254
+00:24:35.050 --> 00:24:42.225
+Let this run for a moment and watch it, because a still picture of a protein hides the one thing a structure is actually for.
+
+255
+00:24:42.225 --> 00:24:44.525
+A still is a projection.
+
+256
+00:24:44.525 --> 00:24:53.050
+It flattens three dimensions into two and throws away what is near what — which is precisely the information a structure exists to give you.
+
+257
+00:24:53.050 --> 00:24:55.350
+Turning it brings that back.
+
+258
+00:24:55.350 --> 00:25:08.600
+Watch the two kinds of chain packing against each other: the alpha chains in blue, the beta chains in tan, meeting at interfaces that are a real part of the machine rather than an accident of how four chains were put in a box.
+
+259
+00:25:08.600 --> 00:25:12.725
+Watch the central cavity open and close as it goes round.
+
+260
+00:25:12.725 --> 00:25:17.400
+It is there in every still too, but you have to be told; here you see it.
+
+261
+00:25:17.400 --> 00:25:21.825
+And watch the four haem groups, the red spheres, pass in and out of view.
+
+262
+00:25:21.825 --> 00:25:23.925
+Notice where they are.
+
+263
+00:25:23.925 --> 00:25:29.900
+Each one is buried inside its own subunit, not at the interfaces between subunits.
+
+264
+00:25:29.900 --> 00:25:40.550
+Which raises the question the third block answers: if the oxygen binds inside each subunit separately, how does binding at one subunit make binding at the next one easier?
+
+265
+00:25:40.550 --> 00:25:43.775
+One revolution, ten degrees at a time.
+
+266
+00:25:43.775 --> 00:25:47.000
+Nobody has to open PyMOL to see this.
+
+267
+00:25:47.600 --> 00:25:51.875
+Now the question underneath the entire second half of this course.
+
+268
+00:25:51.875 --> 00:25:54.825
+Does the sequence determine the structure?
+
+269
+00:25:54.825 --> 00:26:00.925
+Because if it does not, predicting structure from sequence is not merely hard, it is impossible.
+
+270
+00:26:00.925 --> 00:26:05.725
+The classic evidence is Christian Anfinsen's, from the nineteen sixties.
+
+271
+00:26:05.725 --> 00:26:12.650
+He took ribonuclease, unfolded it in a test tube with a denaturant, and then removed the denaturant.
+
+272
+00:26:12.650 --> 00:26:21.675
+The protein refolded into its active shape on its own — no cellular machinery, no instructions, nothing present but the chain and the solvent.
+
+273
+00:26:21.675 --> 00:26:30.100
+So for many small globular proteins, the sequence contains enough information to specify the native fold under the right conditions.
+
+274
+00:26:30.100 --> 00:26:34.550
+That principle is what makes structure prediction a sensible goal.
+
+275
+00:26:34.550 --> 00:26:38.925
+But it is not a law for every protein, and the exceptions matter.
+
+276
+00:26:38.925 --> 00:26:48.625
+Some proteins need chaperones to fold efficiently — the information may be in the sequence, but the chain cannot find it unaided at cellular concentrations.
+
+277
+00:26:48.625 --> 00:26:55.350
+Many need a ligand, a cofactor or a binding partner, and without it there is no stable fold to find.
+
+278
+00:26:55.350 --> 00:27:00.975
+Some switch between alternative states — haemoglobin itself, as the third block shows.
+
+279
+00:27:00.975 --> 00:27:07.400
+And intrinsically disordered regions have no single fold at all; for them the question is malformed.
+
+280
+00:27:07.400 --> 00:27:15.100
+Worth holding onto when you see a prediction server return exactly one confident structure for any sequence you give it.
+
+281
+00:27:15.700 --> 00:27:23.800
+Two kinds of interaction build a fold, and the difference between them explains the entire difficulty gradient of structure prediction.
+
+282
+00:27:23.800 --> 00:27:30.050
+Local interactions join residues close together in the sequence, and they make secondary structure.
+
+283
+00:27:30.050 --> 00:27:38.500
+An alpha-helix's hydrogen bonds connect residue i to residue i plus four — you never need to look further than four residues away.
+
+284
+00:27:38.500 --> 00:27:47.575
+Long-range interactions join residues far apart in the sequence but close in space, and they pack the helices and strands into a tertiary fold.
+
+285
+00:27:47.575 --> 00:27:52.675
+Two residues a hundred positions apart can be neighbours in three dimensions.
+
+286
+00:27:52.675 --> 00:27:54.725
+Now the consequence.
+
+287
+00:27:54.725 --> 00:28:02.725
+Local structure can partly be guessed from a short window of sequence, because the information determining it is inside that window.
+
+288
+00:28:02.725 --> 00:28:10.675
+That is Session seven, and it is why a method from nineteen ninety-three using a window of thirteen residues gets anywhere at all.
+
+289
+00:28:10.675 --> 00:28:16.625
+Long-range structure cannot be guessed from a window, because no window contains both partners.
+
+290
+00:28:16.625 --> 00:28:26.800
+To know that residue twenty touches residue one hundred and twenty you need information about the pair, and a sliding window over the sequence structurally cannot provide it.
+
+291
+00:28:26.800 --> 00:28:36.450
+That is why secondary-structure prediction was partly solved in the nineteen nineties and tertiary-structure prediction was not solved until twenty twenty.
+
+292
+00:28:36.450 --> 00:28:39.625
+The two problems look adjacent and are not.
+
+293
+00:28:40.225 --> 00:28:43.025
+Look at the two fragments on the slide.
+
+294
+00:28:43.025 --> 00:28:52.025
+Both come from one chain of alcohol dehydrogenase, and in both of them each arrow runs along the backbone from the N-terminus towards the C-terminus.
+
+295
+00:28:52.025 --> 00:28:57.800
+On the left, the upper strand points right, the chain turns, and the lower strand points left.
+
+296
+00:28:57.800 --> 00:29:07.575
+Two stretches of the same chain lying side by side and running in opposite directions: that is what antiparallel means, and this arrangement is a beta-hairpin.
+
+297
+00:29:07.575 --> 00:29:15.275
+Here it is residues two to sixteen, and the turn is made by just two residues, isoleucine nine and glycine ten.
+
+298
+00:29:15.275 --> 00:29:20.175
+Hydrogen bonds between the backbone groups of the two strands hold it together.
+
+299
+00:29:20.175 --> 00:29:23.325
+On the right, both arrows point the same way.
+
+300
+00:29:23.325 --> 00:29:25.600
+These strands are parallel.
+
+301
+00:29:25.600 --> 00:29:28.050
+Could a short turn connect them?
+
+302
+00:29:28.050 --> 00:29:29.700
+It could not.
+
+303
+00:29:29.700 --> 00:29:38.725
+To reach the beginning of the second strand the chain has to travel all the way back, and here it does that by forming an alpha-helix between two loops.
+
+304
+00:29:38.725 --> 00:29:43.950
+Two parallel strands with a helix between them: a beta-alpha-beta motif.
+
+305
+00:29:43.950 --> 00:29:50.000
+A structural motif is nothing more than a recurring arrangement of secondary structure elements.
+
+306
+00:29:50.000 --> 00:30:00.525
+The same motif turns up in proteins with completely different sequences and completely different jobs, which is the first hint that structure is conserved where sequence is not.
+
+307
+00:30:01.125 --> 00:30:04.450
+Now zoom out from the motifs to the whole chain.
+
+308
+00:30:04.450 --> 00:30:07.325
+Both of them are gold in this picture.
+
+309
+00:30:07.325 --> 00:30:13.250
+The beta-alpha-beta sits inside the cyan region; the beta-hairpin sits inside the red one.
+
+310
+00:30:13.250 --> 00:30:22.000
+The cyan region binds the coenzyme N-A-D-P, and CATH gives it residues one hundred and sixty-two to two hundred and ninety-two.
+
+311
+00:30:22.000 --> 00:30:27.800
+That leaves the first hundred and sixty-one residues and the last sixty unaccounted for.
+
+312
+00:30:27.800 --> 00:30:30.675
+So follow the chain from residue one.
+
+313
+00:30:30.675 --> 00:30:38.700
+It starts in the red region, enters the cyan one at one hundred and sixty-two, and comes back out into red at two hundred and ninety-three.
+
+314
+00:30:38.700 --> 00:30:48.075
+Residues one to one sixty-one and two ninety-three to three fifty-two pack together as a single unit, the catalytic domain, the one that holds the zinc.
+
+315
+00:30:48.075 --> 00:30:55.100
+Two stretches far apart in the sequence making one compact unit in space: that is the idea of a domain.
+
+316
+00:30:55.100 --> 00:31:01.600
+A compact part of a protein that can often fold on its own, though some need their neighbours to stay stable.
+
+317
+00:31:01.600 --> 00:31:07.200
+A domain can contain several motifs, and a chain can contain several domains.
+
+318
+00:31:07.200 --> 00:31:14.900
+This enzyme is a tetramer, so there are four copies of the N-A-D-P-binding domain altogether, one in each subunit.
+
+319
+00:31:15.500 --> 00:31:18.100
+Domains are not only parts.
+
+320
+00:31:18.100 --> 00:31:20.275
+They are parts that move.
+
+321
+00:31:20.275 --> 00:31:25.175
+Here is calmodulin twice, chain A in both, with calcium bound in both.
+
+322
+00:31:25.175 --> 00:31:30.325
+The yellow stretch in the middle is residues seventy-six to eighty-one, the linker.
+
+323
+00:31:30.325 --> 00:31:38.075
+On the left, in one-C-L-L, that linker is part of a single long helix, and the two domains sit at opposite ends of it.
+
+324
+00:31:38.075 --> 00:31:47.925
+On the right, in one-P-R-W, residues seventy-seven to seventy-nine interrupt the helix, the chain bends, and the two domains come to lie close together.
+
+325
+00:31:47.925 --> 00:31:50.250
+Now a thought experiment.
+
+326
+00:31:50.250 --> 00:31:55.700
+Imagine putting the red domain of one structure on top of the red domain of the other.
+
+327
+00:31:55.700 --> 00:31:59.150
+Would the cyan domains then coincide as well?
+
+328
+00:31:59.150 --> 00:32:00.825
+They would not.
+
+329
+00:32:00.825 --> 00:32:04.950
+One would still extend away to the right while the other sat below.
+
+330
+00:32:04.950 --> 00:32:09.425
+That is the practical argument for comparing one domain at a time.
+
+331
+00:32:09.425 --> 00:32:17.000
+Compare whole chains and a real similarity can vanish, simply because the two halves are in different relative positions.
+
+332
+00:32:17.000 --> 00:32:20.550
+Compare domain by domain and it is obvious.
+
+333
+00:32:21.150 --> 00:32:25.425
+A domain is a compact, semi-independent unit of structure.
+
+334
+00:32:25.425 --> 00:32:35.425
+It can often fold on its own, and it is reused across many different proteins — which is why classifying domains is more useful than classifying whole proteins.
+
+335
+00:32:35.425 --> 00:32:42.275
+Sessions three and five met domains from the sequence side, as Pfam families built from profile HMMs.
+
+336
+00:32:42.275 --> 00:32:51.300
+Structural classifications group them by three-dimensional shape instead, and that can reveal relationships sequence misses — as we have just seen.
+
+337
+00:32:51.300 --> 00:32:58.275
+CATH, from Orengo and colleagues in nineteen ninety-seven, uses four levels, and the name is the levels.
+
+338
+00:32:58.275 --> 00:33:03.450
+Class: mainly alpha, mainly beta, alpha-beta, or few secondary structures.
+
+339
+00:33:03.450 --> 00:33:08.225
+Architecture: the overall arrangement of the secondary-structure elements.
+
+340
+00:33:08.225 --> 00:33:13.500
+Topology: how they are connected, which is what people usually mean by the fold.
+
+341
+00:33:13.500 --> 00:33:18.625
+And Homologous superfamily: domains with evidence of common ancestry.
+
+342
+00:33:18.625 --> 00:33:28.450
+Beta-globin's domain is one point ten point four nine zero point one zero — Mainly Alpha, then Orthogonal Bundle, then Globin-like, then Globins.
+
+343
+00:33:28.450 --> 00:33:35.825
+Each number is one level, narrowing from a very broad structural class to a specific family with shared ancestry.
+
+344
+00:33:35.825 --> 00:33:38.675
+Myoglobin is in the same place.
+
+345
+00:33:38.675 --> 00:33:40.850
+So is neuroglobin.
+
+346
+00:33:40.850 --> 00:33:48.850
+And so is the Mycobacterium tuberculosis truncated haemoglobin — the one whose sequence alignment scored below noise.
+
+347
+00:33:48.850 --> 00:33:53.350
+GFP, meanwhile, is in class two, Mainly Beta, Beta Barrel.
+
+348
+00:33:53.950 --> 00:33:58.450
+This disagreement is worth dwelling on, because both sides are right.
+
+349
+00:33:58.450 --> 00:34:04.700
+CATH puts beta-globin and the truncated haemoglobin in the same homologous superfamily.
+
+350
+00:34:04.700 --> 00:34:07.650
+Pfam, working from sequence, cannot.
+
+351
+00:34:07.650 --> 00:34:21.625
+It needs a separate family for the truncated haemoglobin — PF01152, "Bacterial-like globin", rather than PF00042, "Globin" — and connects the two only at the higher level of a clan.
+
+352
+00:34:21.625 --> 00:34:24.325
+Neither classification is wrong.
+
+353
+00:34:24.325 --> 00:34:27.425
+They are answering with the evidence they have.
+
+354
+00:34:27.425 --> 00:34:35.500
+The sequence similarity genuinely is too weak to support one family; we measured that, and it scored below shuffled sequences.
+
+355
+00:34:35.500 --> 00:34:42.025
+The structural similarity genuinely is strong enough to support one superfamily; we measured that too.
+
+356
+00:34:42.025 --> 00:34:52.700
+So the two classifications are complementary rather than competing, and if you want to know whether two proteins are related, the answer may depend on which kind of evidence you ask for.
+
+357
+00:34:52.700 --> 00:35:02.675
+The practical habit: when a sequence-based resource says two proteins are unrelated, that is a statement about sequence evidence, not a verdict on ancestry.
+
+358
+00:35:03.275 --> 00:35:08.925
+Suppose we want to find other proteins with a domain like the one that binds N-A-D-P.
+
+359
+00:35:08.925 --> 00:35:12.950
+Should we insist that they also have the same catalytic domain?
+
+360
+00:35:12.950 --> 00:35:16.475
+If we did, we would miss the interesting relatives.
+
+361
+00:35:16.475 --> 00:35:21.025
+So the classifications all start from the domain, not from the chain.
+
+362
+00:35:21.025 --> 00:35:25.250
+Three are in wide use, and they differ in where they put homology.
+
+363
+00:35:25.250 --> 00:35:30.125
+SCOPe groups by fold first: class, fold, superfamily, family.
+
+364
+00:35:30.125 --> 00:35:41.225
+Two domains can share a fold and still sit in different superfamilies, because a superfamily requires evidence of common ancestry and a resemblance on its own is not evidence.
+
+365
+00:35:41.225 --> 00:35:44.825
+CATH splits the fold into two questions.
+
+366
+00:35:44.825 --> 00:35:48.475
+How are the helices and strands arranged in space?
+
+367
+00:35:48.475 --> 00:35:50.900
+That is the architecture.
+
+368
+00:35:50.900 --> 00:35:54.425
+In what order and direction does the chain connect them?
+
+369
+00:35:54.425 --> 00:35:56.975
+Adding that gives the topology.
+
+370
+00:35:56.975 --> 00:36:02.175
+Our N-A-D-P domain is three point forty point fifty point seven twenty.
+
+371
+00:36:02.175 --> 00:36:05.350
+Class three: both helices and strands.
+
+372
+00:36:05.350 --> 00:36:10.225
+Architecture three forty: a sheet between two layers of helices.
+
+373
+00:36:10.225 --> 00:36:14.050
+Topology three forty fifty: the Rossmann fold.
+
+374
+00:36:14.050 --> 00:36:16.750
+Then the homologous superfamily.
+
+375
+00:36:16.750 --> 00:36:19.900
+E-COD does something the other two cannot.
+
+376
+00:36:19.900 --> 00:36:26.075
+Its H-group demands strong evidence of homology and may contain several different topologies.
+
+377
+00:36:26.075 --> 00:36:35.825
+A six-bladed propeller and a seven-bladed one are different folds to SCOPe and different architectures to CATH — and they sit in one E-COD H-group.
+
+378
+00:36:35.825 --> 00:36:42.050
+So if you suspect the topology itself has changed during evolution, that is the group to search.
+
+379
+00:36:42.050 --> 00:36:47.925
+Restricting yourself to one fold would exclude exactly the relatives you are hoping to find.
+
+380
+00:36:48.525 --> 00:36:54.700
+Even when all three databases recognise the same domain, they do not agree about where it stops.
+
+381
+00:36:54.700 --> 00:37:00.425
+Ask two students to send you the N-A-D-P-binding domain of one-Y-K-F, chain A.
+
+382
+00:37:00.425 --> 00:37:04.275
+Both download the same entry and select the same chain.
+
+383
+00:37:04.275 --> 00:37:10.025
+One file contains a hundred and thirty-one residues, the other a hundred and seventy-four.
+
+384
+00:37:10.025 --> 00:37:12.900
+Has somebody sent the wrong protein?
+
+385
+00:37:12.900 --> 00:37:14.800
+Nobody has.
+
+386
+00:37:14.800 --> 00:37:19.300
+CATH assigns residues one sixty-two to two ninety-two.
+
+387
+00:37:19.300 --> 00:37:27.600
+SCOPe and E-COD assign one forty to three thirteen: the same core, plus twenty-two residues before it and twenty-one after.
+
+388
+00:37:27.600 --> 00:37:34.375
+Those are the forty-three disputed residues, and CATH gives them to the catalytic domain instead.
+
+389
+00:37:34.375 --> 00:37:37.350
+Could we settle it by counting contacts?
+
+390
+00:37:37.350 --> 00:37:38.300
+Try.
+
+391
+00:37:38.300 --> 00:37:47.050
+Of the three helices in those extra stretches, the first makes twenty-seven contacts with the catalytic region and none at all with the core.
+
+392
+00:37:47.050 --> 00:37:51.850
+The second makes twenty-seven with the core and six with the catalytic region.
+
+393
+00:37:51.850 --> 00:37:54.950
+The third makes twenty-six against one.
+
+394
+00:37:54.950 --> 00:38:02.275
+So a simple contact rule splits the three helices, two one way and one the other — and that matches neither database.
+
+395
+00:38:02.275 --> 00:38:09.825
+CATH puts all three in the catalytic domain; SCOPe and E-COD put all three in the N-A-D-P-binding domain.
+
+396
+00:38:09.825 --> 00:38:14.025
+The contacts tell us where a boundary is genuinely hard to draw.
+
+397
+00:38:14.025 --> 00:38:16.600
+They cannot tell us who is right.
+
+398
+00:38:16.600 --> 00:38:25.475
+Which is why, when you report a domain, you give the P-D-B entry, the chain, the residue range — and the classification you took that range from.
+
+399
+00:38:26.075 --> 00:38:28.825
+To look at a structure you need a viewer.
+
+400
+00:38:28.825 --> 00:38:34.375
+PyMOL and ChimeraX are the two most widely used, and open-source PyMOL is free.
+
+401
+00:38:34.375 --> 00:38:39.300
+Three representations of the same chain, each answering a different question.
+
+402
+00:38:39.300 --> 00:38:43.650
+Cartoon draws the secondary structure as ribbons and arrows.
+
+403
+00:38:43.650 --> 00:38:48.925
+Use it to see the architecture — how many helices, how they lie against each other.
+
+404
+00:38:48.925 --> 00:38:52.750
+It is an abstraction: there are no ribbons in a protein.
+
+405
+00:38:52.750 --> 00:38:55.275
+Sticks draws every bond.
+
+406
+00:38:55.275 --> 00:39:02.275
+Use it when you need an actual side chain or a ligand, where the cartoon has abstracted away the thing you care about.
+
+407
+00:39:02.275 --> 00:39:06.350
+Spheres draws every atom at roughly its real radius.
+
+408
+00:39:06.350 --> 00:39:15.250
+Use it for packing — this is the one that shows you a protein is a dense object with no room inside, which the cartoon makes very easy to forget.
+
+409
+00:39:15.250 --> 00:39:17.650
+PyMOL also measures.
+
+410
+00:39:17.650 --> 00:39:21.700
+Distances, angles, contacts, straight from the coordinates.
+
+411
+00:39:21.700 --> 00:39:28.325
+And that is the more important half of what it does, because measuring is checkable in a way that looking is not.
+
+412
+00:39:28.925 --> 00:39:35.400
+Here is the alpha-helix's hydrogen bonding, and it is worth saying exactly how this figure was made.
+
+413
+00:39:35.400 --> 00:39:46.375
+The helix is held by N-H to O-equals-C bonds from residue i to residue i plus four — the pattern from earlier in the block, now shown on a real helix from a real structure.
+
+414
+00:39:46.375 --> 00:39:48.875
+Nobody placed these bonds.
+
+415
+00:39:48.875 --> 00:39:52.275
+Nobody decided where they ought to be and drew them.
+
+416
+00:39:52.275 --> 00:39:59.625
+PyMOL applied its polar-contact rules to the deposited coordinates, with a distance cutoff, and drew what it found.
+
+417
+00:39:59.625 --> 00:40:02.700
+That distinction is the point of the slide.
+
+418
+00:40:02.700 --> 00:40:09.700
+If the cutoff is wrong, or the wrong residues were selected, the fix is one line changed and the script rerun.
+
+419
+00:40:09.700 --> 00:40:17.150
+The figure can be wrong, and if it is wrong it can be corrected, and you can see from the script what would have to be true for it to be right.
+
+420
+00:40:17.150 --> 00:40:21.250
+A figure drawn by hand cannot be wrong in that useful way.
+
+421
+00:40:21.250 --> 00:40:23.850
+It can only be unconvincing.
+
+422
+00:40:24.450 --> 00:40:26.725
+And here is the script.
+
+423
+00:40:26.725 --> 00:40:28.425
+Eight lines.
+
+424
+00:40:28.425 --> 00:40:31.050
+Fetch the structure, two-H-H-B.
+
+425
+00:40:31.050 --> 00:40:37.625
+Create a selection containing chain B, residues a hundred and twenty-five to a hundred and forty-four.
+
+426
+00:40:37.625 --> 00:40:39.900
+Show it as a cartoon.
+
+427
+00:40:39.900 --> 00:40:42.650
+Show the backbone atoms as sticks.
+
+428
+00:40:42.650 --> 00:40:51.575
+Then the measurement: distances from backbone nitrogens to backbone oxygens within three point five ångström, in the mode that labels them.
+
+429
+00:40:51.575 --> 00:40:53.850
+Colour the dashes yellow.
+
+430
+00:40:53.850 --> 00:41:01.275
+I want to labour this for a minute, because it is a habit rather than a tool, and it is the habit this course is trying to instil.
+
+431
+00:41:01.275 --> 00:41:08.375
+A figure drawn by hand — ovals for atoms, extruded cylinders for bonds — cannot be checked against anything.
+
+432
+00:41:08.375 --> 00:41:13.350
+There is no record of which structure it came from, which residues, which cutoff.
+
+433
+00:41:13.350 --> 00:41:19.225
+And correcting it means moving shapes one at a time, so in practice it does not get corrected.
+
+434
+00:41:19.225 --> 00:41:22.900
+A figure made by a script carries its own provenance.
+
+435
+00:41:22.900 --> 00:41:25.500
+The PDB entry is in it.
+
+436
+00:41:25.500 --> 00:41:27.975
+The residue range is in it.
+
+437
+00:41:27.975 --> 00:41:31.800
+The three point five ångström cutoff is in it.
+
+438
+00:41:31.800 --> 00:41:38.625
+A reviewer who thinks the cutoff is too generous can say so, specifically, and you can rerun it in seconds.
+
+439
+00:41:38.625 --> 00:41:41.825
+From the lab onwards, make your figures this way.
+

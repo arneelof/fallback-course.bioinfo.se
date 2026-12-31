@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lecture video · KB8029</title>
+<!--
+  Plays a recorded lecture with its captions:
+  https://course.bioinfo.se/watch.html?v=session10-video-part1
+
+  A browser's <track> element only understands WebVTT, never SRT, which is why
+  make_video.py writes both: the .srt for a desktop player, the .vtt for this page. The
+  media files are in media/ beside this page. This page is deliberately NOT under teachers/:
+  Canvas links to it, so students see the URL, and the teachers area holds answer keys.
+-->
+<style>
+  :root { --bg: #ffffff; --fg: #1f2933; --muted: #52606d; --card: #f4f6f9; --accent: #007acc; --border: #d9e2ec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181d; --fg: #e4e7eb; --muted: #9aa5b1; --card: #1f252c; --accent: #3ba7ff; --border: #323f4b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.3rem; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 14px; }
+  video { width: 100%; background: #000; border-radius: 8px; }
+  nav { margin: 14px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a { display: inline-block; padding: 7px 13px; border: 1px solid var(--border); border-radius: 6px;
+          text-decoration: none; color: var(--fg); background: var(--card); font-size: 0.95rem; }
+  nav a.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .speed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; }
+  .speed span { color: var(--muted); font-size: 0.9rem; margin-right: 2px; }
+  .speed button { padding: 5px 11px; border: 1px solid var(--border); border-radius: 6px;
+                  background: var(--card); color: var(--fg); font: inherit; font-size: 0.9rem;
+                  cursor: pointer; }
+  .speed button:hover { border-color: var(--accent); }
+  .speed button.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .files { color: var(--muted); font-size: 0.9rem; margin-top: 14px; }
+  .files a { color: var(--accent); }
+  .err { color: #c53030; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Lecture video</h1>
+  <p class="sub" id="sub"></p>
+  <video id="player" controls preload="metadata" playsinline crossorigin="anonymous"></video>
+  <nav id="parts"></nav>
+  <div class="speed" id="speed"></div>
+  <p class="files" id="files"></p>
+  <p class="files">Captions are on by default; turn them off with the player's subtitle button.</p>
+</main>
+<script>
+  // sessionNN-video-partN, optionally -arne, and nothing else: this page only ever
+  // points into media/. The -arne files are the same lecture in a clone of Arne's voice,
+  // made for the comparison the TAs asked for; the plain files are the course's Kokoro voice.
+  const SESSIONS = {
+    "01": "Session 1 — Math Prerequisites",
+    "02": "Session 2 — Working like a computational biologist in Python",
+    "03": "Session 3 — Biological Databases",
+    "04": "Session 4 — Sequence Alignment",
+    "05": "Session 5 — Advanced Database Search & Profile Methods",
+    "06": "Session 6 — Protein Structure",
+    "07": "Session 7 — Linear Models, Gradient Descent, XOR & Secondary Structure Prediction",
+    "08": "Session 8 — Machine Learning Foundations & Practical PyTorch",
+    "09": "Session 9 — How a Neural Network Learns, and Why Training Fails",
+    "10": "Session 10 — CNNs, from ImageNet to Biology",
+    "11": "Session 11 — Sequences, Language Models and SignalP",
+    "12": "Session 12 — AlphaFold and Generative Models of Protein Structure"
+  };
+  // How many parts a lecture has is a property of the lecture, not of this page: our decks
+  // are three blocks with breaks, and a converted deck is split wherever its own lecture
+  // divides. Petras's session 3 has four since his November rewrite. So the parts are
+  // probed for rather than assumed, up to PART_LIMIT.
+  const PART_LIMIT = 8;
+
+  const want = (new URLSearchParams(location.search).get("v") || "session10-video-part1");
+  const m = /^(petras-)?session(\d\d)-video-part(\d+)(-arne)?$/.exec(want);
+  const titleEl = document.getElementById("title"), subEl = document.getElementById("sub");
+  const player = document.getElementById("player"), partsEl = document.getElementById("parts");
+  const filesEl = document.getElementById("files");
+
+  if (!m) {
+    titleEl.textContent = "No such video";
+    titleEl.classList.add("err");
+    subEl.textContent = "Expected ?v=sessionNN-video-partN or ?v=petras-sessionNN-video-partN, "
+                      + "for example session10-video-part1.";
+  } else {
+    const [, who, n, part, voice] = m;
+    const base = (who || "") + "session" + n + "-video-part";
+    const word = who ? "Part" : "Block";       // his decks are split by his own lecture
+    const spoken = voice ? " · Arne's voice (cloned)" : "";
+    const name = (SESSIONS[n] || ("Session " + n)) + (who ? " · Petras's version" : "");
+    document.title = name + " · " + word + " " + part;
+    titleEl.textContent = name;
+    subEl.textContent = word + " " + part + spoken;
+
+    player.src = "media/" + want + ".mp4";
+    const track = document.createElement("track");
+    track.kind = "subtitles";
+    track.label = "English";
+    track.srclang = "en";
+    track.src = "media/" + want + ".vtt";
+    track.default = true;
+    player.appendChild(track);
+    // Safari sometimes ignores the default attribute until the track has loaded.
+    player.addEventListener("loadedmetadata", function () {
+      if (player.textTracks.length) player.textTracks[0].mode = "showing";
+    });
+
+    // One HEAD per candidate part, stopping at the first that is not there. The current
+    // part is always offered, so a browser that refuses the probes still shows something.
+    (async function () {
+      let total = 0;
+      for (let p = 1; p <= PART_LIMIT; p++) {
+        if (p === Number(part)) { total = p; continue; }
+        try {
+          const r = await fetch("media/" + base + p + (voice || "") + ".mp4", { method: "HEAD" });
+          if (!r.ok) break;
+        } catch (e) { break; }
+        total = p;
+      }
+      total = Math.max(total, Number(part));
+      for (let p = 1; p <= total; p++) {
+        const a = document.createElement("a");
+        a.textContent = word + " " + p;
+        a.href = "watch.html?v=" + base + p + (voice || "");
+        if (String(p) === part) a.className = "on";
+        partsEl.appendChild(a);
+      }
+      if (total > 1) subEl.textContent = word + " " + part + " of " + total + spoken;
+    })();
+    // Playback speed. A browser will do this on its own, but only if the student finds
+    // it: Chrome hides it in the overflow menu, Safari in a right-click submenu, and
+    // Firefox offers nothing at all for a plain <video>. These are narrated slides rather
+    // than a person speaking, so 1.25x and 1.5x are genuinely comfortable and several
+    // students will want them for revision. The choice is remembered, because a lecture is
+    // two or three blocks and nobody wants to set it again for each one.
+    const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    const SPEED_KEY = "kb8029-video-speed";
+    const speedEl = document.getElementById("speed");
+
+    function readRate() {
+      try {
+        const v = Number(localStorage.getItem(SPEED_KEY));
+        return RATES.includes(v) ? v : 1;
+      } catch (e) { return 1; }   // private mode, or storage blocked
+    }
+
+    function applyRate(r) {
+      player.playbackRate = r;
+      // Keep voices at their normal pitch rather than chipmunking them. True by default in
+      // current browsers; older WebKit needs the prefix, and both are harmless if ignored.
+      player.preservesPitch = true;
+      player.webkitPreservesPitch = true;
+      try { localStorage.setItem(SPEED_KEY, String(r)); } catch (e) { /* not fatal */ }
+      for (const b of speedEl.querySelectorAll("button")) {
+        b.classList.toggle("on", Number(b.dataset.rate) === r);
+      }
+    }
+
+    const label = document.createElement("span");
+    label.textContent = "Speed:";
+    speedEl.appendChild(label);
+    for (const r of RATES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.rate = String(r);
+      b.textContent = (r === 1 ? "1" : String(r)) + "\u00d7";
+      b.setAttribute("aria-label", "Play at " + r + " times normal speed");
+      b.addEventListener("click", function () { applyRate(r); });
+      speedEl.appendChild(b);
+    }
+    applyRate(readRate());
+    // Chrome resets playbackRate when a new source finishes loading, so set it again.
+    player.addEventListener("loadedmetadata", function () { applyRate(readRate()); });
+
+    filesEl.innerHTML = 'Files: <a href="media/' + want + '.mp4" download>' + want + '.mp4</a> &middot; ' +
+                        '<a href="media/' + want + '.vtt" download>captions (.vtt)</a> &middot; ' +
+                        '<a href="media/' + want + '.srt" download>captions (.srt)</a>';
+  }
+</script>
+</body>
+</html>

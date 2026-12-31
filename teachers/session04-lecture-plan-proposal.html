@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Session 4: Sequence Alignment — Lecture timetable</title>
+<style>
+    body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+      max-width: 1080px; margin: 2.5em auto; padding: 0 1.25em; color: #1b1f2a; line-height: 1.55; }
+    h1 { font-size: 1.8em; line-height: 1.25; margin-bottom: 0.25em; }
+    h2 { font-size: 1.3em; margin-top: 1.8em; }
+    h3 { font-size: 1.1em; margin-top: 1.5em; }
+    .subtitle { color: #666; margin-top: 0; }
+    a { color: #2e86ab; text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 0.8em 0 1.25em; }
+    table.timetable { min-width: 760px; }
+    caption { text-align: left; font-weight: 600; margin-bottom: 0.5em; }
+    th, td { padding: 0.65em 0.8em; border-bottom: 1px solid #e0e3e8; text-align: left; vertical-align: top; }
+    thead th { background: #f3f4f6; }
+    .clock, .minutes, .slides { white-space: nowrap; }
+    .break { background: #f8f9fb; color: #555; }
+    li { margin: 0.35em 0; }
+    @media print { body { max-width: none; margin: 0; font-size: 10pt; }
+      .table-wrap { overflow: visible; } table.timetable { min-width: 0; }
+      h2, h3 { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
+</head><body>
+<nav aria-label="Teacher resources"><a href="index.html#session04">Session 4 teacher resources</a> · <a href="../session04.html">Student reading</a></nav>
+<h1>Session 4 · Sequence Alignment</h1>
+<p class="subtitle">Lecture timetable · KB8029 · Monday 1 March 2027 · Air&amp;Fire (Gamma 2)</p>
+<p>Three 50-minute teaching blocks cover pairwise alignments, scoring and significance, and multiple alignments. Two 15-minute breaks separate the blocks. The last block reserves 10 minutes each for preparation questions and the live quiz. All times are Stockholm time.</p>
+<h2>Before the lecture</h2>
+<ul>
+<li>The chapter and course notebook introduce the examples used in class.</li>
+<li>The Canvas preparation quiz closes Sunday 28 February at 18:00. Students can submit one or two questions, one in each response box. Group the responses by topic before class.</li>
+<li>Open the animated deck in Slide Show. The PDF contains the same 91 slides. <a href="slides/lecture_seq_alignments_Feb2027_SU.pptx">PowerPoint</a> · <a href="slides/lecture_seq_alignments_Feb2027_SU.pdf">PDF</a>.</li>
+<li>Load and check the live quiz in Quizbinf. <a href="live-quiz/session04.md" download>Ten questions</a> · <a href="session04-live-quiz-answer-key.html">Instructor answer key</a>.</li>
+</ul>
+<h2>Timetable</h2>
+<p>Slide numbers follow the original PowerPoint. The ranges locate the examples. Use selected slides from the longer worked sequences to keep within the allotted time.</p>
+<div class="table-wrap">
+<table class="timetable">
+<caption>180 minutes including 30 minutes of breaks</caption>
+<thead><tr><th scope="col">Time</th><th scope="col">Block</th><th scope="col">Minutes</th><th scope="col">Focus</th><th scope="col">Slides</th><th scope="col">Teaching notes</th></tr></thead>
+<tbody>
+<tr data-minutes="5"><td class="clock">09:00–09:05</td><td>1</td><td class="minutes">5</td><td><strong>Opening and goals</strong></td><td class="slides">1–2</td><td>Use Session 3’s sequence records to introduce the question of which residues to compare.</td></tr>
+<tr data-minutes="10"><td class="clock">09:05–09:15</td><td>1</td><td class="minutes">10</td><td><strong>Ancestry and resemblance</strong></td><td class="slides">3–11</td><td>Distinguish homology from identity and similarity. Contrast orthologs with paralogs and show why the denominator matters.</td></tr>
+<tr data-minutes="10"><td class="clock">09:15–09:25</td><td>1</td><td class="minutes">10</td><td><strong>Why alignment needs an algorithm</strong></td><td class="slides">12–16</td><td>Move from gaps to the 63 possible arrangements. Use the dot plot to show how local matches appear.</td></tr>
+<tr data-minutes="16"><td class="clock">09:25–09:41</td><td>1</td><td class="minutes">16</td><td><strong>Global alignment</strong></td><td class="slides">17–31</td><td>Work one Needleman–Wunsch cell and a traceback. Use the alternative path to discuss tied optimal alignments.</td></tr>
+<tr data-minutes="9"><td class="clock">09:41–09:50</td><td>1</td><td class="minutes">9</td><td><strong>Local alignment</strong></td><td class="slides">32–35</td><td>Contrast the zero floor, starting cell and stopping rule with global alignment on the same sequences.</td></tr>
+<tr class="break" data-minutes="15"><td class="clock">09:50–10:05</td><td>Break</td><td class="minutes">15</td><td><strong>Break</strong></td><td class="slides">—</td><td></td></tr>
+<tr data-minutes="8"><td class="clock">10:05–10:13</td><td>2</td><td class="minutes">8</td><td><strong>Scoring choices and gaps</strong></td><td class="slides">36–37</td><td>Show how substitution and gap scores work together. Compare linear and affine costs for runs of gaps.</td></tr>
+<tr data-minutes="15"><td class="clock">10:13–10:28</td><td>2</td><td class="minutes">15</td><td><strong>PAM from evolutionary changes</strong></td><td class="slides">38–49</td><td>Follow replacements along branches. Connect background frequencies and relative mutability to PAM1, then show why a higher PAM number allows more change.</td></tr>
+<tr data-minutes="16"><td class="clock">10:28–10:44</td><td>2</td><td class="minutes">16</td><td><strong>BLOSUM from conserved blocks</strong></td><td class="slides">50–59</td><td>Count one weighted pair in an ungapped block and follow C–C from the counts to its score. Compare the PAM and BLOSUM numbering.</td></tr>
+<tr data-minutes="11"><td class="clock">10:44–10:55</td><td>2</td><td class="minutes">11</td><td><strong>How unusual is the score?</strong></td><td class="slides">60–64</td><td>Contrast shuffled global scores with the Gaussian estimate. Show the effects of database size and relative entropy.</td></tr>
+<tr class="break" data-minutes="15"><td class="clock">10:55–11:10</td><td>Break</td><td class="minutes">15</td><td><strong>Break</strong></td><td class="slides">—</td><td></td></tr>
+<tr data-minutes="5"><td class="clock">11:10–11:15</td><td>3</td><td class="minutes">5</td><td><strong>What more sequences reveal</strong></td><td class="slides">65–68</td><td>Show what aligned columns reveal and why exact alignment becomes expensive.</td></tr>
+<tr data-minutes="10"><td class="clock">11:15–11:25</td><td>3</td><td class="minutes">10</td><td><strong>From distances to an alignment</strong></td><td class="slides">69–86</td><td>Use the four-sequence overview, one update and one merge from the ten-sequence example, then show the completed tree and final join.</td></tr>
+<tr data-minutes="7"><td class="clock">11:25–11:32</td><td>3</td><td class="minutes">7</td><td><strong>Refinement and consistency</strong></td><td class="slides">87–89</td><td>Use the 176 to 178 gap move to show refinement. Then show how a third sequence can support a residue match.</td></tr>
+<tr data-minutes="8"><td class="clock">11:32–11:40</td><td>3</td><td class="minutes">8</td><td><strong>What a logo shows</strong></td><td class="slides">90–91</td><td>Use a conserved and a mixed column to connect entropy to stack height. Summarise and introduce the lab.</td></tr>
+<tr data-minutes="10"><td class="clock">11:40–11:50</td><td>3</td><td class="minutes">10</td><td><strong>Preparation questions</strong></td><td class="slides">As needed</td><td>Discuss the grouped questions students submitted on Canvas, including topics from earlier blocks.</td></tr>
+<tr data-minutes="10"><td class="clock">11:50–12:00</td><td>3</td><td class="minutes">10</td><td><strong>Live quiz</strong></td><td class="slides">—</td><td>Run ten Quizbinf questions, about one minute each. Explain responses that show a point of confusion.</td></tr>
+</tbody>
+</table>
+</div>
+<h2>If discussion takes longer</h2>
+<p>Keep one complete dynamic-programming cell and its traceback, one worked substitution score, the comparison of observed and shuffled scores, one guide-tree merge, and the conserved versus mixed logo columns. The full PAM arithmetic and intermediate guide-tree diagrams can serve as reference. Protect the preparation-question and live-quiz slots.</p>
+<h2>Quiz and lab handover</h2>
+<p>Questions 1–3 cover pairwise alignment, 4–7 cover scoring and significance, and 8–10 cover multiple alignment and logos. Each live question runs once for participation. The graded lab starts at 13:00 and uses the current notebook to practise traceback, score comparisons, progressive alignment and entropy. <a href="../session04.html#the-lab">Lab overview</a> · <a href="labs/session04.html">Graded quiz preview</a>.</p>
+</body></html>

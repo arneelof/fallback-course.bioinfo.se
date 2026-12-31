@@ -1,0 +1,422 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.100
+Now the second half.
+
+2
+00:00:02.100 --> 00:00:09.875
+A single sequence is a poor description of a protein family, and a distant relative may be unrecognisable from one query.
+
+3
+00:00:09.875 --> 00:00:25.050
+PSI-BLAST — Position-Specific Iterated BLAST — does the first round as an ordinary protein BLAST, takes the hits that clear an inclusion threshold, aligns them to the query, and builds a position-specific scoring matrix from the result.
+
+4
+00:00:25.050 --> 00:00:29.500
+That matrix is then used to search again, and the cycle repeats.
+
+5
+00:00:29.500 --> 00:00:33.150
+The point is that each position gets its own scores.
+
+6
+00:00:33.150 --> 00:00:40.175
+A position that is invariant across the family becomes highly demanding; one that varies becomes tolerant.
+
+7
+00:00:40.775 --> 00:00:43.975
+The famous failure mode is profile drift.
+
+8
+00:00:43.975 --> 00:00:49.650
+Let one unrelated sequence through the inclusion cutoff and it joins the alignment.
+
+9
+00:00:49.650 --> 00:00:55.025
+The next profile is built partly from it, so it finds more sequences like that one.
+
+10
+00:00:55.025 --> 00:01:01.975
+A few rounds later the profile describes a different family altogether, and still reports excellent E-values.
+
+11
+00:01:01.975 --> 00:01:11.175
+The practical defence is to look at what is being included, round by round, and to be sceptical of a result that only appears after several iterations.
+
+12
+00:01:11.775 --> 00:01:14.625
+Building the matrix, in six steps.
+
+13
+00:01:14.625 --> 00:01:17.275
+Start with the multiple alignment.
+
+14
+00:01:17.275 --> 00:01:19.975
+Count residues in each column.
+
+15
+00:01:19.975 --> 00:01:22.025
+Add pseudocounts.
+
+16
+00:01:22.025 --> 00:01:27.775
+Turn the counts into frequencies, compare them with background frequencies, and take the log-odds.
+
+17
+00:01:27.775 --> 00:01:31.700
+Arrange the result as a position by residue matrix.
+
+18
+00:01:31.700 --> 00:01:34.600
+Five of those steps are arithmetic.
+
+19
+00:01:34.600 --> 00:01:37.250
+The third is the interesting one.
+
+20
+00:01:37.850 --> 00:01:41.225
+Here is the arithmetic without pseudocounts.
+
+21
+00:01:41.225 --> 00:01:44.500
+Five short sequences, five positions.
+
+22
+00:01:44.500 --> 00:01:53.475
+The first column holds four alanines and one arginine, so the frequencies are nought point eight and nought point two, and every other residue is zero.
+
+23
+00:01:54.075 --> 00:01:56.225
+Zero is the problem.
+
+24
+00:01:56.225 --> 00:02:04.900
+A residue never seen in five sequences is not impossible — it is just unobserved, and five sequences is a very small sample.
+
+25
+00:02:04.900 --> 00:02:08.925
+So add one count to every residue type before dividing.
+
+26
+00:02:08.925 --> 00:02:20.475
+The column now holds fourteen counts rather than five, and the frequencies become nought point three six for alanine, nought point one four for arginine, and nought point nought seven for everything else.
+
+27
+00:02:20.475 --> 00:02:29.275
+Uniform pseudocounts are the crudest version; real implementations weight them by the background frequency and by how many sequences there are.
+
+28
+00:02:29.875 --> 00:02:32.275
+Compare the two matrices.
+
+29
+00:02:32.275 --> 00:02:35.525
+With pseudocounts every entry is finite.
+
+30
+00:02:35.525 --> 00:02:45.375
+Without them, anything unobserved scores minus infinity — which means a single unexpected residue vetoes the whole match, however good the rest of it is.
+
+31
+00:02:45.975 --> 00:02:48.850
+The difference shows at the fifth position.
+
+32
+00:02:48.850 --> 00:02:52.850
+The observed counts are three prolines and two glutamines.
+
+33
+00:02:52.850 --> 00:03:01.225
+With pseudocounts they become four and three, a narrower lead, and glutamine is also rarer in the background, which lifts its log-odds further.
+
+34
+00:03:01.225 --> 00:03:05.375
+The two matrices disagree about which residue belongs there.
+
+35
+00:03:05.975 --> 00:03:11.950
+Reading the best residue from each row gives the highest-scoring sequence the profile could see.
+
+36
+00:03:11.950 --> 00:03:22.600
+With pseudocounts that is alanine, glycine, leucine, serine, and then — because of the background correction — glutamine rather than proline, for a total of eleven point one two.
+
+37
+00:03:22.600 --> 00:03:26.275
+The consensus of the alignment is a different sequence.
+
+38
+00:03:26.275 --> 00:03:29.825
+A profile and a consensus are not the same thing.
+
+39
+00:03:30.425 --> 00:03:35.250
+And scoring a real candidate is just adding up one number per position.
+
+40
+00:03:35.250 --> 00:03:40.500
+The database offers a sequence; look up each residue in its own row and sum.
+
+41
+00:03:41.100 --> 00:03:50.175
+This candidate differs from the best sequence at two of the five positions, and still scores ten point one eight against a maximum of eleven point one two.
+
+42
+00:03:50.175 --> 00:03:52.850
+That is what a profile buys you.
+
+43
+00:03:52.850 --> 00:03:59.075
+A position that tolerates variation does not punish it, so a distant relative can still score well.
+
+44
+00:03:59.675 --> 00:04:02.400
+A poorer candidate scores two.
+
+45
+00:04:02.400 --> 00:04:08.800
+Same length, same lookups, a very different answer — which is the discrimination the profile was built for.
+
+46
+00:04:08.800 --> 00:04:14.950
+Both of those candidates happened to be five residues long, so the positions lined up directly.
+
+47
+00:04:14.950 --> 00:04:18.000
+Real sequences are not so obliging.
+
+48
+00:04:18.600 --> 00:04:20.450
+So add gaps.
+
+49
+00:04:20.450 --> 00:04:28.200
+Here is the same calculation on a six-position alignment with four gaps in it — three in column five and one in column three.
+
+50
+00:04:28.200 --> 00:04:34.975
+The gap is simply treated as a twenty-first symbol: counted, given a pseudocount, and scored like any other.
+
+51
+00:04:35.575 --> 00:04:37.925
+Read down the gap column.
+
+52
+00:04:37.925 --> 00:04:44.450
+At position three a gap scores zero, at position five plus one, and everywhere else minus one.
+
+53
+00:04:44.450 --> 00:04:51.350
+Position five is where three of the five sequences have a gap, so the profile has learnt that a gap belongs there.
+
+54
+00:04:51.950 --> 00:05:00.400
+Note that the consensus — the most frequent residue at each position — is not the highest-scoring sequence, for the same reason as before.
+
+55
+00:05:00.400 --> 00:05:03.500
+The background frequencies pull them apart.
+
+56
+00:05:04.100 --> 00:05:10.600
+A six-residue candidate needs no gap: one lookup per position, summing to six point nought six.
+
+57
+00:05:11.200 --> 00:05:14.900
+A five-residue candidate is the interesting case.
+
+58
+00:05:14.900 --> 00:05:19.950
+Keep the residues in order and there are six places the single gap can go.
+
+59
+00:05:19.950 --> 00:05:21.700
+Try them all.
+
+60
+00:05:21.700 --> 00:05:26.275
+Gap first: the leading gap costs a point, and everything shifts right.
+
+61
+00:05:26.875 --> 00:05:32.950
+Gap second: one point better, because the arginine now sits in position one where it scores well.
+
+62
+00:05:32.950 --> 00:05:35.150
+Seven point two three.
+
+63
+00:05:35.750 --> 00:05:38.450
+Gap third: nine point eight one.
+
+64
+00:05:38.450 --> 00:05:45.900
+The gap costs nothing at this position, and alanine, serine, arginine and proline all land where the profile wants them.
+
+65
+00:05:46.500 --> 00:05:49.275
+Gap fourth: six point four nine.
+
+66
+00:05:49.275 --> 00:05:56.450
+Serine has been pushed into position three, where it scores badly, and the gap into position four, where it costs a point.
+
+67
+00:05:57.050 --> 00:05:59.800
+Gap fifth: six point nine one.
+
+68
+00:05:59.800 --> 00:06:09.225
+Here the gap gets its best possible score, plus one — and the alignment is still worse overall, because arginine has been moved off the position that suited it.
+
+69
+00:06:09.225 --> 00:06:11.600
+That is worth noticing.
+
+70
+00:06:11.600 --> 00:06:16.450
+The best place for the gap on its own is not the best place for the alignment.
+
+71
+00:06:17.050 --> 00:06:20.700
+Gap last: two point nine one, the worst of the six.
+
+72
+00:06:20.700 --> 00:06:24.350
+Proline loses its strong match at the final position.
+
+73
+00:06:24.950 --> 00:06:29.350
+So the winner is the gap at position three, with nine point eight one.
+
+74
+00:06:29.350 --> 00:06:34.400
+We could try all six placements because there was one gap in a short sequence.
+
+75
+00:06:34.400 --> 00:06:42.550
+With real sequences and several gaps that is hopeless, and what is missing is a model of how a gap opens, continues and closes.
+
+76
+00:06:42.550 --> 00:06:45.975
+That is what a hidden Markov model supplies.
+
+77
+00:06:46.575 --> 00:06:50.450
+Think of the alignment of a sequence to a profile as a path.
+
+78
+00:06:50.450 --> 00:06:53.875
+The sequence is what you observe — here A, G, K.
+
+79
+00:06:53.875 --> 00:07:01.125
+The path is what you do not: match profile position one, delete position two, insert the G, match position three.
+
+80
+00:07:01.125 --> 00:07:04.725
+Several different paths can produce the same letters.
+
+81
+00:07:04.725 --> 00:07:07.950
+The states are hidden; the letters are all you see.
+
+82
+00:07:08.550 --> 00:07:10.700
+The vocabulary, then.
+
+83
+00:07:10.700 --> 00:07:13.200
+Three kinds of hidden state.
+
+84
+00:07:13.200 --> 00:07:16.275
+Match uses the current profile position.
+
+85
+00:07:16.275 --> 00:07:19.600
+Insert adds a residue between positions.
+
+86
+00:07:19.600 --> 00:07:21.925
+Delete skips a position.
+
+87
+00:07:21.925 --> 00:07:26.550
+Match and insert each emit one residue; delete emits nothing.
+
+88
+00:07:26.550 --> 00:07:34.325
+Transitions are the moves between states — match to match, match to insert, insert to insert, delete to delete, and the rest.
+
+89
+00:07:34.325 --> 00:07:40.525
+Emissions are the probabilities of each residue coming out of a given match or insert state.
+
+90
+00:07:40.525 --> 00:07:43.700
+Those two sets of numbers are the whole model.
+
+91
+00:07:44.300 --> 00:07:56.625
+Laid out as a map: begin and end at the edges, a row of match states running through the profile positions in order, a row of delete states above for skipping, and insert states between consecutive positions.
+
+92
+00:07:56.625 --> 00:08:00.450
+Any route from begin to end is a possible alignment.
+
+93
+00:08:01.050 --> 00:08:08.150
+Insert states emit letters as well, which is why there is one between every pair of positions and one at each end.
+
+94
+00:08:08.750 --> 00:08:16.050
+From a match state there are three ways on: match the next position, skip it through a delete, or insert a residue first.
+
+95
+00:08:16.050 --> 00:08:22.350
+Those three probabilities sum to one, and they are estimated separately at every profile position.
+
+96
+00:08:22.950 --> 00:08:32.700
+From a delete state, the same three choices and the same sum — but different numbers, because the probabilities depend on where you have come from as well as where you are going.
+
+97
+00:08:33.300 --> 00:08:39.175
+And from an insert state, the loop that adds another inserted residue, plus the two exits.
+
+98
+00:08:39.175 --> 00:08:41.625
+Again the three sum to one.
+
+99
+00:08:41.625 --> 00:08:44.075
+That accounts for all the movement.
+
+100
+00:08:44.075 --> 00:08:46.575
+What remains is the letters.
+
+101
+00:08:47.175 --> 00:08:55.625
+A match state emits one residue, drawn from a distribution over the twenty amino acids — or four bases for nucleic acids.
+
+102
+00:08:55.625 --> 00:09:04.775
+Those probabilities sum to one, and they are the position-specific idea from the scoring matrix, written as a distribution instead of a set of scores.
+
+103
+00:09:05.375 --> 00:09:12.725
+Insert states have their own distributions, and emit a residue on every visit, including each turn around the loop.
+
+104
+00:09:12.725 --> 00:09:15.200
+Delete states emit nothing.
+
+105
+00:09:15.200 --> 00:09:21.375
+Transitions and emissions: that is everything the model needs, and both are learnt from an alignment.
+

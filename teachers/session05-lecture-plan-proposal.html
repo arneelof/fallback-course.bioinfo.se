@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Session 5 — Advanced Database Search &amp; Profile Methods — Lecture timetable</title>
+<style>
+    body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+      max-width: 1080px; margin: 2.5em auto; padding: 0 1.25em; color: #1b1f2a; line-height: 1.55; }
+    h1 { font-size: 1.8em; line-height: 1.25; margin-bottom: 0.25em; }
+    h2 { font-size: 1.3em; margin-top: 1.8em; }
+    h3 { font-size: 1.1em; margin-top: 1.5em; }
+    .subtitle { color: #666; margin-top: 0; }
+    a { color: #2e86ab; text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 0.8em 0 1.25em; }
+    table.timetable { min-width: 760px; }
+    caption { text-align: left; font-weight: 600; margin-bottom: 0.5em; }
+    th, td { padding: 0.65em 0.8em; border-bottom: 1px solid #e0e3e8; text-align: left; vertical-align: top; }
+    thead th { background: #f3f4f6; }
+    .clock, .minutes, .slides { white-space: nowrap; }
+    .break { background: #f8f9fb; color: #555; }
+    li { margin: 0.35em 0; }
+    @media print { body { max-width: none; margin: 0; font-size: 10pt; }
+      .table-wrap { overflow: visible; } table.timetable { min-width: 0; }
+      h2, h3 { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
+</head><body>
+<nav aria-label="Teacher resources"><a href="index.html#session05">Session 5 teacher resources</a> · <a href="../session05.html">Student reading</a></nav>
+<h1>Session 5 · Advanced Database Search &amp; Profile Methods</h1>
+<p class="subtitle">Lecture timetable · KB8029 · Wednesday 3 March 2027 · Air&amp;Fire (Gamma 2)</p>
+<p>Three 50-minute teaching blocks cover database searches, position-specific scores and profile HMMs. Two 15-minute breaks separate the blocks. All times are Stockholm time.</p>
+<h2 id="preparation">Estimated student preparation time</h2>
+<table>
+<thead><tr><th scope="col">Activity</th><th scope="col">Estimated time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Read the main text, explore the figures and widgets, and prepare questions for Canvas</th><td>65–80 min</td></tr>
+<tr><th scope="row">Run the <a href="../notebooks/session05-blast-and-profiles-in-code.html">course notebook</a> and try the parameter changes</th><td>65–85 min</td></tr>
+<tr><th scope="row">Total preparation</th><td><strong>2 h 10 min–2 h 45 min</strong></td></tr>
+<tr><th scope="row">Optional readings and the Viterbi walkthrough</th><td>25–35 min extra</td></tr>
+</tbody></table>
+<p>The chapter links open individual sections of one notebook. Count those examples once, whether students run them while reading or afterwards. The scheduled lab takes a further three hours.</p>
+<h2>Before the lecture</h2>
+<ul>
+<li>The Canvas quiz closes on Tuesday 2 March at 18:00. Group the submissions by topic. Award one point per question, up to two. Students who submit one question may leave the second box blank.</li>
+<li>Open the <a href="slides/lecture_advanced_search_Feb2027_SU.pptx">animated PowerPoint</a> in Slide Show. The <a href="slides/lecture_advanced_search_Feb2027_SU.pdf">PDF</a> contains the same 125 slides.</li>
+<li>Check the 2027 review in <a href="https://quiz.bioinfo.se">Quizbinf</a> and project its join code when the class starts. <a href="live-quiz/session05.md" download>Ten questions</a> · <a href="session05-live-quiz-answer-key.html">Instructor answer key</a>.</li>
+</ul>
+<h2>Suggested timetable</h2>
+<div class="table-wrap">
+<table class="timetable">
+<caption>180 minutes including 30 minutes of breaks</caption>
+<thead><tr><th scope="col">Time</th><th scope="col">Block</th><th scope="col">Minutes</th><th scope="col">Focus</th><th scope="col">Slides</th><th scope="col">Teaching notes</th></tr></thead>
+<tbody>
+<tr data-minutes="5"><td class="clock">09:00–09:05</td><td>1</td><td class="minutes">5</td><td><strong>Questions from the reading</strong></td><td class="slides">1–2</td><td>Start with a question that several students raised. Return to questions on profiles when the relevant examples appear.</td></tr>
+<tr data-minutes="12"><td class="clock">09:05–09:17</td><td>1</td><td class="minutes">12</td><td><strong>Finding a word hit</strong></td><td class="slides">3–10</td><td>Ask why repeating a full pairwise alignment for every database entry is expensive. Score one three-letter word and compare the sum with the threshold.</td></tr>
+<tr data-minutes="14"><td class="clock">09:17–09:31</td><td>1</td><td class="minutes">14</td><td><strong>Which hits should we extend?</strong></td><td class="slides">11–23</td><td>Compare the offsets of two word hits. Trace the running score until X-drop stops the extension, then return to the highest-scoring endpoint.</td></tr>
+<tr data-minutes="14"><td class="clock">09:31–09:45</td><td>1</td><td class="minutes">14</td><td><strong>How surprising is the best score?</strong></td><td class="slides">24–32</td><td>Ask what changes when the database grows. Connect the maximum of many local scores to the Gumbel curve, then distinguish a raw score, a bit score and an expected count.</td></tr>
+<tr data-minutes="5"><td class="clock">09:45–09:50</td><td>1</td><td class="minutes">5</td><td><strong>How MMseqs2 saves time</strong></td><td class="slides">33</td><td>Ask which sequence collection it makes sense to index when many queries search the same database. Discuss fewer random hits and parallel scoring.</td></tr>
+<tr class="break" data-minutes="15"><td class="clock">09:50–10:05</td><td>Break</td><td class="minutes">15</td><td><strong>Break</strong></td><td class="slides">—</td><td></td></tr>
+<tr data-minutes="7"><td class="clock">10:05–10:12</td><td>2</td><td class="minutes">7</td><td><strong>PSI-BLAST and profile drift</strong></td><td class="slides">34–35</td><td>Follow the musician through the archive. Ask how one unrelated tune could change the next round.</td></tr>
+<tr data-minutes="15"><td class="clock">10:12–10:27</td><td>2</td><td class="minutes">15</td><td><strong>Building a PSSM</strong></td><td class="slides">36–45</td><td>Take one column from counts to frequencies to a log-odds score. Compare the best-scoring sequence before and after adding pseudocounts.</td></tr>
+<tr data-minutes="13"><td class="clock">10:27–10:40</td><td>2</td><td class="minutes">13</td><td><strong>Where does the gap belong?</strong></td><td class="slides">46–55</td><td>Score one placement together, then compare the others. Ask how the family could tell us where insertions tend to occur.</td></tr>
+<tr data-minutes="7"><td class="clock">10:40–10:47</td><td>2</td><td class="minutes">7</td><td><strong>Inside the black box</strong></td><td class="slides">56–64</td><td>Ask which moves could produce the observed letters. Separate outgoing transition probabilities from the distribution of letters at one state.</td></tr>
+<tr data-minutes="8"><td class="clock">10:47–10:55</td><td>2</td><td class="minutes">8</td><td><strong>Training paths</strong></td><td class="slides">65–83</td><td>Choose the match columns, then follow a training sequence through the profile. Leave its path on screen for the break.</td></tr>
+<tr class="break" data-minutes="15"><td class="clock">10:55–11:10</td><td>Break</td><td class="minutes">15</td><td><strong>Break</strong></td><td class="slides">—</td><td></td></tr>
+<tr data-minutes="10"><td class="clock">11:10–11:20</td><td>3</td><td class="minutes">10</td><td><strong>Learning the probabilities</strong></td><td class="slides">84–105</td><td>Count the exits from one state and the letters it emits. Calculate one probability of each kind and show what a pseudocount changes.</td></tr>
+<tr data-minutes="5"><td class="clock">11:20–11:25</td><td>3</td><td class="minutes">5</td><td><strong>Scoring one path</strong></td><td class="slides">106–109</td><td>Use the trained model to score a given alignment. Ask which factors disappear when the path visits a Delete state.</td></tr>
+<tr data-minutes="10"><td class="clock">11:25–11:35</td><td>3</td><td class="minutes">10</td><td><strong>Finding the best path</strong></td><td class="slides">110–123</td><td>Compare the paths entering one Viterbi cell. Keep the largest probability and follow its predecessor during traceback.</td></tr>
+<tr data-minutes="5"><td class="clock">11:35–11:40</td><td>3</td><td class="minutes">5</td><td><strong>Beyond profiles</strong></td><td class="slides">124–125</td><td>Compare what BLAST, a PSSM and a profile HMM remember. Ask how a third site can change the interaction between two other sites.</td></tr>
+<tr data-minutes="10"><td class="clock">11:40–11:50</td><td>3</td><td class="minutes">10</td><td><strong>Student questions and lab handover</strong></td><td class="slides">As needed</td><td>Return to the remaining Canvas questions. Introduce the hand calculations and code checks in the lab notebook.</td></tr>
+<tr data-minutes="10"><td class="clock">11:50–12:00</td><td>3</td><td class="minutes">10</td><td><strong>Live quiz</strong></td><td class="slides">—</td><td>Run the ten Quizbinf questions once each. Use the answer key to explain the choices that divide the class.</td></tr>
+</tbody></table>
+</div>
+<h2>If discussion takes longer</h2>
+<p>Keep one word score, the X-drop stopping point, one PSSM column and one complete HMM path. The intermediate gap placements and repeated matrix updates can go faster. Leave time for the traceback and the live quiz.</p>
+<h2>From the lecture to the lab</h2>
+<p>The live quiz covers database searching in questions 1–3, PSI-BLAST and PSSMs in 4–6, profile HMMs in 7–9 and interactions between sites in 10. Participation counts towards attendance. The separate graded lab runs from 13:00 to 16:00. Students submit the lab quiz and feedback survey by Thursday 4 March at 23:59. <a href="../session05.html#the-lab">Lab overview</a> · <a href="labs/session05.html">Graded quiz preview</a>.</p>
+</body></html>

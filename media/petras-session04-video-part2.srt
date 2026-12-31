@@ -1,0 +1,512 @@
+1
+00:00:00,000 --> 00:00:03,275
+There is a second route through the same matrix.
+
+2
+00:00:03,275 --> 00:00:15,650
+Where two arrows arrive with the same score, the traceback can go either way, and the two paths here give different alignments of the same region — one pairing V with V, the other pairing N with N and moving the gaps.
+
+3
+00:00:15,650 --> 00:00:17,475
+Both score eight.
+
+4
+00:00:17,475 --> 00:00:26,550
+Under this scoring they are equally good, and nothing in the algorithm can choose between them; only evidence from outside, structural or functional, can.
+
+5
+00:00:27,150 --> 00:00:34,950
+Now the same two sequences with Smith-Waterman, which looks for the best matching stretch rather than aligning the sequences end to end.
+
+6
+00:00:34,950 --> 00:00:36,775
+Two changes.
+
+7
+00:00:36,775 --> 00:00:43,475
+The borders are all zero, so residues at the start of either sequence can simply be left out at no cost.
+
+8
+00:00:43,475 --> 00:00:48,075
+And every cell has a fourth option besides the three moves: zero.
+
+9
+00:00:48,075 --> 00:00:55,975
+If the best of the three is negative, the cell takes zero instead, which is what stops a poor region from dragging a good one down.
+
+10
+00:00:56,575 --> 00:00:59,050
+Filling it works the same way.
+
+11
+00:00:59,050 --> 00:01:01,525
+The two alanines give two.
+
+12
+00:01:01,525 --> 00:01:04,600
+Extending that match with a gap gives one.
+
+13
+00:01:04,600 --> 00:01:10,475
+Look at the cell pairing G with V, though: every route into it is negative, so it takes zero.
+
+14
+00:01:10,475 --> 00:01:14,175
+Those zeros are where an alignment begins and ends.
+
+15
+00:01:14,775 --> 00:01:18,925
+With the matrix full, traceback no longer starts in the corner.
+
+16
+00:01:18,925 --> 00:01:24,400
+It starts at the highest score anywhere in the matrix — nine here, where the two prolines pair.
+
+17
+00:01:24,400 --> 00:01:28,400
+Note that the bottom right corner holds eight, the global score.
+
+18
+00:01:28,400 --> 00:01:35,000
+Local alignment is free to leave the final methionine out, and does, because leaving it out scores better.
+
+19
+00:01:35,600 --> 00:01:45,325
+Follow the arrows back from nine, exactly as before — a diagonal for the proline pair, then a vertical putting G opposite a gap — and stop at the first zero.
+
+20
+00:01:45,325 --> 00:01:47,675
+That is the other difference.
+
+21
+00:01:47,675 --> 00:01:56,775
+Global traceback runs to the origin; local traceback stops when the score reaches zero, and the stretch between the two ends is the local alignment.
+
+22
+00:01:57,375 --> 00:02:00,275
+So what did that score actually need?
+
+23
+00:02:00,275 --> 00:02:01,875
+Two things.
+
+24
+00:02:01,875 --> 00:02:09,750
+A score for every pair of amino acids, which for the twenty standard residues is a twenty by twenty substitution matrix.
+
+25
+00:02:09,750 --> 00:02:12,250
+And a gap penalty function.
+
+26
+00:02:12,250 --> 00:02:19,700
+The simplest gap penalty is linear: a fixed charge for every gap position, which is what the worked example used.
+
+27
+00:02:19,700 --> 00:02:29,400
+An affine penalty charges more to open a gap than to extend one, which is closer to biology, since one event usually removes several residues at once.
+
+28
+00:02:29,400 --> 00:02:34,825
+A position-dependent penalty can protect a region you have reason to keep intact.
+
+29
+00:02:34,825 --> 00:02:39,325
+The rest of this hour is about where the substitution matrix comes from.
+
+30
+00:02:39,925 --> 00:02:43,900
+Two families of matrices, built from different evidence.
+
+31
+00:02:43,900 --> 00:02:55,500
+PAM starts from closely related proteins, counts the replacements that evolution has accepted, and builds a model of change that can then be extrapolated to any evolutionary distance.
+
+32
+00:02:55,500 --> 00:02:58,200
+BLOSUM skips the model.
+
+33
+00:02:58,200 --> 00:03:04,125
+It counts residue pairs directly in conserved, ungapped blocks of related proteins.
+
+34
+00:03:04,125 --> 00:03:14,275
+Both end up as log-odds scores, and that is the idea to hold on to: a score says how much more often a pair turns up in related sequences than it would by chance.
+
+35
+00:03:14,875 --> 00:03:16,500
+PAM first.
+
+36
+00:03:16,500 --> 00:03:26,575
+The raw material is a set of related proteins aligned so that corresponding residues share a column — here the same enzyme from four mammals, aligned end to end.
+
+37
+00:03:26,575 --> 00:03:29,100
+The alignment has to be right.
+
+38
+00:03:29,100 --> 00:03:34,800
+A badly matched column would be counted as an evolutionary replacement that never happened.
+
+39
+00:03:35,400 --> 00:03:41,250
+A difference between two present-day sequences is not the same as a replacement event.
+
+40
+00:03:41,250 --> 00:03:48,600
+One ancient change inherited by several descendants shows up in many pairwise comparisons but happened once.
+
+41
+00:03:48,600 --> 00:03:58,500
+So PAM puts the sequences at the tips of a tree, infers the ancestral sequence at each internal node, and counts replacements along individual branches.
+
+42
+00:03:58,500 --> 00:04:00,450
+Six of them here.
+
+43
+00:04:00,450 --> 00:04:06,275
+"Accepted", by the way, means retained in the lineage — not beneficial, just not removed.
+
+44
+00:04:06,875 --> 00:04:16,850
+A large replacement count has two possible explanations: the amino acid changes readily, or it is simply common and therefore has more chances to change.
+
+45
+00:04:16,850 --> 00:04:21,325
+To separate them we need to know how common each amino acid is.
+
+46
+00:04:21,325 --> 00:04:28,225
+That is its background frequency: count the occurrences of one type, divide by the total number of residues.
+
+47
+00:04:28,225 --> 00:04:33,250
+If all twenty were equally common each would be five per cent, and they are not.
+
+48
+00:04:33,850 --> 00:04:45,625
+Dividing the replacement count for an amino acid by the number of times it appears gives its relative mutability — how readily it changes, allowing for how often it had the opportunity.
+
+49
+00:04:45,625 --> 00:04:49,625
+By convention the scale is fixed with alanine at a hundred.
+
+50
+00:04:50,225 --> 00:04:56,725
+Now combine the two: how readily an amino acid changes, and which replacement it makes when it does.
+
+51
+00:04:56,725 --> 00:05:04,450
+PAM1 is defined as one accepted replacement per hundred residues on average — a very short evolutionary interval.
+
+52
+00:05:04,450 --> 00:05:10,575
+The off-diagonal entries of the matrix give the probability of each particular replacement.
+
+53
+00:05:11,175 --> 00:05:14,050
+The diagonal is what is left over.
+
+54
+00:05:14,050 --> 00:05:21,050
+For any starting amino acid there are twenty outcomes: stay the same, or become one of the nineteen others.
+
+55
+00:05:21,050 --> 00:05:28,850
+The probabilities must sum to one, so once the replacements are allocated, the remainder is the probability of staying put.
+
+56
+00:05:29,450 --> 00:05:35,975
+The expressions still carry a free scaling factor, lambda, and it is fixed by the definition of PAM1.
+
+57
+00:05:35,975 --> 00:05:45,975
+Average the chance of replacement over all twenty amino acids, weighting each by how common it is, and choose lambda so that the average comes to one per cent.
+
+58
+00:05:46,575 --> 00:05:49,225
+Here is a corner of the result.
+
+59
+00:05:49,225 --> 00:05:55,800
+Over one PAM, every diagonal entry is around ninety-nine per cent: almost nothing changes.
+
+60
+00:05:55,800 --> 00:06:02,575
+Cysteine is the most conservative at ninety-nine point seven, asparagine the least at ninety-eight point two.
+
+61
+00:06:02,575 --> 00:06:09,625
+The off-diagonal entries are small, but they are not noise — they are the replacement pattern the whole scheme is built on.
+
+62
+00:06:10,225 --> 00:06:12,875
+The two extremes bracket the model.
+
+63
+00:06:12,875 --> 00:06:19,525
+PAM zero is the identity matrix: no evolutionary change, every residue still itself.
+
+64
+00:06:19,525 --> 00:06:22,225
+PAM infinity is the opposite.
+
+65
+00:06:22,225 --> 00:06:30,400
+After unlimited change nothing remembers where it started, and every column holds the background frequency of that amino acid.
+
+66
+00:06:30,400 --> 00:06:33,500
+Real matrices live somewhere between.
+
+67
+00:06:34,100 --> 00:06:38,450
+To get from one PAM to two, multiply the matrix by itself.
+
+68
+00:06:38,450 --> 00:06:42,575
+The reason is worth seeing with three states rather than twenty.
+
+69
+00:06:42,575 --> 00:06:53,625
+To go from green to green in two steps you can pass through red, green or blue; multiply the probability of each first step by the probability of the matching second step, and add them up.
+
+70
+00:06:53,625 --> 00:06:57,400
+That is exactly what matrix multiplication does.
+
+71
+00:06:58,000 --> 00:07:00,750
+The same applies at any distance.
+
+72
+00:07:00,750 --> 00:07:09,750
+PAM-n is the one-PAM matrix raised to the power n, and each multiplication accounts for every possible amino acid at the intermediate checkpoint.
+
+73
+00:07:09,750 --> 00:07:23,375
+PAM250 is the one most people have used: two hundred and fifty replacements per hundred residues sounds absurd, but with many positions changing more than once it corresponds to roughly twenty per cent identity remaining.
+
+74
+00:07:23,975 --> 00:07:27,475
+The last step turns probabilities into scores.
+
+75
+00:07:27,475 --> 00:07:31,250
+Suppose an alignment puts arginine opposite alanine.
+
+76
+00:07:31,250 --> 00:07:40,275
+Ask how likely that pairing is if the sequences are related at this distance, and how likely it is if the two residues were simply drawn independently.
+
+77
+00:07:40,275 --> 00:07:43,525
+The ratio of those two numbers is the odds.
+
+78
+00:07:43,525 --> 00:07:49,100
+Take the logarithm, scale it, and you have the score that goes in the substitution matrix.
+
+79
+00:07:49,100 --> 00:07:57,475
+A positive score means the pair turns up more often in related sequences than chance would give; a negative score means less often.
+
+80
+00:07:58,075 --> 00:08:05,075
+BLOSUM takes a different route, and it was published in nineteen ninety-two by Steven and Jorja Henikoff.
+
+81
+00:08:05,075 --> 00:08:14,000
+The starting material is not a tree but a set of ungapped blocks: short local regions where related proteins align without any gap at all.
+
+82
+00:08:14,000 --> 00:08:17,650
+These ten short segments will carry the whole example.
+
+83
+00:08:17,650 --> 00:08:23,700
+Read down columns five to nine — every row has a residue at every one of those positions.
+
+84
+00:08:23,700 --> 00:08:25,500
+That is a block.
+
+85
+00:08:26,100 --> 00:08:28,550
+The first step is clustering.
+
+86
+00:08:28,550 --> 00:08:36,525
+Within the block, rows that are at least some percentage identical are grouped together, and that percentage is the number in the matrix name.
+
+87
+00:08:36,525 --> 00:08:43,050
+For BLOSUM80 a pair of these five-position rows needs at least four matches out of five.
+
+88
+00:08:43,050 --> 00:08:48,350
+Rows one to eight end up in one cluster; rows nine and ten each sit alone.
+
+89
+00:08:48,350 --> 00:08:55,800
+The point of clustering is to stop a family that happens to have been sequenced forty times from counting forty times over.
+
+90
+00:08:56,400 --> 00:09:00,425
+Each cluster is then collapsed into a single weighted row.
+
+91
+00:09:00,425 --> 00:09:05,250
+The eight blue rows become one, with each sequence contributing an eighth.
+
+92
+00:09:05,250 --> 00:09:11,450
+Where all eight agree, as at the first three positions, the weighted row simply holds that residue.
+
+93
+00:09:11,450 --> 00:09:17,800
+Where they differ, it holds fractions — six eighths glutamate, one eighth histidine, one eighth glutamine.
+
+94
+00:09:17,800 --> 00:09:21,675
+Ten sequences have become three rows that count equally.
+
+95
+00:09:22,275 --> 00:09:24,250
+Now count pairs.
+
+96
+00:09:24,250 --> 00:09:31,325
+At each position, pair every cluster with every other cluster once, and add the weights into a table of residue pairs.
+
+97
+00:09:31,325 --> 00:09:36,125
+A pair has no direction, so only one triangle of the table is used.
+
+98
+00:09:36,125 --> 00:09:40,625
+Three clusters at five positions give fifteen pair-weights in total.
+
+99
+00:09:41,225 --> 00:09:44,925
+The same table also gives the background frequencies.
+
+100
+00:09:44,925 --> 00:09:50,650
+Each pair contributes two residues, so the denominator is thirty rather than fifteen.
+
+101
+00:09:50,650 --> 00:09:59,450
+Cysteine appears in three cysteine-cysteine pairs, contributing six, so its background frequency is six in thirty, or twenty per cent.
+
+102
+00:09:59,450 --> 00:10:05,175
+Glutamate, spread across several pairs, works out at about eleven point seven per cent.
+
+103
+00:10:05,775 --> 00:10:08,650
+And then the same log-odds step as PAM.
+
+104
+00:10:08,650 --> 00:10:13,600
+Divide each pair's weighted count by fifteen to get its observed frequency.
+
+105
+00:10:13,600 --> 00:10:24,500
+Compare that with the frequency expected by chance, which is the product of the two background frequencies — doubled when the two residues differ, because either order gives the same pair.
+
+106
+00:10:24,500 --> 00:10:28,600
+Take the base-two logarithm, multiply by two and round.
+
+107
+00:10:28,600 --> 00:10:35,125
+That is what a half-bit score means, and it is the unit every BLOSUM matrix is written in.
+
+108
+00:10:35,725 --> 00:10:38,825
+Cysteine against cysteine, worked through.
+
+109
+00:10:38,825 --> 00:10:41,875
+Observed frequency three in fifteen.
+
+110
+00:10:41,875 --> 00:10:45,950
+Expected, six in thirty squared, which is four per cent.
+
+111
+00:10:45,950 --> 00:10:53,475
+Observed over expected is five, the logarithm of five is two point three two bits, doubled and rounded gives five.
+
+112
+00:10:54,075 --> 00:11:00,250
+Glutamate against glutamate the same way gives one point eight eight bits, and a score of four.
+
+113
+00:11:00,250 --> 00:11:03,550
+These are the numbers this toy block produces.
+
+114
+00:11:03,550 --> 00:11:09,250
+The published matrices are built the same way from real data, and the next slide has them.
+
+115
+00:11:09,850 --> 00:11:12,075
+Here are the real ones.
+
+116
+00:11:12,075 --> 00:11:16,450
+BLOSUM80 clusters at eighty per cent identity.
+
+117
+00:11:16,450 --> 00:11:22,325
+Cysteine against cysteine scores plus nine, glutamate against glutamate plus six.
+
+118
+00:11:22,325 --> 00:11:30,575
+BLOSUM62 clusters at sixty-two per cent, so more segments fall into the same cluster and the weighting changes.
+
+119
+00:11:30,575 --> 00:11:35,125
+Cysteine stays at plus nine; glutamate drops to plus five.
+
+120
+00:11:35,125 --> 00:11:42,725
+Both come from the same two thousand one hundred and six ungapped blocks, drawn from five hundred and fifty-nine protein groups.
+
+121
+00:11:42,725 --> 00:11:45,700
+Only the clustering threshold differs.
+
+122
+00:11:46,300 --> 00:11:48,475
+Side by side, then.
+
+123
+00:11:48,475 --> 00:11:57,900
+PAM starts from closely related proteins and a tree, estimates one short-interval transition matrix, and raises it to a power to reach any distance.
+
+124
+00:11:57,900 --> 00:12:04,500
+BLOSUM starts from families, and counts weighted residue pairs in conserved blocks directly.
+
+125
+00:12:04,500 --> 00:12:08,900
+The numbers run opposite ways, and this is the thing to remember.
+
+126
+00:12:08,900 --> 00:12:13,075
+A higher PAM number means a greater evolutionary distance.
+
+127
+00:12:13,075 --> 00:12:19,750
+A lower BLOSUM number means a lower clustering threshold, and therefore more distant sequences.
+
+128
+00:12:19,750 --> 00:12:28,625
+PAM250 and BLOSUM45 are both for remote homologues; PAM10 and BLOSUM80 are both for close ones.
+

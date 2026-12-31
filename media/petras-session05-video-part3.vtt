@@ -1,0 +1,598 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:06.025
+So here is an alignment of five proteins in eleven columns, and we will build a model from it.
+
+2
+00:00:06.025 --> 00:00:09.875
+Some columns have a residue in nearly every sequence.
+
+3
+00:00:09.875 --> 00:00:13.050
+Others have one residue and four blanks.
+
+4
+00:00:13.050 --> 00:00:16.275
+Which is which decides the shape of the model.
+
+5
+00:00:16.875 --> 00:00:22.650
+Columns six, seven and eight hold three residues from a single protein and nothing else.
+
+6
+00:00:22.650 --> 00:00:28.775
+That is an insertion, and the whole stretch is handled by one insert state visited three times.
+
+7
+00:00:29.375 --> 00:00:32.400
+The isolated gaps are a different thing.
+
+8
+00:00:32.400 --> 00:00:39.775
+Most sequences have a residue in those columns, so a sequence without one is skipping a position the family normally has.
+
+9
+00:00:39.775 --> 00:00:41.875
+That is a deletion.
+
+10
+00:00:42.475 --> 00:00:46.975
+Which means a blank cell means two different things depending on the column.
+
+11
+00:00:46.975 --> 00:00:50.775
+In a match column it is a deletion — something is missing.
+
+12
+00:00:50.775 --> 00:00:58.550
+In an insertion column it means only that this sequence took the ordinary route and never entered the insert state at all.
+
+13
+00:00:58.550 --> 00:01:00.550
+Nothing is missing.
+
+14
+00:01:01.150 --> 00:01:07.550
+To keep the two apart, the insertion region is marked with dots and the real deletions with dashes.
+
+15
+00:01:08.150 --> 00:01:15.425
+The rule for this example is simple: a column becomes a match state if more than half the sequences have a residue there.
+
+16
+00:01:15.425 --> 00:01:18.025
+Every path starts at begin.
+
+17
+00:01:18.025 --> 00:01:23.400
+Column one has four methionines out of five, so it becomes the first match state.
+
+18
+00:01:24.000 --> 00:01:30.325
+Column two has a residue in all five — four alanines and a glycine — so it becomes the second.
+
+19
+00:01:30.325 --> 00:01:36.700
+A match state does not demand one residue; its emission probabilities can spread over several.
+
+20
+00:01:37.300 --> 00:01:43.825
+Columns three and four pass, and so does column five, with two threonines, two arginines and one gap.
+
+21
+00:01:44.425 --> 00:01:49.250
+Columns six to eight have one residue each out of five, so they are skipped.
+
+22
+00:01:49.250 --> 00:01:52.325
+Column nine becomes match state six.
+
+23
+00:01:52.325 --> 00:01:59.775
+From this point the alignment column numbers and the profile position numbers no longer agree, which is worth keeping track of.
+
+24
+00:02:00.375 --> 00:02:04.400
+Columns ten and eleven give match states seven and eight.
+
+25
+00:02:04.400 --> 00:02:10.225
+Eleven alignment columns have become eight profile positions, and every path ends at end.
+
+26
+00:02:10.825 --> 00:02:18.400
+Now a delete state above each match state, so that at every position a path can either emit a residue or skip silently.
+
+27
+00:02:19.000 --> 00:02:25.900
+And an insert state between every pair of positions, plus one at each end — nine of them for eight positions.
+
+28
+00:02:25.900 --> 00:02:30.900
+The three rare columns after position five all share the fifth insert state.
+
+29
+00:02:31.500 --> 00:02:34.325
+Joined up with arrows, that is the model.
+
+30
+00:02:34.325 --> 00:02:44.350
+Each training sequence can now be read as a route through it: a residue in a match column uses match, a dash uses delete, an extra residue visits insert.
+
+31
+00:02:44.950 --> 00:02:47.700
+Five sequences, five routes.
+
+32
+00:02:47.700 --> 00:02:49.950
+Take them one at a time.
+
+33
+00:02:50.550 --> 00:02:59.900
+The first runs along the match row to position six, takes the delete state at position seven where its dash is, and returns to match for the final residue.
+
+34
+00:02:59.900 --> 00:03:06.875
+Watch the notation: that last residue is an aspartate, written D, and the delete state is also written D.
+
+35
+00:03:06.875 --> 00:03:11.125
+One is a letter you observe, the other is a state that emits nothing.
+
+36
+00:03:11.725 --> 00:03:16.800
+The second goes further along the match row and then deletes the last position.
+
+37
+00:03:16.800 --> 00:03:20.575
+A path can finish on a deletion and still reach the end.
+
+38
+00:03:21.175 --> 00:03:29.225
+The third starts with a dash, so it goes from begin straight into the first delete state and only then enters match at position two.
+
+39
+00:03:29.225 --> 00:03:33.225
+A leading deletion changes the route without adding a letter.
+
+40
+00:03:33.825 --> 00:03:36.775
+The fourth is the one with the insertion.
+
+41
+00:03:36.775 --> 00:03:46.850
+Four matches, then a skip at position five, then into the fifth insert state for the first extra residue, twice around the loop for the other two, and back to the match row.
+
+42
+00:03:46.850 --> 00:03:51.200
+Three inserted residues means one entry and two self-loops.
+
+43
+00:03:51.800 --> 00:03:58.050
+And the fifth uses every match state and nothing else — the dots tell us there is no insertion here.
+
+44
+00:03:58.050 --> 00:04:00.675
+Five paths through one model.
+
+45
+00:04:00.675 --> 00:04:03.400
+Now count which arrows they used.
+
+46
+00:04:04.000 --> 00:04:06.125
+Training is counting.
+
+47
+00:04:06.125 --> 00:04:08.825
+Start with the arrows out of begin.
+
+48
+00:04:08.825 --> 00:04:17.150
+Four of the five sequences go straight to the first match state, and all five start at begin, so that transition gets nought point eight.
+
+49
+00:04:17.750 --> 00:04:22.925
+One sequence begins with a deletion, so begin to delete gets nought point two.
+
+50
+00:04:23.525 --> 00:04:28.725
+And no sequence inserts before the first position, so that arrow gets zero.
+
+51
+00:04:28.725 --> 00:04:31.550
+The three add to one, as they must.
+
+52
+00:04:31.550 --> 00:04:38.375
+After begin, the denominator changes: it is the number of paths that actually visited the state you are leaving.
+
+53
+00:04:38.975 --> 00:04:48.025
+From the first match state to the second: only four paths ever reached the first match state, and all four go on to the second, so the estimate is one.
+
+54
+00:04:48.025 --> 00:04:54.700
+The third sequence does not count here, because its path started with a deletion and never visited that state.
+
+55
+00:04:55.300 --> 00:04:59.350
+Which forces the other two arrows out of that state to zero.
+
+56
+00:04:59.350 --> 00:05:03.300
+And that is the problem with counting from five sequences.
+
+57
+00:05:03.300 --> 00:05:11.600
+A transition that no training sequence happened to use gets probability zero, which means it is forbidden — not rare, impossible.
+
+58
+00:05:11.600 --> 00:05:18.250
+Real implementations add pseudocounts here too, for exactly the reason they do in a scoring matrix.
+
+59
+00:05:18.850 --> 00:05:26.825
+From the first delete state, only one path ever visits it, and that path goes to the second match state, so that arrow gets one.
+
+60
+00:05:27.425 --> 00:05:30.250
+And its two alternatives get zero.
+
+61
+00:05:30.250 --> 00:05:37.475
+The outgoing probabilities sum to one at every state, and the same counting is repeated all the way along the profile.
+
+62
+00:05:38.075 --> 00:05:46.350
+From the fifth match state to the sixth: four paths reach it, and all four go straight on without inserting anything, so that arrow gets one.
+
+63
+00:05:46.350 --> 00:05:51.975
+The inserted residues in the fourth sequence are real, but they arrived by a different route.
+
+64
+00:05:52.575 --> 00:05:57.425
+By a different route, because the fourth sequence has a dash at position five.
+
+65
+00:05:57.425 --> 00:06:03.650
+It never visited that match state at all, so it cannot contribute to a count of transitions leaving it.
+
+66
+00:06:03.650 --> 00:06:05.900
+That arrow gets zero.
+
+67
+00:06:05.900 --> 00:06:12.275
+This is the point of the whole exercise: a transition is counted against the state it actually left.
+
+68
+00:06:12.875 --> 00:06:16.325
+Its insertion was entered from the delete state.
+
+69
+00:06:16.325 --> 00:06:23.325
+One path visits that delete state and one path goes on into the insert state, so that transition gets one.
+
+70
+00:06:23.925 --> 00:06:32.425
+For the insert state itself, the denominator counts departures rather than sequences, and one sequence can depart several times.
+
+71
+00:06:32.425 --> 00:06:39.400
+Three residues inserted means one entry, two self-loops and one exit: three departures from that state.
+
+72
+00:06:40.000 --> 00:06:44.650
+Two of the three are loops, so the self-loop probability is two-thirds.
+
+73
+00:06:44.650 --> 00:06:50.525
+Note that entering the state already emits the first residue, and each loop emits one more.
+
+74
+00:06:51.125 --> 00:06:55.450
+The exit to the next match state is the remaining one in three.
+
+75
+00:06:56.050 --> 00:07:00.725
+And the arrow from insert to delete is never used, so it gets zero.
+
+76
+00:07:00.725 --> 00:07:05.425
+Two-thirds, one-third and zero: all the departures accounted for.
+
+77
+00:07:05.425 --> 00:07:07.900
+That is the movement learnt.
+
+78
+00:07:07.900 --> 00:07:09.775
+Now the letters.
+
+79
+00:07:10.375 --> 00:07:17.525
+Emissions are counted the same way: look at the alignment column a match state came from and count the residues in it.
+
+80
+00:07:17.525 --> 00:07:25.250
+The sixth match state comes from column nine, which holds one lysine among five residues, so lysine gets one-fifth.
+
+81
+00:07:25.850 --> 00:07:29.350
+Two arginines in the same column give two-fifths.
+
+82
+00:07:29.950 --> 00:07:33.450
+And two histidines give the remaining two-fifths.
+
+83
+00:07:33.450 --> 00:07:40.450
+Lysine, arginine and histidine — all basic residues, which is what this position of the family is for.
+
+84
+00:07:40.450 --> 00:07:44.400
+Every other amino acid gets a raw count of zero.
+
+85
+00:07:45.000 --> 00:07:48.125
+For an insert state, count what it emitted.
+
+86
+00:07:48.125 --> 00:07:56.075
+Only one sequence uses the fifth insert state, emitting glutamine, asparagine and alanine, so each gets one in three.
+
+87
+00:07:56.675 --> 00:08:05.050
+Which brings back the same difficulty as before: five sequences cannot tell you that something is impossible, only that it was not seen.
+
+88
+00:08:05.050 --> 00:08:07.175
+So smooth the counts.
+
+89
+00:08:07.175 --> 00:08:14.900
+From begin, four to match, one to delete, none to insert; add one to each and the three become five-eighths, a quarter and an eighth.
+
+90
+00:08:14.900 --> 00:08:18.900
+The unused route is now unlikely rather than forbidden.
+
+91
+00:08:19.500 --> 00:08:22.225
+The same from the first match state.
+
+92
+00:08:22.225 --> 00:08:31.925
+Four observed transitions, all to the next match state; add one to each of the three options and seven counts give five sevenths, one seventh and one seventh.
+
+93
+00:08:31.925 --> 00:08:37.525
+The observed route still has most of the probability, which is what a pseudocount should do.
+
+94
+00:08:38.125 --> 00:08:41.600
+And the same for the insert state's three departures.
+
+95
+00:08:42.200 --> 00:08:44.875
+Emissions are smoothed separately.
+
+96
+00:08:44.875 --> 00:08:56.975
+At the sixth match state the raw frequencies are one-fifth, two-fifths and two-fifths, with zero for the other seventeen residues; adding one to each spreads a small probability across all twenty.
+
+97
+00:08:56.975 --> 00:09:08.400
+A real package uses a substitution matrix to decide how much to give each one, rather than treating them all alike — a position that likes lysine should favour arginine over tryptophan.
+
+98
+00:09:09.000 --> 00:09:11.425
+The model is now trained.
+
+99
+00:09:11.425 --> 00:09:17.675
+Every arrow has a probability and every emitting state has a distribution over the alphabet.
+
+100
+00:09:17.675 --> 00:09:20.150
+What remains is to use it.
+
+101
+00:09:20.750 --> 00:09:28.425
+Start with a sequence already aligned to the profile: a residue at every match position and nothing in the insertion columns.
+
+102
+00:09:28.425 --> 00:09:37.150
+The path runs straight along the match row, and the score is the product of every transition probability and every emission probability along it.
+
+103
+00:09:37.150 --> 00:09:42.675
+In practice you add logarithms rather than multiply, because the product underflows.
+
+104
+00:09:43.275 --> 00:09:47.975
+A gap at position three sends the path through the delete state instead.
+
+105
+00:09:47.975 --> 00:09:56.300
+Both transitions into and out of it go into the product; the delete state itself contributes no emission, because it emits nothing.
+
+106
+00:09:56.900 --> 00:10:06.175
+And two extra residues after position five send it into the insert state: one emission on entry, one self-loop, one more emission, then out.
+
+107
+00:10:06.775 --> 00:10:09.925
+But a real query does not arrive aligned.
+
+108
+00:10:09.925 --> 00:10:12.975
+The path is exactly what we do not know.
+
+109
+00:10:12.975 --> 00:10:27.775
+The Viterbi algorithm finds the most probable path, and it is dynamic programming again — rows for model states, columns for query prefixes, and each cell holding the best probability of reaching that state having consumed that much of the query.
+
+110
+00:10:28.375 --> 00:10:37.525
+To fill a match cell, look back one column — one residue less of the query — at the match, delete and insert states of the previous profile position.
+
+111
+00:10:37.525 --> 00:10:45.850
+Multiply each by the transition into this state, take the largest, and multiply by the probability that this state emits this residue.
+
+112
+00:10:46.450 --> 00:10:48.925
+A delete cell is different.
+
+113
+00:10:48.925 --> 00:11:00.975
+Deleting advances the profile without consuming a residue, so its predecessors are in the same column, one profile position back — and there is no emission factor, because a delete state emits nothing.
+
+114
+00:11:01.575 --> 00:11:09.900
+An insert cell looks back one column but stays at the same profile position, and its predecessors include itself, through the self-loop.
+
+115
+00:11:09.900 --> 00:11:12.950
+Those three rules are the whole algorithm.
+
+116
+00:11:13.550 --> 00:11:23.000
+When the query is used up, compare the three states at the last profile position, weight each by its transition into end, and the winner is where traceback begins.
+
+117
+00:11:23.000 --> 00:11:27.725
+Then follow, cell by cell, the predecessor that gave each one its score.
+
+118
+00:11:28.325 --> 00:11:33.075
+Here is a traced path chosen to show both a deletion and an insertion.
+
+119
+00:11:33.075 --> 00:11:37.725
+It starts at the last match state, which accounts for the final residue.
+
+120
+00:11:37.725 --> 00:11:49.050
+It is worth saying that with the crude add-one model used here, the genuinely optimal path for this query uses all eight match states; this route is the illustration, not the arithmetic.
+
+121
+00:11:49.650 --> 00:11:53.900
+Back one step to the seventh match state, which takes the proline.
+
+122
+00:11:53.900 --> 00:11:58.900
+Traceback runs right to left, so the alignment is recovered from its end.
+
+123
+00:11:59.500 --> 00:12:02.375
+And the sixth, which takes the arginine.
+
+124
+00:12:02.375 --> 00:12:04.675
+Three residues placed.
+
+125
+00:12:05.275 --> 00:12:13.250
+The predecessor of that one is the insert state, which puts the alanine in the insertion region between positions five and six.
+
+126
+00:12:13.850 --> 00:12:17.050
+Then the fifth match state, with the threonine.
+
+127
+00:12:17.050 --> 00:12:23.325
+Read forwards: threonine at position five, an extra alanine, then arginine at position six.
+
+128
+00:12:23.925 --> 00:12:26.900
+The fourth match state takes the leucine.
+
+129
+00:12:27.500 --> 00:12:32.300
+Now a delete state, in the same column, because it consumes no residue.
+
+130
+00:12:32.300 --> 00:12:35.300
+That is a gap at profile position three.
+
+131
+00:12:35.900 --> 00:12:40.675
+The second match state takes the glycine, immediately before that gap.
+
+132
+00:12:41.275 --> 00:12:45.325
+And the first takes the methionine, which leads back to begin.
+
+133
+00:12:45.325 --> 00:12:55.825
+Read the whole path forwards and it is an alignment of the query to the family: every residue placed, one deletion at position three, one insertion after position five.
+
+134
+00:12:55.825 --> 00:13:03.625
+The profile supplies the probabilities, Viterbi chooses the path, and traceback turns the path into the alignment.
+
+135
+00:13:04.225 --> 00:13:09.425
+The three methods side by side, in order of how much they know about the family.
+
+136
+00:13:09.425 --> 00:13:12.875
+BLAST and MMseqs2 know one sequence.
+
+137
+00:13:12.875 --> 00:13:16.025
+They find a short word hit and extend it.
+
+138
+00:13:16.025 --> 00:13:24.525
+PSI-BLAST knows a set of related sequences, condensed into a position-specific matrix, and it searches again with that.
+
+139
+00:13:24.525 --> 00:13:34.575
+A profile hidden Markov model knows the same set, but models the gaps as well as the residues, and asks for the most probable path rather than the best sum of scores.
+
+140
+00:13:34.575 --> 00:13:38.225
+Each step up costs time and gains sensitivity.
+
+141
+00:13:38.825 --> 00:13:42.025
+One closing thought about what none of them do.
+
+142
+00:13:42.025 --> 00:13:47.825
+Suppose a query has two adjacent alanines and the other sequence has a single valine.
+
+143
+00:13:47.825 --> 00:13:50.175
+Which alanine should it pair with?
+
+144
+00:13:50.175 --> 00:13:57.875
+Under BLOSUM62 both score zero, the gap costs are identical, and the two alignments tie exactly.
+
+145
+00:13:57.875 --> 00:14:04.625
+A profile breaks the tie, because it knows the family prefers valine at one of those positions and not the other.
+
+146
+00:14:04.625 --> 00:14:09.175
+A hidden Markov model adds what it knows about where gaps belong.
+
+147
+00:14:09.175 --> 00:14:14.875
+But all of them still score positions one at a time, or at best one transition at a time.
+
+148
+00:14:14.875 --> 00:14:23.550
+What a deep network can learn, and these cannot, is how several positions depend on each other — including positions far apart in the sequence.
+
+149
+00:14:23.550 --> 00:14:29.225
+That is where the next generation of methods starts, and it is where this course goes later.
+
